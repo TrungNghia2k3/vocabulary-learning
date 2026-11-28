@@ -31,6 +31,7 @@ import {
 import type { Accent, VocabItem } from '../types';
 import { speakText } from '../utils/speech';
 import { getUrlParam, syncUrlParams } from '../utils/urlParams';
+import { loadYoutubeIframeApi, type YTPlayerInstance } from '../utils/youtubePlayer';
 import { loadSharedWebhookConfig } from '../utils/bookStorage';
 import {
   cleanPhraseText,
@@ -89,34 +90,6 @@ interface SavedVideoWord {
   savedAt: string;
   syncStatus?: 'synced' | 'syncing' | 'local' | 'error';
   syncError?: string;
-}
-
-interface YTPlayerInstance {
-  seekTo: (seconds: number, allowSeekAhead?: boolean) => void;
-  playVideo: () => void;
-  pauseVideo: () => void;
-  setPlaybackRate: (rate: number) => void;
-  getCurrentTime: () => number;
-  getPlayerState: () => number;
-  destroy: () => void;
-}
-
-declare global {
-  interface Window {
-    YT?: {
-      Player: new (
-        element: HTMLElement | string,
-        config: {
-          videoId: string;
-          playerVars?: Record<string, string | number>;
-          events?: {
-            onReady?: (e: { target: YTPlayerInstance }) => void;
-          };
-        }
-      ) => YTPlayerInstance;
-    };
-    onYouTubeIframeAPIReady?: () => void;
-  }
 }
 
 const SAVED_VIDEO_WORDS_KEY = 'vocabStudio:videoSavedWords:v1';
@@ -450,26 +423,6 @@ function persistSavedVideoWords(words: SavedVideoWord[]): void {
   } catch {
     // ignore
   }
-}
-
-let ytApiPromise: Promise<void> | null = null;
-function loadYoutubeIframeApi(): Promise<void> {
-  if (typeof window === 'undefined') return Promise.resolve();
-  if (window.YT?.Player) return Promise.resolve();
-  if (ytApiPromise) return ytApiPromise;
-
-  ytApiPromise = new Promise((resolve) => {
-    const prev = window.onYouTubeIframeAPIReady;
-    window.onYouTubeIframeAPIReady = () => {
-      prev?.();
-      resolve();
-    };
-    const tag = document.createElement('script');
-    tag.src = 'https://www.youtube.com/iframe_api';
-    tag.async = true;
-    document.head.appendChild(tag);
-  });
-  return ytApiPromise;
 }
 
 export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {

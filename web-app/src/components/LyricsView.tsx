@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
   ChevronDown,
@@ -13,11 +13,20 @@ import {
   Flame,
   Keyboard,
   LayoutGrid,
+  Library,
+  ListMusic,
   Maximize2,
   MessageSquareQuote,
   Minimize2,
   Music,
+  Pause,
+  Play,
+  Repeat,
+  Repeat1,
   Search,
+  Shuffle,
+  SkipBack,
+  SkipForward,
   Sparkles,
   User,
   Volume2,
@@ -26,6 +35,7 @@ import {
 import type { Accent, SongLyricItem } from '../types';
 import { speakText } from '../utils/speech';
 import { getUrlParam, syncUrlParams } from '../utils/urlParams';
+import { loadYoutubeIframeApi, YT_STATE, type YTPlayerInstance } from '../utils/youtubePlayer';
 import { EssayTypingPractice, type EssayPracticeSentence } from './EssayTypingPractice';
 
 interface LyricsViewProps {
@@ -35,6 +45,44 @@ interface LyricsViewProps {
 
 type LyricsTab = 'breakdown' | 'vocab' | 'typing';
 type StatusFilter = 'ALL' | 'Done' | 'Pending';
+type QueueScope = 'playlist' | 'library';
+type RepeatMode = 'all' | 'one' | 'off';
+
+const PLAYER_PREFS_KEY = 'vocabStudio:lyricsPlayerPrefs:v1';
+
+function loadPlayerPrefs(): {
+  queueScope: QueueScope;
+  shuffle: boolean;
+  repeatMode: RepeatMode;
+  autoPlayNext: boolean;
+} {
+  try {
+    const raw = localStorage.getItem(PLAYER_PREFS_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      return {
+        queueScope: p.queueScope === 'library' ? 'library' : 'playlist',
+        shuffle: Boolean(p.shuffle),
+        repeatMode: p.repeatMode === 'one' || p.repeatMode === 'off' ? p.repeatMode : 'all',
+        autoPlayNext: p.autoPlayNext === false ? false : true,
+      };
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return { queueScope: 'playlist', shuffle: false, repeatMode: 'all', autoPlayNext: true };
+}
+
+function shuffleWithFirst(list: SongLyricItem[], firstId?: string): SongLyricItem[] {
+  if (list.length <= 1) return list;
+  const first = firstId ? list.find((s) => s.id === firstId) : undefined;
+  const rest = first ? list.filter((s) => s.id !== first.id) : [...list];
+  for (let i = rest.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [rest[i], rest[j]] = [rest[j], rest[i]];
+  }
+  return first ? [first, ...rest] : rest;
+}
 
 function getRegisterBadge(register?: string): string {
   const low = (register || '').toLowerCase();
@@ -82,6 +130,34 @@ export function LyricsView({ songs, accent }: LyricsViewProps) {
   const [widePlayer, setWidePlayer] = useState(false);
   const [lyricSearch, setLyricSearch] = useState('');
 
+  // Music Player State (Auto-Next, Playlist vs Library Scope, Shuffle, Repeat)
+  const initialPrefs = useMemo(() => loadPlayerPrefs(), []);
+  const [queueScope, setQueueScope] = useState<QueueScope>(initialPrefs.queueScope);
+  const [shuffle, setShuffle] = useState<boolean>(initialPrefs.shuffle);
+  const [repeatMode, setRepeatMode] = useState<RepeatMode>(initialPrefs.repeatMode);
+  const [autoPlayNext, setAutoPlayNext] = useState<boolean>(initialPrefs.autoPlayNext);
+  const [shuffleSeed, setShuffleSeed] = useState<number>(0);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
+  const [playerReady, setPlayerReady] = useState<boolean>(false);
+
+  const playerHostRef = useRef<HTMLDivElement | null>(null);
+  const playerRef = useRef<YTPlayerInstance | null>(null);
+  const loadedVideoIdRef = useRef<string | null>(null);
+  const shouldAutoPlayRef = useRef<boolean>(false);
+  const isPlayingRef = useRef<boolean>(false);
+  const playHistoryRef = useRef<string[]>([]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        PLAYER_PREFS_KEY,
+        JSON.stringify({ queueScope, shuffle, repeatMode, autoPlayNext })
+      );
+    } catch {
+      // ignore
+    }
+  }, [queueScope, shuffle, repeatMode, autoPlayNext]);
+
   const albums = useMemo(() => {
     const map = new Map<string, number>();
     for (const s of songs) {
@@ -122,13 +198,318 @@ export function LyricsView({ songs, accent }: LyricsViewProps) {
   }, [filteredSongs, pickerSearch]);
 
   const activeSong = useMemo(() => {
+    if (queueScope === 'library') {
+      return (
+        songs.find((s) => s.id === selectedId) ||
+        filteredSongs[0] ||
+        songs[0] ||
+        null
+      );
+    }
     return (
       filteredSongs.find((s) => s.id === selectedId) ||
       filteredSongs[0] ||
       songs[0] ||
       null
     );
-  }, [filteredSongs, songs, selectedId]);
+  }, [queueScope, filteredSongs, songs, selectedId]);
+
+  // Base list of playable tracks according to scope ('playlist' = filteredSongs, 'library' = all songs)
+  const scopedSongs = useMemo(() => {
+    const raw = queueScope === 'library' ? songs : filteredSongs;
+    const withVideo = raw.filter((s) => Boolean(s.videoId));
+    return withVideo.length > 0 ? withVideo : raw;
+  }, [queueScope, songs, filteredSongs]);
+
+  // Ordered or Fisher-Yates shuffled play queue
+  const playQueue = useMemo(() => {
+    if (!shuffle) return scopedSongs;
+    return shuffleWithFirst(scopedSongs, activeSong?.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scopedSongs, shuffle, shuffleSeed]);
+
+  const queueIdx = useMemo(() => {
+    if (!activeSong) return -1;
+    return playQueue.findIndex((s) => s.id === activeSong.id);
+  }, [playQueue, activeSong]);
+
+  const selectSong = useCallback(
+    (songId: string, autoPlay?: boolean) => {
+      if (activeSong && activeSong.id !== songId) {
+        playHistoryRef.current = [...playHistoryRef.current.slice(-29), activeSong.id];
+      }
+      if (autoPlay !== undefined) {
+        shouldAutoPlayRef.current = autoPlay;
+      } else if (isPlayingRef.current) {
+        shouldAutoPlayRef.current = true;
+      }
+      setSelectedId(songId);
+    },
+    [activeSong]
+  );
+
+  const goNextTrack = useCallback(
+    (fromEnded = false) => {
+      if (!activeSong) return;
+
+      // Repeat One: replay current track from 0:00
+      if (fromEnded && repeatMode === 'one') {
+        try {
+          playerRef.current?.seekTo(0, true);
+          playerRef.current?.playVideo();
+        } catch {
+          // ignore
+        }
+        return;
+      }
+
+      if (playQueue.length === 0) return;
+      if (playQueue.length === 1) {
+        if (repeatMode === 'all' || !fromEnded) {
+          try {
+            playerRef.current?.seekTo(0, true);
+            playerRef.current?.playVideo();
+          } catch {
+            // ignore
+          }
+        }
+        return;
+      }
+
+      const idx = queueIdx >= 0 ? queueIdx : 0;
+      const isLast = idx >= playQueue.length - 1;
+
+      if (isLast) {
+        if (fromEnded && repeatMode === 'off') {
+          setIsPlaying(false);
+          isPlayingRef.current = false;
+          return;
+        }
+        if (shuffle) {
+          // Re-shuffle fresh cycle starting with a different random song
+          const fresh = shuffleWithFirst(scopedSongs).filter((s) => s.id !== activeSong.id);
+          const pick = fresh[0] || playQueue[0];
+          setShuffleSeed((s) => s + 1);
+          selectSong(pick.id, fromEnded ? true : undefined);
+          return;
+        }
+        selectSong(playQueue[0].id, fromEnded ? true : undefined);
+        return;
+      }
+
+      selectSong(playQueue[idx + 1].id, fromEnded ? true : undefined);
+    },
+    [activeSong, repeatMode, playQueue, queueIdx, shuffle, scopedSongs, selectSong]
+  );
+
+  const goPrevTrack = useCallback(() => {
+    if (!activeSong) return;
+    // In shuffle mode, prefer true listening history when available
+    if (shuffle && playHistoryRef.current.length > 0) {
+      const prevId = playHistoryRef.current[playHistoryRef.current.length - 1];
+      playHistoryRef.current = playHistoryRef.current.slice(0, -1);
+      const exists = songs.some((s) => s.id === prevId);
+      if (exists) {
+        if (isPlayingRef.current) shouldAutoPlayRef.current = true;
+        setSelectedId(prevId);
+        return;
+      }
+    }
+    if (playQueue.length <= 1) return;
+    const idx = queueIdx >= 0 ? queueIdx : 0;
+    const prevIdx = idx > 0 ? idx - 1 : playQueue.length - 1;
+    selectSong(playQueue[prevIdx].id);
+  }, [activeSong, shuffle, songs, playQueue, queueIdx, selectSong]);
+
+  // Keep latest callbacks in ref so the persistent YT.Player event handlers never go stale
+  const playerCallbacksRef = useRef({
+    autoPlayNext,
+    repeatMode,
+    goNextTrack,
+  });
+  playerCallbacksRef.current = { autoPlayNext, repeatMode, goNextTrack };
+
+  // Mount ONE persistent YouTube IFrame Player API instance (so loadVideoById auto-plays seamlessly on desktop & mobile!)
+  const hasActiveVideo = Boolean(activeSong?.videoId);
+  useEffect(() => {
+    if (!hasActiveVideo || !playerHostRef.current) return;
+    let disposed = false;
+
+    const mountPlayer = async () => {
+      await loadYoutubeIframeApi();
+      if (disposed || !playerHostRef.current || !window.YT?.Player) return;
+
+      const host = playerHostRef.current;
+      host.innerHTML = '';
+      const inner = document.createElement('div');
+      inner.style.width = '100%';
+      inner.style.height = '100%';
+      host.appendChild(inner);
+
+      const initialVideoId = activeSong?.videoId || '';
+      loadedVideoIdRef.current = initialVideoId;
+
+      new window.YT.Player(inner, {
+        videoId: initialVideoId,
+        playerVars: {
+          rel: 0,
+          modestbranding: 1,
+          playsinline: 1,
+          enablejsapi: 1,
+          origin: window.location.origin,
+        },
+        events: {
+          onReady: (e) => {
+            if (disposed) return;
+            playerRef.current = e.target;
+            setPlayerReady(true);
+            if (shouldAutoPlayRef.current) {
+              shouldAutoPlayRef.current = false;
+              try {
+                e.target.playVideo();
+              } catch {
+                // ignore autoplay policy errors
+              }
+            }
+          },
+          onStateChange: (e) => {
+            if (disposed) return;
+            const st = e.data;
+            if (st === YT_STATE.PLAYING) {
+              setIsPlaying(true);
+              isPlayingRef.current = true;
+            } else if (st === YT_STATE.PAUSED || st === YT_STATE.CUED) {
+              setIsPlaying(false);
+              isPlayingRef.current = false;
+            } else if (st === YT_STATE.ENDED) {
+              setIsPlaying(false);
+              isPlayingRef.current = false;
+              const { autoPlayNext: autoNext, repeatMode: rep, goNextTrack: nextFn } =
+                playerCallbacksRef.current;
+              if (rep === 'one' || autoNext) {
+                nextFn(true);
+              }
+            }
+          },
+          onError: () => {
+            if (disposed) return;
+            const { autoPlayNext: autoNext, goNextTrack: nextFn } = playerCallbacksRef.current;
+            if (autoNext && isPlayingRef.current) {
+              window.setTimeout(() => nextFn(true), 1200);
+            }
+          },
+        },
+      });
+    };
+
+    mountPlayer();
+
+    return () => {
+      disposed = true;
+      setPlayerReady(false);
+      setIsPlaying(false);
+      isPlayingRef.current = false;
+      loadedVideoIdRef.current = null;
+      if (playerRef.current) {
+        try {
+          playerRef.current.destroy();
+        } catch {
+          // ignore
+        }
+        playerRef.current = null;
+      }
+    };
+    // Only remount when switching between having a videoId vs no videoId
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasActiveVideo]);
+
+  // Seamlessly switch tracks on the existing YT.Player without recreating the iframe!
+  useEffect(() => {
+    const vid = activeSong?.videoId;
+    if (!vid || !playerReady || !playerRef.current) return;
+    if (loadedVideoIdRef.current === vid) return;
+    loadedVideoIdRef.current = vid;
+
+    const auto = shouldAutoPlayRef.current;
+    shouldAutoPlayRef.current = false;
+    try {
+      if (auto) {
+        playerRef.current.loadVideoById(vid);
+      } else {
+        playerRef.current.cueVideoById(vid);
+      }
+    } catch {
+      // ignore
+    }
+  }, [activeSong?.videoId, playerReady]);
+
+  // Wire browser / lock-screen Media Session controls (Play/Pause/Next/Prev)
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('mediaSession' in navigator) || !activeSong) return;
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: activeSong.title,
+        artist: activeSong.artist,
+        album: activeSong.album || 'Lyrics Studio',
+        artwork: activeSong.videoId
+          ? [
+              {
+                src: `https://i.ytimg.com/vi/${activeSong.videoId}/hqdefault.jpg`,
+                sizes: '480x360',
+                type: 'image/jpeg',
+              },
+            ]
+          : [],
+      });
+      navigator.mediaSession.setActionHandler('play', () => {
+        try {
+          playerRef.current?.playVideo();
+        } catch {
+          // ignore
+        }
+      });
+      navigator.mediaSession.setActionHandler('pause', () => {
+        try {
+          playerRef.current?.pauseVideo();
+        } catch {
+          // ignore
+        }
+      });
+      navigator.mediaSession.setActionHandler('previoustrack', () => goPrevTrack());
+      navigator.mediaSession.setActionHandler('nexttrack', () => {
+        shouldAutoPlayRef.current = true;
+        goNextTrack(false);
+      });
+    } catch {
+      // ignore unsupported MediaSession environments
+    }
+  }, [activeSong, goNextTrack, goPrevTrack]);
+
+  const togglePlayPause = () => {
+    if (!playerRef.current) return;
+    try {
+      if (isPlaying) {
+        playerRef.current.pauseVideo();
+      } else {
+        playerRef.current.playVideo();
+      }
+    } catch {
+      // ignore
+    }
+  };
+
+  const cycleRepeatMode = () => {
+    setRepeatMode((prev) => (prev === 'all' ? 'one' : prev === 'one' ? 'off' : 'all'));
+  };
+
+  const nextSongPreview = useMemo(() => {
+    if (!activeSong || playQueue.length === 0) return null;
+    if (repeatMode === 'one') return activeSong;
+    if (playQueue.length <= 1) return repeatMode === 'all' ? activeSong : null;
+    const idx = queueIdx >= 0 ? queueIdx : 0;
+    if (idx < playQueue.length - 1) return playQueue[idx + 1];
+    return repeatMode === 'all' ? playQueue[0] : null;
+  }, [activeSong, playQueue, queueIdx, repeatMode]);
 
   useEffect(() => {
     syncUrlParams({
@@ -224,17 +605,9 @@ export function LyricsView({ songs, accent }: LyricsViewProps) {
     );
   }
 
-  const activeIdx = filteredSongs.findIndex((s) => s.id === activeSong.id);
-  const goPrev = () => {
-    if (filteredSongs.length <= 1) return;
-    const prev = activeIdx > 0 ? activeIdx - 1 : filteredSongs.length - 1;
-    setSelectedId(filteredSongs[prev].id);
-  };
-  const goNext = () => {
-    if (filteredSongs.length <= 1) return;
-    const next = (activeIdx + 1) % filteredSongs.length;
-    setSelectedId(filteredSongs[next].id);
-  };
+  const activeIdx = playQueue.findIndex((s) => s.id === activeSong.id);
+  const goPrev = () => goPrevTrack();
+  const goNext = () => goNextTrack(false);
 
   const q = lyricSearch.trim().toLowerCase();
   const filteredSections = activeSong.sections
@@ -399,7 +772,7 @@ export function LyricsView({ songs, accent }: LyricsViewProps) {
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5 overflow-hidden">
                 <span className="shrink-0 text-[11px] font-extrabold text-slate-500">
-                  Bài {Math.max(1, activeIdx + 1)}/{Math.max(1, filteredSongs.length)}
+                  Bài {Math.max(1, activeIdx + 1)}/{Math.max(1, playQueue.length)}
                 </span>
                 {activeSong.album && (
                   <span className="truncate rounded bg-fuchsia-100 px-1.5 py-0.5 text-[10px] font-bold text-fuchsia-700 dark:bg-fuchsia-950 dark:text-fuchsia-300">
@@ -432,7 +805,7 @@ export function LyricsView({ songs, accent }: LyricsViewProps) {
             <button
               type="button"
               onClick={goPrev}
-              disabled={filteredSongs.length <= 1}
+              disabled={playQueue.length <= 1}
               title="Bài trước"
               className="order-1 inline-flex h-9 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 sm:w-9 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
             >
@@ -458,7 +831,7 @@ export function LyricsView({ songs, accent }: LyricsViewProps) {
             <button
               type="button"
               onClick={goNext}
-              disabled={filteredSongs.length <= 1}
+              disabled={playQueue.length <= 1}
               title="Bài tiếp theo"
               className="order-3 inline-flex h-9 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 sm:order-2 sm:w-9 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
             >
@@ -500,7 +873,7 @@ export function LyricsView({ songs, accent }: LyricsViewProps) {
                     key={song.id}
                     type="button"
                     onClick={() => {
-                      setSelectedId(song.id);
+                      selectSong(song.id, true);
                       setPickerOpen(false);
                     }}
                     className={`flex items-center gap-2.5 rounded-xl border p-2 text-left transition ${
@@ -570,19 +943,188 @@ export function LyricsView({ songs, accent }: LyricsViewProps) {
           <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
             {activeSong.videoId ? (
               <div className={`aspect-video w-full bg-black ${widePlayer ? 'max-h-[68vh]' : ''}`}>
-                <iframe
-                  key={activeSong.videoId}
-                  src={`https://www.youtube.com/embed/${activeSong.videoId}`}
-                  title={activeSong.title}
-                  className="h-full w-full"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
+                <div ref={playerHostRef} className="h-full w-full" />
               </div>
             ) : (
               <div className="flex aspect-video flex-col items-center justify-center gap-2 bg-slate-100 p-6 text-center text-xs text-slate-500 dark:bg-slate-800">
                 <Music className="h-8 w-8 opacity-50" />
                 <p>Chưa có Video ID hợp lệ từ link YouTube.</p>
+              </div>
+            )}
+
+            {/* Music-App Transport & Queue Controls (Auto-Next, Shuffle, Repeat, Playlist vs Library) */}
+            {activeSong.videoId && (
+              <div className="space-y-2.5 border-b border-slate-100 bg-slate-50/80 px-4 py-3 dark:border-slate-800 dark:bg-slate-900/80">
+                {/* Transport Row: Shuffle · Prev · Play/Pause · Next · Repeat */}
+                <div className="flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShuffle((s) => !s);
+                      setShuffleSeed((n) => n + 1);
+                    }}
+                    title={shuffle ? 'Đang bật phát ngẫu nhiên (bấm để tắt)' : 'Bật phát ngẫu nhiên'}
+                    className={`inline-flex h-9 w-9 items-center justify-center rounded-xl transition ${
+                      shuffle
+                        ? 'bg-fuchsia-100 text-fuchsia-700 ring-1 ring-fuchsia-300 dark:bg-fuchsia-950/70 dark:text-fuchsia-300 dark:ring-fuchsia-700'
+                        : 'text-slate-500 hover:bg-slate-200/70 dark:text-slate-400 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <Shuffle className="h-4 w-4" />
+                  </button>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={goPrev}
+                      disabled={playQueue.length <= 1}
+                      title="Bài trước"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                    >
+                      <SkipBack className="h-4 w-4" />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={togglePlayPause}
+                      disabled={!playerReady}
+                      title={isPlaying ? 'Tạm dừng' : 'Phát nhạc'}
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-fuchsia-600 to-indigo-600 text-white shadow-sm transition hover:brightness-110 active:scale-95 disabled:opacity-50"
+                    >
+                      {isPlaying ? (
+                        <Pause className="h-4.5 w-4.5 fill-current" />
+                      ) : (
+                        <Play className="ml-0.5 h-4.5 w-4.5 fill-current" />
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={goNext}
+                      disabled={playQueue.length <= 1}
+                      title="Bài tiếp theo"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                    >
+                      <SkipForward className="h-4 w-4" />
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={cycleRepeatMode}
+                    title={
+                      repeatMode === 'all'
+                        ? 'Lặp cả danh sách (bấm để đổi sang Lặp 1 bài)'
+                        : repeatMode === 'one'
+                          ? 'Đang lặp lại 1 bài (bấm để tắt lặp)'
+                          : 'Tắt lặp (bấm để lặp cả danh sách)'
+                    }
+                    className={`inline-flex h-9 w-9 items-center justify-center rounded-xl transition ${
+                      repeatMode !== 'off'
+                        ? 'bg-indigo-100 text-indigo-700 ring-1 ring-indigo-300 dark:bg-indigo-950/70 dark:text-indigo-300 dark:ring-indigo-700'
+                        : 'text-slate-400 hover:bg-slate-200/70 dark:text-slate-500 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    {repeatMode === 'one' ? (
+                      <Repeat1 className="h-4 w-4" />
+                    ) : (
+                      <Repeat className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
+
+                {/* Scope & Auto-Next Pills */}
+                <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
+                  <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 dark:border-slate-700 dark:bg-slate-800">
+                    <button
+                      type="button"
+                      onClick={() => setQueueScope('playlist')}
+                      className={`inline-flex items-center gap-1 rounded-md px-2 py-1 font-bold transition ${
+                        queueScope === 'playlist'
+                          ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
+                          : 'text-slate-600 hover:text-slate-900 dark:text-slate-300'
+                      }`}
+                    >
+                      <ListMusic className="h-3 w-3" />
+                      <span>Playlist ({filteredSongs.length})</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setQueueScope('library')}
+                      className={`inline-flex items-center gap-1 rounded-md px-2 py-1 font-bold transition ${
+                        queueScope === 'library'
+                          ? 'bg-fuchsia-600 text-white'
+                          : 'text-slate-600 hover:text-slate-900 dark:text-slate-300'
+                      }`}
+                    >
+                      <Library className="h-3 w-3" />
+                      <span>Thư viện ({songs.length})</span>
+                    </button>
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setAutoPlayNext((v) => !v)}
+                      className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 font-bold transition ${
+                        autoPlayNext
+                          ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300'
+                          : 'bg-slate-200/70 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+                      }`}
+                    >
+                      <span>Tự chuyển: {autoPlayNext ? 'Bật' : 'Tắt'}</span>
+                    </button>
+                    <span className="hidden rounded-lg bg-slate-200/70 px-2 py-1 font-semibold text-slate-600 sm:inline-block dark:bg-slate-800 dark:text-slate-300">
+                      {repeatMode === 'one'
+                        ? 'Lặp 1 bài'
+                        : repeatMode === 'all'
+                          ? 'Lặp danh sách'
+                          : 'Không lặp'}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Up Next Preview Strip */}
+                {autoPlayNext && nextSongPreview && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (repeatMode === 'one') {
+                        try {
+                          playerRef.current?.seekTo(0, true);
+                          playerRef.current?.playVideo();
+                        } catch {
+                          // ignore
+                        }
+                      } else {
+                        selectSong(nextSongPreview.id, true);
+                      }
+                    }}
+                    className="flex w-full items-center gap-2 rounded-xl border border-slate-200/80 bg-white px-2.5 py-1.5 text-left transition hover:border-fuchsia-300 hover:bg-fuchsia-50/40 dark:border-slate-700/80 dark:bg-slate-800/70 dark:hover:border-fuchsia-700"
+                  >
+                    {nextSongPreview.videoId && (
+                      <img
+                        src={`https://i.ytimg.com/vi/${nextSongPreview.videoId}/default.jpg`}
+                        alt={nextSongPreview.title}
+                        className="h-7 w-10 shrink-0 rounded object-cover"
+                      />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[10px] font-extrabold uppercase tracking-wide text-fuchsia-600 dark:text-fuchsia-400">
+                        {repeatMode === 'one'
+                          ? 'Đang lặp lại bài này'
+                          : shuffle
+                            ? 'Tiếp theo (Ngẫu nhiên)'
+                            : 'Tiếp theo'}
+                      </p>
+                      <p className="truncate text-xs font-bold text-slate-800 dark:text-slate-100">
+                        {nextSongPreview.title}{' '}
+                        <span className="font-medium text-slate-500">— {nextSongPreview.artist}</span>
+                      </p>
+                    </div>
+                    <SkipForward className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                  </button>
+                )}
               </div>
             )}
 
