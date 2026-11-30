@@ -14,8 +14,11 @@ import {
   Cloud,
   CloudDownload,
   CloudOff,
+  Columns2,
   Copy,
   ExternalLink,
+  Eye,
+  EyeOff,
   FileText,
   FolderOpen,
   HardDrive,
@@ -25,6 +28,7 @@ import {
   Minus,
   Plus,
   RefreshCw,
+  Rows2,
   Search,
   Settings2,
   Square,
@@ -297,6 +301,112 @@ async function extractParagraphsFromPage(page: PDFPageProxy): Promise<string[]> 
   return paragraphs;
 }
 
+const BILINGUAL_PREFS_KEY = 'vocabStudio:bookBilingualPrefs:v1';
+const BILINGUAL_CACHE_KEY = 'vocabStudio:bookBilingualCache:v1';
+
+type BilingualLayout = 'side-by-side' | 'stacked';
+
+function loadBilingualPrefs(): { enabled: boolean; layout: BilingualLayout } {
+  try {
+    const raw = localStorage.getItem(BILINGUAL_PREFS_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      return {
+        enabled: Boolean(p.enabled),
+        layout: p.layout === 'stacked' ? 'stacked' : 'side-by-side',
+      };
+    }
+  } catch {
+    // ignore
+  }
+  return { enabled: false, layout: 'side-by-side' };
+}
+
+function loadPageTranslationCache(cacheKey: string): Record<number, string> {
+  try {
+    const raw = sessionStorage.getItem(BILINGUAL_CACHE_KEY);
+    if (!raw) return {};
+    const store = JSON.parse(raw) as Record<string, Record<number, string>>;
+    return store[cacheKey] || {};
+  } catch {
+    return {};
+  }
+}
+
+function savePageTranslationCache(cacheKey: string, map: Record<number, string>): void {
+  try {
+    const raw = sessionStorage.getItem(BILINGUAL_CACHE_KEY);
+    const store: Record<string, Record<number, string>> = raw ? JSON.parse(raw) : {};
+    store[cacheKey] = map;
+    const keys = Object.keys(store);
+    if (keys.length > 60) {
+      for (const oldKey of keys.slice(0, keys.length - 60)) {
+        delete store[oldKey];
+      }
+    }
+    sessionStorage.setItem(BILINGUAL_CACHE_KEY, JSON.stringify(store));
+  } catch {
+    // ignore quota errors
+  }
+}
+
+/** Splits long paragraphs cleanly at sentence boundaries so MyMemory translates 100% without 480-char cutoff. */
+function splitIntoTranslationChunks(text: string, maxLen = 450): string[] {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (!clean) return [];
+  if (clean.length <= maxLen) return [clean];
+
+  const sentences = clean.match(/[^.!?]+[.!?]+["'”’]?|[^.!?]+$/g) || [clean];
+  const chunks: string[] = [];
+  let buf = '';
+
+  for (const s of sentences) {
+    const piece = s.trim();
+    if (!piece) continue;
+    if (buf && buf.length + 1 + piece.length <= maxLen) {
+      buf += ' ' + piece;
+    } else {
+      if (buf) chunks.push(buf);
+      if (piece.length <= maxLen) {
+        buf = piece;
+      } else {
+        // Hard wrap overly long run-on sentence at word boundaries
+        let rest = piece;
+        while (rest.length > maxLen) {
+          let cut = rest.lastIndexOf(' ', maxLen);
+          if (cut < 120) cut = maxLen;
+          chunks.push(rest.slice(0, cut).trim());
+          rest = rest.slice(cut).trim();
+        }
+        buf = rest;
+      }
+    }
+  }
+  if (buf) chunks.push(buf);
+  return chunks;
+}
+
+async function translateEnToViFull(text: string, signal?: AbortSignal): Promise<string> {
+  const chunks = splitIntoTranslationChunks(text, 450);
+  if (chunks.length === 0) return '';
+  const translatedParts: string[] = [];
+
+  for (const chunk of chunks) {
+    const res = await fetch(
+      `https://api.mymemory.translated.net/get?q=${encodeURIComponent(chunk)}&langpair=en|vi`,
+      { signal }
+    );
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = await res.json();
+    const out = String(json?.responseData?.translatedText || '').trim();
+    if (!out || /MYMEMORY WARNING/i.test(out)) {
+      throw new Error('Dịch vụ dịch tạm quá tải, hãy thử lại sau giây lát.');
+    }
+    translatedParts.push(out);
+  }
+  return translatedParts.join(' ');
+}
+
 export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
   // --- Personal Vocab Index from Google Sheets (words + phrases!) ---
   const { vocabIndex, phraseVocabIndex } = useMemo(() => {
@@ -393,7 +503,30 @@ export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
   const [speakingWord, setSpeakingWord] = useState<{ paraKey: string; wordIdx: number } | null>(null);
   const [paraTranslations, setParaTranslations] = useState<Record<number, string>>({});
   const [translatingIdx, setTranslatingIdx] = useState<number | null>(null);
+  const initialBilingual = useMemo(() => loadBilingualPrefs(), []);
+  const [bilingualMode, setBilingualMode] = useState<boolean>(() => {
+    const fromUrl = getUrlParam('bilingual');
+    if (fromUrl === '1') return true;
+    if (fromUrl === '0') return false;
+    return initialBilingual.enabled;
+  });
+  const [bilingualLayout, setBilingualLayout] = useState<BilingualLayout>(initialBilingual.layout);
+  const [blurVi, setBlurVi] = useState<boolean>(false);
+  const [revealedViIdxs, setRevealedViIdxs] = useState<Set<number>>(new Set());
+  const [bilingualTranslating, setBilingualTranslating] = useState<boolean>(false);
+  const [bilingualFailedIdxs, setBilingualFailedIdxs] = useState<Set<number>>(new Set());
   const [progressSyncStatus, setProgressSyncStatus] = useState<'idle' | 'syncing' | 'synced'>('idle');
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        BILINGUAL_PREFS_KEY,
+        JSON.stringify({ enabled: bilingualMode, layout: bilingualLayout })
+      );
+    } catch {
+      // ignore
+    }
+  }, [bilingualMode, bilingualLayout]);
   const [manualWordInput, setManualWordInput] = useState<string>('');
 
   // --- Word & Phrase Lookup & Saved Book Words ---
@@ -757,7 +890,7 @@ export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
     }
   }, [books, initialShelfReady, driveLoading, activeBook, downloadingBookId]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Keep active book, current page & reader view synced into URL
+  // Keep active book, current page, reader view & bilingual mode synced into URL
   useEffect(() => {
     if (pendingUrlBookRef.current) return;
     if (activeBook) {
@@ -765,11 +898,12 @@ export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
         book: activeBook.id,
         page: currentPage,
         view: readerMode !== 'smart' ? readerMode : null,
+        bilingual: bilingualMode ? '1' : null,
       });
     } else {
       syncUrlParams({});
     }
-  }, [activeBook, currentPage, readerMode]);
+  }, [activeBook, currentPage, readerMode, bilingualMode]);
 
   // --- Sync reading progress & bookmarks to IndexedDB + Google Sheets Bookshelf ---
   const persistBookProgress = useCallback(
@@ -978,8 +1112,74 @@ export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
     );
   };
 
-  const handleTranslateParagraph = async (idx: number, text: string) => {
-    if (paraTranslations[idx]) {
+  const pageCacheKey = activeBook ? `${activeBook.id}::p${currentPage}` : '';
+
+  // Auto-translate all paragraphs on the current page when Bilingual Mode is ON (with session cache)
+  useEffect(() => {
+    setRevealedViIdxs(new Set());
+    setBilingualFailedIdxs(new Set());
+    if (!bilingualMode || readerMode !== 'smart' || !activeBook || pageLoading || pageParagraphs.length === 0) {
+      setBilingualTranslating(false);
+      return;
+    }
+
+    const cached = loadPageTranslationCache(pageCacheKey);
+    if (Object.keys(cached).length > 0) {
+      setParaTranslations((prev) => ({ ...cached, ...prev }));
+    }
+
+    const controller = new AbortController();
+    let cancelled = false;
+
+    const runBatch = async () => {
+      const merged: Record<number, string> = { ...cached };
+      const missingIdxs = pageParagraphs
+        .map((_, idx) => idx)
+        .filter((idx) => !merged[idx]);
+
+      if (missingIdxs.length === 0) {
+        setBilingualTranslating(false);
+        return;
+      }
+
+      setBilingualTranslating(true);
+      const batchSize = 2;
+      for (let i = 0; i < missingIdxs.length; i += batchSize) {
+        if (cancelled) break;
+        const slice = missingIdxs.slice(i, i + batchSize);
+        await Promise.all(
+          slice.map(async (idx) => {
+            try {
+              const vi = await translateEnToViFull(pageParagraphs[idx], controller.signal);
+              if (cancelled || !vi) return;
+              merged[idx] = vi;
+              setParaTranslations((prev) => ({ ...prev, [idx]: vi }));
+              savePageTranslationCache(pageCacheKey, merged);
+            } catch {
+              if (cancelled) return;
+              setBilingualFailedIdxs((prev) => {
+                const next = new Set(prev);
+                next.add(idx);
+                return next;
+              });
+            }
+          })
+        );
+      }
+      if (!cancelled) {
+        setBilingualTranslating(false);
+      }
+    };
+
+    runBatch();
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [bilingualMode, readerMode, activeBook?.id, currentPage, pageLoading, pageParagraphs, pageCacheKey]);
+
+  const handleTranslateParagraph = async (idx: number, text: string, forceRetry = false) => {
+    if (!forceRetry && !bilingualMode && paraTranslations[idx]) {
       setParaTranslations((prev) => {
         const next = { ...prev };
         delete next[idx];
@@ -988,18 +1188,28 @@ export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
       return;
     }
     setTranslatingIdx(idx);
+    setBilingualFailedIdxs((prev) => {
+      if (!prev.has(idx)) return prev;
+      const next = new Set(prev);
+      next.delete(idx);
+      return next;
+    });
     try {
-      const clipped = text.length > 480 ? text.slice(0, 480) : text;
-      const res = await fetch(
-        `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clipped)}&langpair=en|vi`
-      );
-      const json = await res.json();
-      setParaTranslations((prev) => ({
-        ...prev,
-        [idx]: json?.responseData?.translatedText || 'Không dịch được đoạn này.',
-      }));
+      const vi = await translateEnToViFull(text);
+      setParaTranslations((prev) => {
+        const next = { ...prev, [idx]: vi || 'Không dịch được đoạn này.' };
+        if (pageCacheKey && vi) savePageTranslationCache(pageCacheKey, next);
+        return next;
+      });
     } catch {
-      setParaTranslations((prev) => ({ ...prev, [idx]: 'Lỗi kết nối dịch nhanh.' }));
+      setBilingualFailedIdxs((prev) => {
+        const next = new Set(prev);
+        next.add(idx);
+        return next;
+      });
+      if (!bilingualMode) {
+        setParaTranslations((prev) => ({ ...prev, [idx]: 'Lỗi kết nối dịch nhanh.' }));
+      }
     } finally {
       setTranslatingIdx(null);
     }
@@ -2092,6 +2302,56 @@ export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
                   <>
                     <button
                       type="button"
+                      onClick={() => setBilingualMode((b) => !b)}
+                      className={`inline-flex shrink-0 items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold transition ${
+                        bilingualMode
+                          ? 'bg-indigo-600 text-white shadow-xs'
+                          : 'bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 dark:bg-slate-800 dark:text-slate-200'
+                      }`}
+                      title="Tự động dịch toàn bộ trang sang tiếng Việt để đọc song ngữ Anh - Việt"
+                    >
+                      <Languages className="h-3.5 w-3.5" />
+                      <span>Song ngữ</span>
+                    </button>
+
+                    {bilingualMode && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setBilingualLayout((l) => (l === 'side-by-side' ? 'stacked' : 'side-by-side'))
+                          }
+                          className="hidden shrink-0 items-center gap-1 rounded-xl border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100 md:inline-flex dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300"
+                          title="Đổi bố cục Song ngữ 2 cột hoặc Xen kẽ dưới từng đoạn"
+                        >
+                          {bilingualLayout === 'side-by-side' ? (
+                            <>
+                              <Columns2 className="h-3.5 w-3.5" /> 2 cột
+                            </>
+                          ) : (
+                            <>
+                              <Rows2 className="h-3.5 w-3.5" /> Dưới đoạn
+                            </>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setBlurVi((b) => !b)}
+                          className={`inline-flex shrink-0 items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold transition ${
+                            blurVi
+                              ? 'bg-amber-500 text-white'
+                              : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                          }`}
+                          title="Làm mờ bản dịch tiếng Việt — chạm hoặc di chuột vào đoạn để xem nghĩa"
+                        >
+                          {blurVi ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                          <span>{blurVi ? 'Đang mờ Việt' : 'Làm mờ Việt'}</span>
+                        </button>
+                      </>
+                    )}
+
+                    <button
+                      type="button"
                       onClick={() => {
                         setPhraseMode((m) => !m);
                         setPhraseAnchor(null);
@@ -2243,7 +2503,11 @@ export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
 
           {/* Reader Main Body */}
           {readerMode === 'smart' ? (
-            <div className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-7 dark:border-slate-800 dark:bg-slate-900">
+            <div
+              className={`mx-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-xs transition-all sm:p-6 dark:border-slate-800 dark:bg-slate-900 ${
+                bilingualMode && bilingualLayout === 'side-by-side' ? 'max-w-6xl' : 'max-w-3xl'
+              }`}
+            >
               {pageLoading ? (
                 <div className="flex items-center justify-center gap-2 py-16 text-sm text-slate-500">
                   <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
@@ -2264,63 +2528,170 @@ export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
                 </div>
               ) : (
                 <div className="space-y-4">
+                  {/* Bilingual Status & Column Header Bar */}
+                  {bilingualMode && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-100 bg-indigo-50/60 px-3.5 py-2 text-xs dark:border-indigo-900/60 dark:bg-indigo-950/30">
+                      <div className="flex items-center gap-2 font-bold text-indigo-800 dark:text-indigo-200">
+                        <Languages className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                        <span>Chế độ Đọc sách Song ngữ (Anh – Việt)</span>
+                        {bilingualTranslating ? (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-indigo-600 dark:bg-slate-900 dark:text-indigo-300">
+                            <Loader2 className="h-3 w-3 animate-spin" />
+                            Đang dịch {Object.keys(paraTranslations).length}/{pageParagraphs.length} đoạn...
+                          </span>
+                        ) : (
+                          <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+                            Đã dịch trang {currentPage} ✓
+                          </span>
+                        )}
+                      </div>
+                      {blurVi && (
+                        <span className="text-[11px] font-medium text-amber-700 dark:text-amber-300">
+                          Chạm hoặc di chuột vào cột tiếng Việt để xem nghĩa
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  {bilingualMode && bilingualLayout === 'side-by-side' && (
+                    <div className="hidden grid-cols-2 gap-6 px-3.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-400 md:grid">
+                      <span>English (Bản gốc · chạm từ để tra & lưu)</span>
+                      <span>Tiếng Việt (Bản dịch song ngữ)</span>
+                    </div>
+                  )}
+
                   {pageParagraphs.map((para, idx) => {
                     const pKey = `book-${currentPage}-${idx}`;
                     const isReadingThisPara = speakingWord?.paraKey === pKey;
+                    const viText = paraTranslations[idx];
+                    const isViFailed = bilingualFailedIdxs.has(idx);
+                    const isViBlurred = blurVi && !revealedViIdxs.has(idx);
+                    const isTwoCol = bilingualMode && bilingualLayout === 'side-by-side';
+
+                    const renderViBlock = () => {
+                      if (viText) {
+                        return (
+                          <div
+                            onClick={() => {
+                              if (!blurVi) return;
+                              setRevealedViIdxs((prev) => {
+                                const next = new Set(prev);
+                                if (next.has(idx)) next.delete(idx);
+                                else next.add(idx);
+                                return next;
+                              });
+                            }}
+                            style={{ fontSize: `${Math.max(13, fontSize - 1)}px`, lineHeight: 1.72 }}
+                            className={`rounded-lg transition ${
+                              isTwoCol
+                                ? 'border-l-2 border-indigo-400/70 bg-white/80 px-3.5 py-2 text-slate-700 dark:border-indigo-500/60 dark:bg-slate-900/60 dark:text-slate-200'
+                                : 'mt-2.5 border-l-2 border-indigo-500 bg-white/90 px-3 py-2 text-slate-700 dark:bg-slate-900/90 dark:text-slate-200'
+                            } ${
+                              isViBlurred
+                                ? 'cursor-pointer select-none blur-[5px] hover:blur-none'
+                                : blurVi
+                                  ? 'cursor-pointer'
+                                  : ''
+                            }`}
+                            title={blurVi ? 'Chạm để ẩn/hiện bản dịch tiếng Việt' : undefined}
+                          >
+                            {viText}
+                          </div>
+                        );
+                      }
+                      if (bilingualMode) {
+                        if (isViFailed) {
+                          return (
+                            <div
+                              className={`flex items-center justify-between gap-2 rounded-lg border border-dashed border-rose-200 bg-rose-50/60 px-3 py-2 text-xs text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/20 dark:text-rose-300 ${
+                                isTwoCol ? '' : 'mt-2.5'
+                              }`}
+                            >
+                              <span>Chưa tải được bản dịch đoạn này.</span>
+                              <button
+                                type="button"
+                                onClick={() => handleTranslateParagraph(idx, para, true)}
+                                disabled={translatingIdx === idx}
+                                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-rose-700 shadow-2xs hover:bg-rose-50 dark:bg-slate-800 dark:text-rose-200"
+                              >
+                                <RefreshCw className={`h-3 w-3 ${translatingIdx === idx ? 'animate-spin' : ''}`} />
+                                Thử dịch lại
+                              </button>
+                            </div>
+                          );
+                        }
+                        return (
+                          <div
+                            className={`flex items-center gap-2 rounded-lg border-l-2 border-indigo-200 bg-white/70 px-3 py-2.5 text-xs text-slate-400 dark:border-indigo-900 dark:bg-slate-900/50 ${
+                              isTwoCol ? '' : 'mt-2.5'
+                            }`}
+                          >
+                            <Loader2 className="h-3.5 w-3.5 animate-spin text-indigo-500" />
+                            <span>Đang dịch đoạn này sang tiếng Việt...</span>
+                          </div>
+                        );
+                      }
+                      return null;
+                    };
+
                     return (
-                    <div
-                      key={idx}
-                      data-book-para={pKey}
-                      className={`rounded-xl border p-3.5 transition ${
-                        isReadingThisPara
-                          ? 'border-amber-400 bg-amber-50/40 ring-1 ring-amber-300/60 dark:border-amber-500/70 dark:bg-amber-950/20'
-                          : 'border-slate-100 bg-slate-50/30 dark:border-slate-800/80 dark:bg-slate-800/20'
-                      }`}
-                    >
-                      <p
-                        style={{ fontSize: `${fontSize}px`, lineHeight: 1.72 }}
-                        className="text-slate-800 dark:text-slate-100"
+                      <div
+                        key={idx}
+                        data-book-para={pKey}
+                        className={`rounded-xl border p-3.5 transition ${
+                          isReadingThisPara
+                            ? 'border-amber-400 bg-amber-50/40 ring-1 ring-amber-300/60 dark:border-amber-500/70 dark:bg-amber-950/20'
+                            : 'border-slate-100 bg-slate-50/30 dark:border-slate-800/80 dark:bg-slate-800/20'
+                        }`}
                       >
-                        {renderInteractiveParagraph(para, pKey)}
-                      </p>
+                        <div className={isTwoCol ? 'grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-6' : ''}>
+                          <div>
+                            <p
+                              style={{ fontSize: `${fontSize}px`, lineHeight: 1.72 }}
+                              className="text-slate-800 dark:text-slate-100"
+                            >
+                              {renderInteractiveParagraph(para, pKey)}
+                            </p>
+                          </div>
 
-                      {paraTranslations[idx] && (
-                        <div className="mt-2.5 rounded-lg border-l-2 border-blue-500 bg-white/90 px-3 py-2 text-xs leading-relaxed text-slate-600 dark:bg-slate-900/90 dark:text-slate-300">
-                          {paraTranslations[idx]}
+                          {isTwoCol && <div className="min-w-0">{renderViBlock()}</div>}
                         </div>
-                      )}
 
-                      <div className="mt-2.5 flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => handleSpeakParagraph(pKey, para)}
-                          className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-slate-600 shadow-2xs hover:text-blue-700 dark:bg-slate-800 dark:text-slate-300"
-                        >
-                          {speakingKey === pKey ? (
-                            <>
-                              <Square className="h-3 w-3 fill-current text-blue-600" /> Dừng
-                            </>
-                          ) : (
-                            <>
-                              <Volume2 className="h-3 w-3" /> Nghe đoạn
-                            </>
+                        {!isTwoCol && renderViBlock()}
+
+                        <div className="mt-2.5 flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleSpeakParagraph(pKey, para)}
+                            className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-slate-600 shadow-2xs hover:text-blue-700 dark:bg-slate-800 dark:text-slate-300"
+                          >
+                            {speakingKey === pKey ? (
+                              <>
+                                <Square className="h-3 w-3 fill-current text-blue-600" /> Dừng
+                              </>
+                            ) : (
+                              <>
+                                <Volume2 className="h-3 w-3" /> Nghe đoạn
+                              </>
+                            )}
+                          </button>
+                          {!bilingualMode && (
+                            <button
+                              type="button"
+                              onClick={() => handleTranslateParagraph(idx, para)}
+                              disabled={translatingIdx === idx}
+                              className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-slate-600 shadow-2xs hover:text-indigo-700 disabled:opacity-50 dark:bg-slate-800 dark:text-slate-300"
+                            >
+                              {translatingIdx === idx ? (
+                                <Loader2 className="h-3 w-3 animate-spin" />
+                              ) : (
+                                <Languages className="h-3 w-3" />
+                              )}
+                              <span>{paraTranslations[idx] ? 'Ẩn dịch' : 'Dịch đoạn này'}</span>
+                            </button>
                           )}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleTranslateParagraph(idx, para)}
-                          disabled={translatingIdx === idx}
-                          className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-slate-600 shadow-2xs hover:text-indigo-700 disabled:opacity-50 dark:bg-slate-800 dark:text-slate-300"
-                        >
-                          {translatingIdx === idx ? (
-                            <Loader2 className="h-3 w-3 animate-spin" />
-                          ) : (
-                            <Languages className="h-3 w-3" />
-                          )}
-                          <span>{paraTranslations[idx] ? 'Ẩn dịch' : 'Dịch đoạn này'}</span>
-                        </button>
+                        </div>
                       </div>
-                    </div>
                     );
                   })}
                 </div>
