@@ -4,7 +4,9 @@ export async function handler(event) {
   const headers = {
     'Content-Type': 'application/json; charset=utf-8',
     'Access-Control-Allow-Origin': '*',
-    'Cache-Control': 'public, max-age=300',
+    'Cache-Control': 'public, max-age=60',
+    'Netlify-CDN-Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+    'Netlify-Vary': 'query=category|articleUrl',
   };
 
   try {

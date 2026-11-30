@@ -362,25 +362,31 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
     return () => stopSpeaking();
   }, []);
 
-  // Fetch live feed when category changes or when entering live mode
+  // Fetch live feed when category changes or when entering live mode (with request-id race guard)
+  const feedReqIdRef = useRef(0);
   const loadLiveFeed = useCallback(async (category: string) => {
+    const reqId = ++feedReqIdRef.current;
     setLiveLoading(true);
     setLiveError(null);
     try {
       const res = await fetch(`/api/news?category=${encodeURIComponent(category)}`);
       const data = await res.json();
+      if (reqId !== feedReqIdRef.current) return;
       if (!res.ok) {
         throw new Error(data?.error || `HTTP ${res.status}`);
       }
       setLiveArticles(Array.isArray(data.articles) ? data.articles : []);
     } catch (err) {
+      if (reqId !== feedReqIdRef.current) return;
       setLiveError(
         err instanceof Error
           ? err.message
           : 'Không tải được bảng tin lúc này. Hãy thử làm mới lại.'
       );
     } finally {
-      setLiveLoading(false);
+      if (reqId === feedReqIdRef.current) {
+        setLiveLoading(false);
+      }
     }
   }, []);
 

@@ -9,8 +9,13 @@ export default async function handler(req, res) {
 
   try {
     const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-    const articleUrl = urlObj.searchParams.get('articleUrl');
-    const category = urlObj.searchParams.get('category') || 'all';
+    const articleUrl =
+      (typeof req.query?.articleUrl === 'string' ? req.query.articleUrl : null) ||
+      urlObj.searchParams.get('articleUrl');
+    const category =
+      (typeof req.query?.category === 'string' ? req.query.category : null) ||
+      urlObj.searchParams.get('category') ||
+      'all';
 
     if (articleUrl) {
       const data = await fetchFullArticle(articleUrl);

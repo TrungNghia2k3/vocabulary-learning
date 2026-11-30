@@ -3,6 +3,13 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+function importFreshApiModule(relPath: string) {
+  const fullPath = path.resolve(__dirname, relPath);
+  const mtime = fs.existsSync(fullPath) ? fs.statSync(fullPath).mtimeMs : Date.now();
+  return import(`${pathToFileURL(fullPath).href}?v=${mtime}`);
+}
 
 const SHEETS_DIR = path.resolve(__dirname, '../sheets');
 
@@ -73,8 +80,7 @@ function vocabSheetsPlugin(): Plugin {
       // Dev middleware for /api/news so Live News Reader works identically on localhost:5173
       server.middlewares.use('/api/news', async (req, res) => {
         try {
-          // @ts-expect-error runtime ESM import from repo root api helper
-          const core = await import('../api/_newsCore.mjs');
+          const core = await importFreshApiModule('../api/_newsCore.mjs');
           const urlObj = new URL(req.url || '/', 'http://localhost');
           const articleUrl = urlObj.searchParams.get('articleUrl');
           const category = urlObj.searchParams.get('category') || 'all';
@@ -98,8 +104,7 @@ function vocabSheetsPlugin(): Plugin {
       // Dev middleware for /api/save-vocab (1-click Google Sheets Apps Script webhook proxy)
       server.middlewares.use('/api/save-vocab', async (req, res) => {
         try {
-          // @ts-expect-error runtime ESM import from repo root api helper
-          const core = await import('../api/_saveVocabCore.mjs');
+          const core = await importFreshApiModule('../api/_saveVocabCore.mjs');
           res.setHeader('Content-Type', 'application/json; charset=utf-8');
           if (req.method === 'GET') {
             res.statusCode = 200;
@@ -134,8 +139,7 @@ function vocabSheetsPlugin(): Plugin {
       // Dev middleware for /api/youtube (curated channels + timed English transcript)
       server.middlewares.use('/api/youtube', async (req, res) => {
         try {
-          // @ts-expect-error runtime ESM import from repo root api helper
-          const core = await import('../api/_youtubeCore.mjs');
+          const core = await importFreshApiModule('../api/_youtubeCore.mjs');
           const urlObj = new URL(req.url || '/', 'http://localhost');
           const video = urlObj.searchParams.get('video');
           const channel = urlObj.searchParams.get('channel') || 'all';
