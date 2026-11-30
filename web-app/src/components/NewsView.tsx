@@ -12,6 +12,7 @@ import {
   Clock,
   Cloud,
   CloudOff,
+  Columns2,
   Copy,
   ExternalLink,
   Eye,
@@ -25,6 +26,7 @@ import {
   Newspaper,
   RefreshCw,
   RotateCcw,
+  Rows2,
   Search,
   Send,
   Settings2,
@@ -39,6 +41,14 @@ import {
 import type { Accent, NewsArticleItem, VocabItem } from '../types';
 import { speakParagraphQueue, speakText, stopSpeaking } from '../utils/speech';
 import { getUrlParam, syncUrlParams } from '../utils/urlParams';
+import {
+  loadBilingualPrefs,
+  loadTranslationCache,
+  saveBilingualPrefs,
+  saveTranslationCache,
+  translateEnToViFull,
+  type BilingualLayout,
+} from '../utils/bilingualTranslate';
 import { APPS_SCRIPT_WEBHOOK_CODE } from '../utils/appsScriptTemplate';
 import {
   cleanPhraseText,
@@ -85,6 +95,8 @@ interface SavedNewsWord {
 const SAVED_WORDS_KEY = 'vocabStudio:newsSavedWords:v1';
 const WEBHOOK_URL_KEY = 'vocabStudio:newsWebhookUrl:v1';
 const WEBHOOK_SECRET_KEY = 'vocabStudio:newsWebhookSecret:v1';
+const NEWS_BILINGUAL_PREFS_KEY = 'vocabStudio:newsBilingualPrefs:v1';
+const NEWS_BILINGUAL_CACHE_KEY = 'vocabStudio:newsBilingualCache:v1';
 
 const LIVE_CATEGORIES = [
   { id: 'all', label: 'Tất cả' },
@@ -335,7 +347,23 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
   const [liveArticleError, setLiveArticleError] = useState<string | null>(null);
   const [paraTranslations, setParaTranslations] = useState<Record<number, string>>({});
   const [translatingIdx, setTranslatingIdx] = useState<number | null>(null);
+  const initialBilingual = useMemo(() => loadBilingualPrefs(NEWS_BILINGUAL_PREFS_KEY), []);
+  const [bilingualMode, setBilingualMode] = useState<boolean>(() => {
+    const fromUrl = getUrlParam('bilingual');
+    if (fromUrl === '1') return true;
+    if (fromUrl === '0') return false;
+    return initialBilingual.enabled;
+  });
+  const [bilingualLayout, setBilingualLayout] = useState<BilingualLayout>(initialBilingual.layout);
+  const [blurVi, setBlurVi] = useState<boolean>(false);
+  const [revealedViIdxs, setRevealedViIdxs] = useState<Set<number>>(new Set());
+  const [bilingualTranslating, setBilingualTranslating] = useState<boolean>(false);
+  const [bilingualFailedIdxs, setBilingualFailedIdxs] = useState<Set<number>>(new Set());
   const pendingLiveArticleRef = useRef<LiveFeedItem | null>(initialLiveArticle);
+
+  useEffect(() => {
+    saveBilingualPrefs(NEWS_BILINGUAL_PREFS_KEY, bilingualMode, bilingualLayout);
+  }, [bilingualMode, bilingualLayout]);
 
   // --- Deep Analyzed Sheet Mode State ---
   const [deepCategory, setDeepCategory] = useState<string>(() =>
@@ -472,6 +500,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
         article: selectedLive.url,
         title: selectedLive.title && selectedLive.title !== 'Đang tải bài báo...' ? selectedLive.title : null,
         src: selectedLive.source || null,
+        bilingual: bilingualMode ? '1' : null,
       });
     } else {
       syncUrlParams({
@@ -479,7 +508,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
         q: liveSearch.trim() || null,
       });
     }
-  }, [studioMode, liveCategory, liveSearch, selectedLive, deepCategory, selectedDeepId, deepTab]);
+  }, [studioMode, liveCategory, liveSearch, selectedLive, deepCategory, selectedDeepId, deepTab, bilingualMode]);
 
   const clearSpeech = () => {
     stopSpeaking();
@@ -605,9 +634,81 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
     });
   };
 
-  // On-demand paragraph EN -> VI translation via MyMemory
-  const handleTranslateParagraph = async (idx: number, text: string) => {
-    if (paraTranslations[idx]) {
+  const liveCacheKey = selectedLive ? selectedLive.url : '';
+
+  // Auto-translate all paragraphs of the open Live News article when Bilingual Mode is ON (with session cache)
+  useEffect(() => {
+    setRevealedViIdxs(new Set());
+    setBilingualFailedIdxs(new Set());
+    if (
+      !bilingualMode ||
+      studioMode !== 'live' ||
+      !selectedLive ||
+      liveArticleLoading ||
+      liveParagraphs.length === 0
+    ) {
+      setBilingualTranslating(false);
+      return;
+    }
+
+    const cached = loadTranslationCache(NEWS_BILINGUAL_CACHE_KEY, liveCacheKey);
+    if (Object.keys(cached).length > 0) {
+      setParaTranslations((prev) => ({ ...cached, ...prev }));
+    }
+
+    const controller = new AbortController();
+    let cancelled = false;
+
+    const runBatch = async () => {
+      const merged: Record<number, string> = { ...cached };
+      const missingIdxs = liveParagraphs
+        .map((_, idx) => idx)
+        .filter((idx) => !merged[idx]);
+
+      if (missingIdxs.length === 0) {
+        setBilingualTranslating(false);
+        return;
+      }
+
+      setBilingualTranslating(true);
+      const batchSize = 2;
+      for (let i = 0; i < missingIdxs.length; i += batchSize) {
+        if (cancelled) break;
+        const slice = missingIdxs.slice(i, i + batchSize);
+        await Promise.all(
+          slice.map(async (idx) => {
+            try {
+              const vi = await translateEnToViFull(liveParagraphs[idx], controller.signal);
+              if (cancelled || !vi) return;
+              merged[idx] = vi;
+              setParaTranslations((prev) => ({ ...prev, [idx]: vi }));
+              saveTranslationCache(NEWS_BILINGUAL_CACHE_KEY, liveCacheKey, merged);
+            } catch {
+              if (cancelled) return;
+              setBilingualFailedIdxs((prev) => {
+                const next = new Set(prev);
+                next.add(idx);
+                return next;
+              });
+            }
+          })
+        );
+      }
+      if (!cancelled) {
+        setBilingualTranslating(false);
+      }
+    };
+
+    runBatch();
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [bilingualMode, studioMode, selectedLive?.url, liveArticleLoading, liveParagraphs, liveCacheKey]);
+
+  // On-demand or retry full-paragraph EN -> VI translation
+  const handleTranslateParagraph = async (idx: number, text: string, forceRetry = false) => {
+    if (!forceRetry && !bilingualMode && paraTranslations[idx]) {
       setParaTranslations((prev) => {
         const next = { ...prev };
         delete next[idx];
@@ -616,19 +717,33 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
       return;
     }
     setTranslatingIdx(idx);
+    setBilingualFailedIdxs((prev) => {
+      if (!prev.has(idx)) return prev;
+      const next = new Set(prev);
+      next.delete(idx);
+      return next;
+    });
     try {
-      const clipped = text.length > 480 ? text.slice(0, 480) : text;
-      const res = await fetch(
-        `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clipped)}&langpair=en|vi`
-      );
-      const json = await res.json();
-      const translated = json?.responseData?.translatedText || 'Không dịch được đoạn này.';
-      setParaTranslations((prev) => ({ ...prev, [idx]: translated }));
+      const translated = await translateEnToViFull(text);
+      setParaTranslations((prev) => {
+        const next = { ...prev, [idx]: translated || 'Không dịch được đoạn này.' };
+        if (liveCacheKey && translated) {
+          saveTranslationCache(NEWS_BILINGUAL_CACHE_KEY, liveCacheKey, next);
+        }
+        return next;
+      });
     } catch {
-      setParaTranslations((prev) => ({
-        ...prev,
-        [idx]: 'Lỗi kết nối dịch nhanh. Hãy thử lại sau.',
-      }));
+      setBilingualFailedIdxs((prev) => {
+        const next = new Set(prev);
+        next.add(idx);
+        return next;
+      });
+      if (!bilingualMode) {
+        setParaTranslations((prev) => ({
+          ...prev,
+          [idx]: 'Lỗi kết nối dịch nhanh. Hãy thử lại sau.',
+        }));
+      }
     } finally {
       setTranslatingIdx(null);
     }
@@ -1874,6 +1989,54 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
+                  onClick={() => setBilingualMode((b) => !b)}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                    bilingualMode
+                      ? 'bg-indigo-600 text-white shadow-xs'
+                      : 'bg-white text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 dark:bg-slate-900 dark:text-slate-200'
+                  }`}
+                  title="Tự động dịch toàn bộ bài báo sang tiếng Việt để đọc song ngữ Anh - Việt"
+                >
+                  <Languages className="h-3.5 w-3.5" />
+                  <span>Song ngữ</span>
+                </button>
+                {bilingualMode && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setBilingualLayout((l) => (l === 'side-by-side' ? 'stacked' : 'side-by-side'))
+                      }
+                      className="hidden items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-700 hover:bg-indigo-100 md:inline-flex dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300"
+                      title="Đổi bố cục Song ngữ 2 cột hoặc Dưới từng đoạn"
+                    >
+                      {bilingualLayout === 'side-by-side' ? (
+                        <>
+                          <Columns2 className="h-3.5 w-3.5" /> 2 cột
+                        </>
+                      ) : (
+                        <>
+                          <Rows2 className="h-3.5 w-3.5" /> Dưới đoạn
+                        </>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setBlurVi((b) => !b)}
+                      className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                        blurVi
+                          ? 'bg-amber-500 text-white shadow-xs'
+                          : 'bg-white text-slate-600 hover:bg-amber-50 hover:text-amber-700 dark:bg-slate-900 dark:text-slate-300'
+                      }`}
+                      title="Làm mờ bản dịch tiếng Việt — chạm hoặc di chuột vào đoạn để xem nghĩa"
+                    >
+                      {blurVi ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                      <span>{blurVi ? 'Đang mờ Việt' : 'Làm mờ Việt'}</span>
+                    </button>
+                  </>
+                )}
+                <button
+                  type="button"
                   onClick={() => {
                     setPhraseMode((m) => !m);
                     setPhraseAnchor(null);
@@ -1969,62 +2132,170 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                   </p>
                 </div>
               ) : (
-                liveParagraphs.map((para, idx) => {
-                  const pKey = `live-${idx}`;
-                  const isReadingThis = speakingWord?.paraKey === pKey;
-                  return (
-                  <div
-                    key={idx}
-                    data-news-para={pKey}
-                    className={`rounded-xl border p-3.5 transition ${
-                      isReadingThis
-                        ? 'border-amber-400 bg-amber-50/40 ring-1 ring-amber-300/60 dark:border-amber-500/70 dark:bg-amber-950/20'
-                        : 'border-slate-100 bg-slate-50/40 dark:border-slate-800/80 dark:bg-slate-800/20'
-                    }`}
-                  >
-                    <p className="text-[15px] leading-relaxed text-slate-800 sm:text-base sm:leading-7 dark:text-slate-100">
-                      {renderInteractiveParagraph(para, pKey)}
-                    </p>
-
-                    {paraTranslations[idx] && (
-                      <div className="mt-2.5 rounded-lg border-l-2 border-teal-500 bg-white/80 px-3 py-2 text-xs leading-relaxed text-slate-600 dark:bg-slate-900/80 dark:text-slate-300">
-                        {paraTranslations[idx]}
+                <>
+                  {/* Bilingual Status & Column Header Bar */}
+                  {bilingualMode && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-100 bg-indigo-50/60 px-3.5 py-2 text-xs dark:border-indigo-900/60 dark:bg-indigo-950/30">
+                      <div className="flex items-center gap-2 font-bold text-indigo-800 dark:text-indigo-200">
+                        <Languages className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                        <span>Chế độ Đọc báo Song ngữ (Anh – Việt)</span>
+                        {bilingualTranslating ? (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-indigo-600 dark:bg-slate-900 dark:text-indigo-300">
+                            <Loader2 className="h-3 w-3 animate-spin" />
+                            Đang dịch {Object.keys(paraTranslations).length}/{liveParagraphs.length} đoạn...
+                          </span>
+                        ) : (
+                          <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+                            Đã dịch toàn bài ✓
+                          </span>
+                        )}
                       </div>
-                    )}
-
-                    <div className="mt-2.5 flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => handleSpeak(pKey, para)}
-                        className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-slate-600 shadow-2xs hover:text-teal-700 dark:bg-slate-800 dark:text-slate-300"
-                      >
-                        {speakingKey === pKey ? (
-                          <>
-                            <Square className="h-3 w-3 fill-current text-teal-600" /> Dừng
-                          </>
-                        ) : (
-                          <>
-                            <Volume2 className="h-3 w-3" /> Nghe đoạn
-                          </>
-                        )}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleTranslateParagraph(idx, para)}
-                        disabled={translatingIdx === idx}
-                        className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-slate-600 shadow-2xs hover:text-indigo-700 disabled:opacity-50 dark:bg-slate-800 dark:text-slate-300"
-                      >
-                        {translatingIdx === idx ? (
-                          <Loader2 className="h-3 w-3 animate-spin" />
-                        ) : (
-                          <Languages className="h-3 w-3" />
-                        )}
-                        <span>{paraTranslations[idx] ? 'Ẩn dịch' : 'Dịch đoạn này'}</span>
-                      </button>
+                      {blurVi && (
+                        <span className="text-[11px] font-medium text-amber-700 dark:text-amber-300">
+                          Chạm hoặc di chuột vào phần tiếng Việt để xem nghĩa
+                        </span>
+                      )}
                     </div>
-                  </div>
-                  );
-                })
+                  )}
+
+                  {bilingualMode && bilingualLayout === 'side-by-side' && (
+                    <div className="hidden grid-cols-2 gap-6 px-3.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-400 md:grid">
+                      <span>English (The Guardian · chạm từ để tra & lưu)</span>
+                      <span>Tiếng Việt (Bản dịch song ngữ)</span>
+                    </div>
+                  )}
+
+                  {liveParagraphs.map((para, idx) => {
+                    const pKey = `live-${idx}`;
+                    const isReadingThis = speakingWord?.paraKey === pKey;
+                    const viText = paraTranslations[idx];
+                    const isViFailed = bilingualFailedIdxs.has(idx);
+                    const isViBlurred = blurVi && !revealedViIdxs.has(idx);
+                    const isTwoCol = bilingualMode && bilingualLayout === 'side-by-side';
+
+                    const renderViBlock = () => {
+                      if (viText) {
+                        return (
+                          <div
+                            onClick={() => {
+                              if (!blurVi) return;
+                              setRevealedViIdxs((prev) => {
+                                const next = new Set(prev);
+                                if (next.has(idx)) next.delete(idx);
+                                else next.add(idx);
+                                return next;
+                              });
+                            }}
+                            className={`rounded-lg text-[14.5px] leading-relaxed sm:text-[15px] sm:leading-7 transition ${
+                              isTwoCol
+                                ? 'border-l-2 border-teal-500/80 bg-white/80 px-3.5 py-2 text-slate-700 dark:border-teal-500/60 dark:bg-slate-900/60 dark:text-slate-200'
+                                : 'mt-2.5 border-l-2 border-teal-500 bg-white/85 px-3 py-2 text-slate-700 dark:bg-slate-900/85 dark:text-slate-200'
+                            } ${
+                              isViBlurred
+                                ? 'cursor-pointer select-none blur-[5px] hover:blur-none'
+                                : blurVi
+                                  ? 'cursor-pointer'
+                                  : ''
+                            }`}
+                            title={blurVi ? 'Chạm để ẩn/hiện bản dịch tiếng Việt' : undefined}
+                          >
+                            {viText}
+                          </div>
+                        );
+                      }
+                      if (bilingualMode) {
+                        if (isViFailed) {
+                          return (
+                            <div
+                              className={`flex items-center justify-between gap-2 rounded-lg border border-dashed border-rose-200 bg-rose-50/60 px-3 py-2 text-xs text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/20 dark:text-rose-300 ${
+                                isTwoCol ? '' : 'mt-2.5'
+                              }`}
+                            >
+                              <span>Chưa tải được bản dịch đoạn này.</span>
+                              <button
+                                type="button"
+                                onClick={() => handleTranslateParagraph(idx, para, true)}
+                                disabled={translatingIdx === idx}
+                                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-rose-700 shadow-2xs hover:bg-rose-50 dark:bg-slate-800 dark:text-rose-200"
+                              >
+                                <RefreshCw className={`h-3 w-3 ${translatingIdx === idx ? 'animate-spin' : ''}`} />
+                                Thử dịch lại
+                              </button>
+                            </div>
+                          );
+                        }
+                        return (
+                          <div
+                            className={`flex items-center gap-2 rounded-lg border-l-2 border-teal-200 bg-white/70 px-3 py-2.5 text-xs text-slate-400 dark:border-teal-900 dark:bg-slate-900/50 ${
+                              isTwoCol ? '' : 'mt-2.5'
+                            }`}
+                          >
+                            <Loader2 className="h-3.5 w-3.5 animate-spin text-teal-600" />
+                            <span>Đang dịch đoạn này sang tiếng Việt...</span>
+                          </div>
+                        );
+                      }
+                      return null;
+                    };
+
+                    return (
+                      <div
+                        key={idx}
+                        data-news-para={pKey}
+                        className={`rounded-xl border p-3.5 transition ${
+                          isReadingThis
+                            ? 'border-amber-400 bg-amber-50/40 ring-1 ring-amber-300/60 dark:border-amber-500/70 dark:bg-amber-950/20'
+                            : 'border-slate-100 bg-slate-50/40 dark:border-slate-800/80 dark:bg-slate-800/20'
+                        }`}
+                      >
+                        <div className={isTwoCol ? 'grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-6' : ''}>
+                          <div>
+                            <p className="text-[15px] leading-relaxed text-slate-800 sm:text-base sm:leading-7 dark:text-slate-100">
+                              {renderInteractiveParagraph(para, pKey)}
+                            </p>
+                          </div>
+
+                          {isTwoCol && <div className="min-w-0">{renderViBlock()}</div>}
+                        </div>
+
+                        {!isTwoCol && renderViBlock()}
+
+                        <div className="mt-2.5 flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleSpeak(pKey, para)}
+                            className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-slate-600 shadow-2xs hover:text-teal-700 dark:bg-slate-800 dark:text-slate-300"
+                          >
+                            {speakingKey === pKey ? (
+                              <>
+                                <Square className="h-3 w-3 fill-current text-teal-600" /> Dừng
+                              </>
+                            ) : (
+                              <>
+                                <Volume2 className="h-3 w-3" /> Nghe đoạn
+                              </>
+                            )}
+                          </button>
+                          {!bilingualMode && (
+                            <button
+                              type="button"
+                              onClick={() => handleTranslateParagraph(idx, para)}
+                              disabled={translatingIdx === idx}
+                              className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-slate-600 shadow-2xs hover:text-indigo-700 disabled:opacity-50 dark:bg-slate-800 dark:text-slate-300"
+                            >
+                              {translatingIdx === idx ? (
+                                <Loader2 className="h-3 w-3 animate-spin" />
+                              ) : (
+                                <Languages className="h-3 w-3" />
+                              )}
+                              <span>{paraTranslations[idx] ? 'Ẩn dịch' : 'Dịch đoạn này'}</span>
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </>
               )}
             </div>
           </div>
