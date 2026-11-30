@@ -203,6 +203,45 @@ function vocabSheetsPlugin(): Plugin {
           );
         }
       });
+
+      // Dev middleware for /api/tts (cross-device synchronized Cloud TTS audio + chunk timings)
+      server.middlewares.use('/api/tts', async (req, res) => {
+        try {
+          const core = await importFreshApiModule('../api/_ttsCore.mjs');
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          let text = '';
+          let voice = 'en-GB';
+          if (req.method === 'POST') {
+            const chunks: Buffer[] = [];
+            for await (const chunk of req) {
+              chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+            }
+            const body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+            text = String(body.text || body.q || '').trim();
+            voice = String(body.voice || body.lang || 'en-GB').trim();
+          } else {
+            const urlObj = new URL(req.url || '/', 'http://localhost');
+            text = urlObj.searchParams.get('text') || urlObj.searchParams.get('q') || '';
+            voice = urlObj.searchParams.get('voice') || urlObj.searchParams.get('lang') || 'en-GB';
+          }
+          if (!text) {
+            res.statusCode = 400;
+            res.end(JSON.stringify({ error: 'Thiếu nội dung cần đọc.' }));
+            return;
+          }
+          const result = await core.synthesizeCloudTts(text, voice);
+          res.statusCode = 200;
+          res.end(JSON.stringify(result));
+        } catch (err) {
+          res.statusCode = 502;
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.end(
+            JSON.stringify({
+              error: err instanceof Error ? err.message : 'Lỗi kết nối Cloud TTS.',
+            })
+          );
+        }
+      });
     },
   };
 }
