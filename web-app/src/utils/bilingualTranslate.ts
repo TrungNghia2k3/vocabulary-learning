@@ -107,26 +107,102 @@ export function splitIntoTranslationChunks(text: string, maxLen = 450): string[]
   return chunks;
 }
 
+const memoryTranslationCache = new Map<string, string>();
+
+async function tryApiTranslate(text: string, signal?: AbortSignal): Promise<string> {
+  const res = await fetch('/api/translate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text, sl: 'en', tl: 'vi' }),
+    signal,
+  });
+  if (!res.ok) throw new Error(`api/translate HTTP ${res.status}`);
+  const data = await res.json();
+  const out = String(data?.translatedText || '').trim();
+  if (!out) throw new Error('api/translate empty');
+  return out;
+}
+
+async function tryDirectGoogleClients5(text: string, signal?: AbortSignal): Promise<string> {
+  const chunks = splitIntoTranslationChunks(text, 1200);
+  const parts: string[] = [];
+  for (const chunk of chunks) {
+    const res = await fetch(
+      `https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=en&tl=vi&q=${encodeURIComponent(
+        chunk
+      )}`,
+      { signal }
+    );
+    if (!res.ok) throw new Error(`clients5 HTTP ${res.status}`);
+    const data = await res.json();
+    const first = Array.isArray(data) ? data[0] : null;
+    const out =
+      typeof first === 'string'
+        ? first.trim()
+        : Array.isArray(first) && typeof first[0] === 'string'
+          ? first[0].trim()
+          : '';
+    if (!out) throw new Error('clients5 empty');
+    parts.push(out);
+  }
+  return parts.join(' ');
+}
+
+async function tryDirectMyMemory(text: string, signal?: AbortSignal): Promise<string> {
+  const chunks = splitIntoTranslationChunks(text, 450);
+  const parts: string[] = [];
+  for (const chunk of chunks) {
+    const res = await fetch(
+      `https://api.mymemory.translated.net/get?q=${encodeURIComponent(
+        chunk
+      )}&langpair=en|vi&de=vocabstudio.reader@gmail.com`,
+      { signal }
+    );
+    if (!res.ok) throw new Error(`mymemory HTTP ${res.status}`);
+    const json = await res.json();
+    const out = String(json?.responseData?.translatedText || '').trim();
+    if (!out || /MYMEMORY WARNING/i.test(out)) {
+      throw new Error('mymemory quota');
+    }
+    parts.push(out);
+  }
+  return parts.join(' ');
+}
+
 export async function translateEnToViFull(
   text: string,
   signal?: AbortSignal
 ): Promise<string> {
-  const chunks = splitIntoTranslationChunks(text, 450);
-  if (chunks.length === 0) return '';
-  const translatedParts: string[] = [];
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (!clean) return '';
 
-  for (const chunk of chunks) {
-    const res = await fetch(
-      `https://api.mymemory.translated.net/get?q=${encodeURIComponent(chunk)}&langpair=en|vi`,
-      { signal }
-    );
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const json = await res.json();
-    const out = String(json?.responseData?.translatedText || '').trim();
-    if (!out || /MYMEMORY WARNING/i.test(out)) {
-      throw new Error('Dịch vụ dịch tạm quá tải, hãy thử lại sau giây lát.');
+  const cached = memoryTranslationCache.get(clean);
+  if (cached) return cached;
+
+  const providers: Array<() => Promise<string>> = [
+    () => tryApiTranslate(clean, signal),
+    () => tryDirectGoogleClients5(clean, signal),
+    () => tryDirectMyMemory(clean, signal),
+  ];
+
+  let lastErr: unknown = null;
+  for (const fn of providers) {
+    if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+    try {
+      const out = await fn();
+      if (out) {
+        if (memoryTranslationCache.size > 500) {
+          const firstKey = memoryTranslationCache.keys().next().value;
+          if (firstKey) memoryTranslationCache.delete(firstKey);
+        }
+        memoryTranslationCache.set(clean, out);
+        return out;
+      }
+    } catch (err) {
+      if (signal?.aborted) throw err;
+      lastErr = err;
     }
-    translatedParts.push(out);
   }
-  return translatedParts.join(' ');
+
+  throw lastErr instanceof Error ? lastErr : new Error('Lỗi kết nối dịch nhanh.');
 }

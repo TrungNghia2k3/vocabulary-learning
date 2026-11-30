@@ -43,6 +43,14 @@ import {
 import type { Accent, VocabItem } from '../types';
 import { speakParagraphQueue, speakText, stopSpeaking } from '../utils/speech';
 import { getUrlIntParam, getUrlParam, syncUrlParams } from '../utils/urlParams';
+import {
+  loadBilingualPrefs,
+  loadTranslationCache,
+  saveBilingualPrefs,
+  saveTranslationCache,
+  translateEnToViFull,
+  type BilingualLayout,
+} from '../utils/bilingualTranslate';
 import { APPS_SCRIPT_WEBHOOK_CODE } from '../utils/appsScriptTemplate';
 import {
   cleanPhraseText,
@@ -304,109 +312,6 @@ async function extractParagraphsFromPage(page: PDFPageProxy): Promise<string[]> 
 const BILINGUAL_PREFS_KEY = 'vocabStudio:bookBilingualPrefs:v1';
 const BILINGUAL_CACHE_KEY = 'vocabStudio:bookBilingualCache:v1';
 
-type BilingualLayout = 'side-by-side' | 'stacked';
-
-function loadBilingualPrefs(): { enabled: boolean; layout: BilingualLayout } {
-  try {
-    const raw = localStorage.getItem(BILINGUAL_PREFS_KEY);
-    if (raw) {
-      const p = JSON.parse(raw);
-      return {
-        enabled: Boolean(p.enabled),
-        layout: p.layout === 'stacked' ? 'stacked' : 'side-by-side',
-      };
-    }
-  } catch {
-    // ignore
-  }
-  return { enabled: false, layout: 'side-by-side' };
-}
-
-function loadPageTranslationCache(cacheKey: string): Record<number, string> {
-  try {
-    const raw = sessionStorage.getItem(BILINGUAL_CACHE_KEY);
-    if (!raw) return {};
-    const store = JSON.parse(raw) as Record<string, Record<number, string>>;
-    return store[cacheKey] || {};
-  } catch {
-    return {};
-  }
-}
-
-function savePageTranslationCache(cacheKey: string, map: Record<number, string>): void {
-  try {
-    const raw = sessionStorage.getItem(BILINGUAL_CACHE_KEY);
-    const store: Record<string, Record<number, string>> = raw ? JSON.parse(raw) : {};
-    store[cacheKey] = map;
-    const keys = Object.keys(store);
-    if (keys.length > 60) {
-      for (const oldKey of keys.slice(0, keys.length - 60)) {
-        delete store[oldKey];
-      }
-    }
-    sessionStorage.setItem(BILINGUAL_CACHE_KEY, JSON.stringify(store));
-  } catch {
-    // ignore quota errors
-  }
-}
-
-/** Splits long paragraphs cleanly at sentence boundaries so MyMemory translates 100% without 480-char cutoff. */
-function splitIntoTranslationChunks(text: string, maxLen = 450): string[] {
-  const clean = text.replace(/\s+/g, ' ').trim();
-  if (!clean) return [];
-  if (clean.length <= maxLen) return [clean];
-
-  const sentences = clean.match(/[^.!?]+[.!?]+["'”’]?|[^.!?]+$/g) || [clean];
-  const chunks: string[] = [];
-  let buf = '';
-
-  for (const s of sentences) {
-    const piece = s.trim();
-    if (!piece) continue;
-    if (buf && buf.length + 1 + piece.length <= maxLen) {
-      buf += ' ' + piece;
-    } else {
-      if (buf) chunks.push(buf);
-      if (piece.length <= maxLen) {
-        buf = piece;
-      } else {
-        // Hard wrap overly long run-on sentence at word boundaries
-        let rest = piece;
-        while (rest.length > maxLen) {
-          let cut = rest.lastIndexOf(' ', maxLen);
-          if (cut < 120) cut = maxLen;
-          chunks.push(rest.slice(0, cut).trim());
-          rest = rest.slice(cut).trim();
-        }
-        buf = rest;
-      }
-    }
-  }
-  if (buf) chunks.push(buf);
-  return chunks;
-}
-
-async function translateEnToViFull(text: string, signal?: AbortSignal): Promise<string> {
-  const chunks = splitIntoTranslationChunks(text, 450);
-  if (chunks.length === 0) return '';
-  const translatedParts: string[] = [];
-
-  for (const chunk of chunks) {
-    const res = await fetch(
-      `https://api.mymemory.translated.net/get?q=${encodeURIComponent(chunk)}&langpair=en|vi`,
-      { signal }
-    );
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const json = await res.json();
-    const out = String(json?.responseData?.translatedText || '').trim();
-    if (!out || /MYMEMORY WARNING/i.test(out)) {
-      throw new Error('Dịch vụ dịch tạm quá tải, hãy thử lại sau giây lát.');
-    }
-    translatedParts.push(out);
-  }
-  return translatedParts.join(' ');
-}
-
 export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
   // --- Personal Vocab Index from Google Sheets (words + phrases!) ---
   const { vocabIndex, phraseVocabIndex } = useMemo(() => {
@@ -503,7 +408,7 @@ export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
   const [speakingWord, setSpeakingWord] = useState<{ paraKey: string; wordIdx: number } | null>(null);
   const [paraTranslations, setParaTranslations] = useState<Record<number, string>>({});
   const [translatingIdx, setTranslatingIdx] = useState<number | null>(null);
-  const initialBilingual = useMemo(() => loadBilingualPrefs(), []);
+  const initialBilingual = useMemo(() => loadBilingualPrefs(BILINGUAL_PREFS_KEY), []);
   const [bilingualMode, setBilingualMode] = useState<boolean>(() => {
     const fromUrl = getUrlParam('bilingual');
     if (fromUrl === '1') return true;
@@ -518,14 +423,7 @@ export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
   const [progressSyncStatus, setProgressSyncStatus] = useState<'idle' | 'syncing' | 'synced'>('idle');
 
   useEffect(() => {
-    try {
-      localStorage.setItem(
-        BILINGUAL_PREFS_KEY,
-        JSON.stringify({ enabled: bilingualMode, layout: bilingualLayout })
-      );
-    } catch {
-      // ignore
-    }
+    saveBilingualPrefs(BILINGUAL_PREFS_KEY, bilingualMode, bilingualLayout);
   }, [bilingualMode, bilingualLayout]);
   const [manualWordInput, setManualWordInput] = useState<string>('');
 
@@ -1123,7 +1021,7 @@ export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
       return;
     }
 
-    const cached = loadPageTranslationCache(pageCacheKey);
+    const cached = loadTranslationCache(BILINGUAL_CACHE_KEY, pageCacheKey);
     if (Object.keys(cached).length > 0) {
       setParaTranslations((prev) => ({ ...cached, ...prev }));
     }
@@ -1154,7 +1052,7 @@ export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
               if (cancelled || !vi) return;
               merged[idx] = vi;
               setParaTranslations((prev) => ({ ...prev, [idx]: vi }));
-              savePageTranslationCache(pageCacheKey, merged);
+              saveTranslationCache(BILINGUAL_CACHE_KEY, pageCacheKey, merged);
             } catch {
               if (cancelled) return;
               setBilingualFailedIdxs((prev) => {
@@ -1198,7 +1096,7 @@ export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
       const vi = await translateEnToViFull(text);
       setParaTranslations((prev) => {
         const next = { ...prev, [idx]: vi || 'Không dịch được đoạn này.' };
-        if (pageCacheKey && vi) savePageTranslationCache(pageCacheKey, next);
+        if (pageCacheKey && vi) saveTranslationCache(BILINGUAL_CACHE_KEY, pageCacheKey, next);
         return next;
       });
     } catch {

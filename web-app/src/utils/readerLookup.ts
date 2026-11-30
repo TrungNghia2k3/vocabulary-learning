@@ -1,4 +1,5 @@
 import type { VocabItem } from '../types';
+import { translateEnToViFull } from './bilingualTranslate';
 
 export interface ReaderLookupResult {
   raw: string;
@@ -50,36 +51,22 @@ export async function lookupTermOnline(cleaned: string): Promise<{
   const query = cleaned.slice(0, 240);
 
   try {
-    const requests: Array<Promise<Response>> = [
-      fetch(
-        `https://api.mymemory.translated.net/get?q=${encodeURIComponent(query)}&langpair=en|vi`
-      ),
-    ];
-    if (!isPhrase) {
-      requests.push(
-        fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(query.toLowerCase())}`)
-      );
-    }
+    const transPromise = translateEnToViFull(query).catch(() => undefined);
+    const dictPromise = !isPhrase
+      ? fetch(
+          `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(query.toLowerCase())}`
+        ).catch(() => null)
+      : Promise.resolve(null);
 
-    const settled = await Promise.allSettled(requests);
-    const transRes = settled[0];
-    const dictRes = settled[1];
-
-    let viMeaning: string | undefined;
-    if (transRes.status === 'fulfilled' && transRes.value.ok) {
-      const transJson = await transRes.value.json();
-      const translated = transJson?.responseData?.translatedText;
-      if (typeof translated === 'string' && translated.trim()) {
-        viMeaning = translated.trim();
-      }
-    }
+    const [viResult, dictRes] = await Promise.all([transPromise, dictPromise]);
+    const viMeaning = viResult && viResult.trim() ? viResult.trim() : undefined;
 
     let phonetic: string | undefined;
     let partOfSpeech: string | undefined = isPhrase ? 'phrase' : undefined;
     const definitions: Array<{ def: string; example?: string }> = [];
 
-    if (dictRes && dictRes.status === 'fulfilled' && dictRes.value.ok) {
-      const dictJson = await dictRes.value.json();
+    if (dictRes && dictRes.ok) {
+      const dictJson = await dictRes.json();
       const entry = Array.isArray(dictJson) ? dictJson[0] : null;
       if (entry) {
         phonetic =
