@@ -77,6 +77,8 @@ interface LiveFeedItem {
   publishedAt: string;
   summary: string;
   imageUrl?: string;
+  sheetStatus?: 'Pending' | 'Done';
+  sheetArticleId?: string;
 }
 
 interface SavedNewsWord {
@@ -97,9 +99,11 @@ const WEBHOOK_URL_KEY = 'vocabStudio:newsWebhookUrl:v1';
 const WEBHOOK_SECRET_KEY = 'vocabStudio:newsWebhookSecret:v1';
 const NEWS_BILINGUAL_PREFS_KEY = 'vocabStudio:newsBilingualPrefs:v1';
 const NEWS_BILINGUAL_CACHE_KEY = 'vocabStudio:newsBilingualCache:v1';
+const SESSION_SAVED_ARTICLES_KEY = 'vocabStudio:newsSessionSavedArticles:v1';
 
 const LIVE_CATEGORIES = [
   { id: 'all', label: 'Tất cả' },
+  { id: 'saved', label: 'Đã lưu Sheet' },
   { id: 'world', label: 'World' },
   { id: 'technology', label: 'Technology' },
   { id: 'science', label: 'Science' },
@@ -168,9 +172,63 @@ function getCandidateLemmas(word: string): string[] {
   return out;
 }
 
+function normalizeArticleUrl(raw?: string): string {
+  const s = (raw || '').trim();
+  if (!s) return '';
+  try {
+    const u = new URL(s);
+    const pathname = u.pathname.replace(/\/+$/, '');
+    return `${u.hostname.replace(/^www\./, '').toLowerCase()}${pathname.toLowerCase()}`;
+  } catch {
+    return s.replace(/^https?:\/\/(www\.)?/i, '').replace(/[?#].*$/, '').replace(/\/+$/, '').toLowerCase();
+  }
+}
+
+function formatSheetDate(raw?: string): string {
+  const s = (raw || '').trim();
+  if (!s) return '';
+  // Excel/Google Sheets serial date number (e.g. 46351)
+  if (/^\d{5}$/.test(s)) {
+    const serial = Number(s);
+    const utcMs = Date.UTC(1899, 11, 30) + serial * 86400000;
+    const d = new Date(utcMs);
+    if (!Number.isNaN(d.getTime())) {
+      return d.toLocaleDateString('vi-VN');
+    }
+  }
+  const parsed = new Date(s);
+  if (!Number.isNaN(parsed.getTime())) {
+    return parsed.toLocaleDateString('vi-VN');
+  }
+  return s;
+}
+
+function loadSessionSavedArticles(): LiveFeedItem[] {
+  try {
+    const raw = sessionStorage.getItem(SESSION_SAVED_ARTICLES_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function persistSessionSavedArticles(items: LiveFeedItem[]): void {
+  try {
+    sessionStorage.setItem(SESSION_SAVED_ARTICLES_KEY, JSON.stringify(items.slice(0, 50)));
+  } catch {
+    // Ignore storage quota issues
+  }
+}
+
 function formatRelativeTime(iso: string): string {
+  if (!iso) return '';
+  if (/^\d{5}$/.test(iso.trim()) || /^\d{4}-\d{2}-\d{2}$/.test(iso.trim())) {
+    return formatSheetDate(iso);
+  }
   const diffMs = Date.now() - new Date(iso).getTime();
-  if (Number.isNaN(diffMs) || diffMs < 0) return 'Vừa xong';
+  if (Number.isNaN(diffMs) || diffMs < 0) return formatSheetDate(iso) || 'Vừa xong';
   const mins = Math.floor(diffMs / 60000);
   if (mins < 60) return `${Math.max(1, mins)} phút trước`;
   const hrs = Math.floor(mins / 60);
@@ -324,6 +382,55 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
   const [liveSearch, setLiveSearch] = useState<string>(() =>
     getUrlParam('mode') !== 'deep' ? getUrlParam('q') || '' : ''
   );
+  const [sessionSavedArticles, setSessionSavedArticles] = useState<LiveFeedItem[]>(() =>
+    loadSessionSavedArticles()
+  );
+
+  // Build unified index & list of all articles recorded in Google Sheets tab "News" (plus freshly saved this session)
+  const { savedSheetFeedItems, sheetArticleByUrl } = useMemo(() => {
+    const byUrl = new Map<string, { status: 'Pending' | 'Done'; sheetArticleId?: string }>();
+    const items: LiveFeedItem[] = [];
+
+    // Newest rows first (Google Sheets appends new articles at the bottom)
+    const reversedSheet = [...articles].reverse();
+    for (const art of reversedSheet) {
+      const normUrl = normalizeArticleUrl(art.url);
+      if (normUrl) {
+        byUrl.set(normUrl, { status: art.status, sheetArticleId: art.id });
+      }
+      items.push({
+        id: `sheet::${art.id}`,
+        title: art.title,
+        url: art.url,
+        source: art.source || 'The Guardian',
+        category: art.category || 'News',
+        publishedAt: art.publishedDate || '',
+        summary: art.summaryPoints.length > 0 ? art.summaryPoints.join(' • ') : '',
+        imageUrl: art.imageUrl,
+        sheetStatus: art.status,
+        sheetArticleId: art.id,
+      });
+    }
+
+    // Merge articles saved during this session before the next full Google Sheet refresh
+    const sessionOnly: LiveFeedItem[] = [];
+    for (const s of sessionSavedArticles) {
+      const normUrl = normalizeArticleUrl(s.url);
+      if (normUrl && byUrl.has(normUrl)) continue;
+      if (normUrl) {
+        byUrl.set(normUrl, { status: s.sheetStatus || 'Pending' });
+      }
+      sessionOnly.push({
+        ...s,
+        sheetStatus: s.sheetStatus || 'Pending',
+      });
+    }
+
+    return {
+      savedSheetFeedItems: [...sessionOnly, ...items],
+      sheetArticleByUrl: byUrl,
+    };
+  }, [articles, sessionSavedArticles]);
   const initialLiveArticle = useMemo<LiveFeedItem | null>(() => {
     if (getUrlParam('mode') === 'deep') return null;
     const articleUrl = getUrlParam('article');
@@ -423,8 +530,12 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
   }, []);
 
   useEffect(() => {
-    if (studioMode === 'live') {
+    if (studioMode === 'live' && liveCategory !== 'saved') {
       loadLiveFeed(liveCategory);
+    } else if (studioMode === 'live' && liveCategory === 'saved') {
+      feedReqIdRef.current++;
+      setLiveLoading(false);
+      setLiveError(null);
     }
   }, [studioMode, liveCategory, loadLiveFeed]);
 
@@ -940,6 +1051,21 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
         setSendArticleState('sent');
         setSendArticleMsg(`Đã thêm vào sheet News (dòng ${data.row}) với Status = Pending!`);
       }
+      // Immediately reflect the saved article in the "Đã lưu Sheet" filter & badges
+      setSessionSavedArticles((prev) => {
+        const normTarget = normalizeArticleUrl(article.url);
+        const filtered = prev.filter((item) => normalizeArticleUrl(item.url) !== normTarget);
+        const next: LiveFeedItem[] = [
+          {
+            ...article,
+            id: `session-sheet::${normTarget || article.url}`,
+            sheetStatus: 'Pending',
+          },
+          ...filtered,
+        ];
+        persistSessionSavedArticles(next);
+        return next;
+      });
     } catch (err) {
       setSendArticleState('error');
       setSendArticleMsg(err instanceof Error ? err.message : 'Không gửi được bài lên sheet News.');
@@ -1111,18 +1237,24 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
     [findSheetMatch]
   );
 
-  // Filtered live list
+  // Filtered live list (switches cleanly between live Guardian feed and saved Google Sheet articles)
   const filteredLiveArticles = useMemo(() => {
+    const baseList = liveCategory === 'saved' ? savedSheetFeedItems : liveArticles;
     const q = liveSearch.trim().toLowerCase();
-    if (!q) return liveArticles;
-    return liveArticles.filter(
+    if (!q) return baseList;
+    return baseList.filter(
       (a) =>
         a.title.toLowerCase().includes(q) ||
         a.summary.toLowerCase().includes(q) ||
         a.source.toLowerCase().includes(q) ||
         a.category.toLowerCase().includes(q)
     );
-  }, [liveArticles, liveSearch]);
+  }, [liveCategory, savedSheetFeedItems, liveArticles, liveSearch]);
+
+  const selectedLiveSheetInfo = useMemo(() => {
+    if (!selectedLive?.url) return undefined;
+    return sheetArticleByUrl.get(normalizeArticleUrl(selectedLive.url));
+  }, [selectedLive?.url, sheetArticleByUrl]);
 
   // Deep mode filters & active article
   const deepCategories = useMemo(() => {
@@ -1327,20 +1459,40 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
         {studioMode === 'live' && !selectedLive && (
           <div className="mt-2.5 space-y-2.5 border-t border-slate-100 pt-2.5 dark:border-slate-800">
             <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible">
-              {LIVE_CATEGORIES.map((cat) => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setLiveCategory(cat.id)}
-                  className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap transition ${
-                    liveCategory === cat.id
-                      ? 'bg-teal-600 text-white shadow-xs'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
-                  }`}
-                >
-                  {cat.label}
-                </button>
-              ))}
+              {LIVE_CATEGORIES.map((cat) => {
+                const isSavedChip = cat.id === 'saved';
+                const active = liveCategory === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setLiveCategory(cat.id)}
+                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap transition ${
+                      isSavedChip
+                        ? active
+                          ? 'bg-emerald-600 text-white shadow-xs'
+                          : 'border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:border-emerald-800/80 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-950'
+                        : active
+                          ? 'bg-teal-600 text-white shadow-xs'
+                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                    }`}
+                  >
+                    {isSavedChip && <Cloud className="h-3.5 w-3.5" />}
+                    <span>{cat.label}</span>
+                    {isSavedChip && (
+                      <span
+                        className={`rounded-full px-1.5 py-0.2 text-[10px] font-extrabold ${
+                          active
+                            ? 'bg-white/20 text-white'
+                            : 'bg-emerald-200/80 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200'
+                        }`}
+                      >
+                        {savedSheetFeedItems.length}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
 
             <div className="flex items-center gap-2 sm:justify-end">
@@ -1350,20 +1502,26 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                   type="text"
                   value={liveSearch}
                   onChange={(e) => setLiveSearch(e.target.value)}
-                  placeholder="Lọc tiêu đề..."
+                  placeholder={
+                    liveCategory === 'saved'
+                      ? 'Tìm bài đã lưu trong Sheet...'
+                      : 'Lọc tiêu đề...'
+                  }
                   className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pr-3 pl-8 text-xs text-slate-800 placeholder:text-slate-400 focus:border-teal-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                 />
               </div>
-              <button
-                type="button"
-                onClick={() => loadLiveFeed(liveCategory)}
-                disabled={liveLoading}
-                className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                title="Làm mới bảng tin"
-              >
-                <RefreshCw className={`h-3.5 w-3.5 ${liveLoading ? 'animate-spin' : ''}`} />
-                <span className="hidden sm:inline">Làm mới</span>
-              </button>
+              {liveCategory !== 'saved' && (
+                <button
+                  type="button"
+                  onClick={() => loadLiveFeed(liveCategory)}
+                  disabled={liveLoading}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  title="Làm mới bảng tin"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 ${liveLoading ? 'animate-spin' : ''}`} />
+                  <span className="hidden sm:inline">Làm mới</span>
+                </button>
+              )}
             </div>
           </div>
         )}
@@ -1412,7 +1570,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                   </p>
                   <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
                     {activeDeep.source} · {activeDeep.category}
-                    {activeDeep.publishedDate ? ` · ${activeDeep.publishedDate}` : ''}
+                    {activeDeep.publishedDate ? ` · ${formatSheetDate(activeDeep.publishedDate)}` : ''}
                   </p>
                 </div>
               </div>
@@ -1813,16 +1971,44 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
             </div>
           ) : filteredLiveArticles.length === 0 ? (
             <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900">
-              Không có bài báo nào khớp từ khóa lọc.
+              {liveCategory === 'saved' && !liveSearch.trim() ? (
+                <div className="space-y-2">
+                  <p className="font-bold text-slate-700 dark:text-slate-200">
+                    Chưa có bài báo nào được ghi vào Google Sheets.
+                  </p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Mở bất kỳ bài báo nào rồi bấm <strong>Gửi vào sheet News</strong> để lưu lại đọc sau hoặc phân tích sâu!
+                  </p>
+                </div>
+              ) : (
+                'Không có bài báo nào khớp từ khóa lọc.'
+              )}
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {filteredLiveArticles.map((item) => (
-                <button
+              {filteredLiveArticles.map((item) => {
+                const sheetInfo = item.sheetStatus
+                  ? { status: item.sheetStatus, sheetArticleId: item.sheetArticleId }
+                  : sheetArticleByUrl.get(normalizeArticleUrl(item.url));
+                const isInSheet = Boolean(sheetInfo);
+                const isAnalyzed = sheetInfo?.status === 'Done' && Boolean(sheetInfo.sheetArticleId);
+                return (
+                <div
                   key={item.id}
-                  type="button"
+                  role="button"
+                  tabIndex={0}
                   onClick={() => openLiveArticle(item)}
-                  className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-xs transition hover:-translate-y-0.5 hover:border-teal-400 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-teal-600"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      openLiveArticle(item);
+                    }
+                  }}
+                  className={`group flex cursor-pointer flex-col overflow-hidden rounded-2xl border bg-white text-left shadow-xs transition hover:-translate-y-0.5 hover:shadow-md dark:bg-slate-900 ${
+                    isInSheet
+                      ? 'border-emerald-200/90 hover:border-emerald-400 dark:border-emerald-900/70 dark:hover:border-emerald-600'
+                      : 'border-slate-200 hover:border-teal-400 dark:border-slate-800 dark:hover:border-teal-600'
+                  }`}
                 >
                   {item.imageUrl ? (
                     <div className="relative h-40 w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
@@ -1838,23 +2024,49 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                       <span className="absolute top-2.5 right-2.5 rounded-lg bg-teal-600/90 px-2 py-0.5 text-[10px] font-bold text-white">
                         {item.category}
                       </span>
+                      {isInSheet && (
+                        <span
+                          className={`absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[10px] font-extrabold text-white shadow-xs backdrop-blur-xs ${
+                            isAnalyzed ? 'bg-indigo-600/90' : 'bg-emerald-600/90'
+                          }`}
+                        >
+                          <CheckCircle2 className="h-3 w-3" />
+                          {isAnalyzed ? 'Đã phân tích sâu' : 'Đã lưu Sheet'}
+                        </span>
+                      )}
                     </div>
                   ) : (
-                    <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-2.5 dark:border-slate-800 dark:bg-slate-800/50">
-                      <span className="text-[11px] font-extrabold text-slate-700 dark:text-slate-200">
-                        {item.source}
-                      </span>
-                      <span className="rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-bold text-teal-700 dark:bg-teal-950 dark:text-teal-300">
+                    <div className="flex items-center justify-between gap-2 border-b border-slate-100 bg-slate-50 px-4 py-2.5 dark:border-slate-800 dark:bg-slate-800/50">
+                      <div className="flex min-w-0 items-center gap-1.5">
+                        <span className="truncate text-[11px] font-extrabold text-slate-700 dark:text-slate-200">
+                          {item.source}
+                        </span>
+                        {isInSheet && (
+                          <span
+                            className={`inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
+                              isAnalyzed
+                                ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300'
+                                : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+                            }`}
+                          >
+                            <CheckCircle2 className="h-2.5 w-2.5" />
+                            {isAnalyzed ? 'Đã phân tích' : 'Đã lưu Sheet'}
+                          </span>
+                        )}
+                      </div>
+                      <span className="shrink-0 rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-bold text-teal-700 dark:bg-teal-950 dark:text-teal-300">
                         {item.category}
                       </span>
                     </div>
                   )}
 
                   <div className="flex flex-1 flex-col p-4">
-                    <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
-                      <Clock className="h-3 w-3" />
-                      <span>{formatRelativeTime(item.publishedAt)}</span>
-                    </div>
+                    {item.publishedAt && (
+                      <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
+                        <Clock className="h-3 w-3" />
+                        <span>{formatRelativeTime(item.publishedAt)}</span>
+                      </div>
+                    )}
                     <h3 className="mt-1.5 line-clamp-2 text-sm font-extrabold leading-snug text-slate-900 group-hover:text-teal-700 dark:text-white dark:group-hover:text-teal-300">
                       {item.title}
                     </h3>
@@ -1863,13 +2075,31 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                         {item.summary}
                       </p>
                     )}
-                    <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5 text-[11px] font-bold text-teal-600 dark:border-slate-800 dark:text-teal-400">
-                      <span>Đọc & chạm tra từ</span>
-                      <ChevronRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+                    <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-[11px] font-bold text-teal-600 dark:border-slate-800 dark:text-teal-400">
+                      <span className="inline-flex items-center gap-1">
+                        Đọc & chạm tra từ
+                        <ChevronRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+                      </span>
+                      {isAnalyzed && sheetInfo?.sheetArticleId && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            clearSpeech();
+                            setSelectedDeepId(sheetInfo.sheetArticleId!);
+                            setStudioMode('deep');
+                          }}
+                          className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2 py-1 text-[10px] font-extrabold text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/70 dark:text-indigo-300 dark:hover:bg-indigo-900"
+                        >
+                          <Sparkles className="h-3 w-3" />
+                          Phân tích sâu
+                        </button>
+                      )}
                     </div>
                   </div>
-                </button>
-              ))}
+                </div>
+                );
+              })}
             </div>
           )}
         </div>
@@ -1893,17 +2123,47 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
               </button>
 
               <div className="flex flex-wrap items-center gap-1.5">
+                {selectedLiveSheetInfo?.status === 'Done' && selectedLiveSheetInfo.sheetArticleId && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      clearSpeech();
+                      setSelectedDeepId(selectedLiveSheetInfo.sheetArticleId!);
+                      setStudioMode('deep');
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-indigo-700"
+                    title="Mở bản phân tích sâu IELTS (song ngữ + từ vựng + quiz) của bài này"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" />
+                    <span>Xem phân tích sâu</span>
+                  </button>
+                )}
                 {isSheetConnected && (
                   <button
                     type="button"
-                    disabled={sendArticleState === 'sending'}
+                    disabled={
+                      sendArticleState === 'sending' ||
+                      (Boolean(selectedLiveSheetInfo) && sendArticleState === 'idle')
+                    }
                     onClick={() => handleSendArticleToNewsSheet(selectedLive)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-emerald-700 disabled:opacity-50"
-                    title="Gửi thẳng bài báo này vào tab News (Status = Pending) để AI phân tích sâu"
+                    className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold shadow-xs transition disabled:opacity-75 ${
+                      Boolean(selectedLiveSheetInfo) ||
+                      sendArticleState === 'sent' ||
+                      sendArticleState === 'duplicate'
+                        ? 'border border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                        : 'bg-emerald-600 text-white hover:bg-emerald-700'
+                    }`}
+                    title={
+                      selectedLiveSheetInfo
+                        ? 'Bài báo này đã được lưu trong Google Sheets tab News'
+                        : 'Gửi thẳng bài báo này vào tab News (Status = Pending) để AI phân tích sâu'
+                    }
                   >
                     {sendArticleState === 'sending' ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : sendArticleState === 'sent' || sendArticleState === 'duplicate' ? (
+                    ) : Boolean(selectedLiveSheetInfo) ||
+                      sendArticleState === 'sent' ||
+                      sendArticleState === 'duplicate' ? (
                       <Check className="h-3.5 w-3.5" />
                     ) : (
                       <Send className="h-3.5 w-3.5" />
@@ -1911,8 +2171,8 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                     <span>
                       {sendArticleState === 'sent'
                         ? 'Đã gửi lên sheet News!'
-                        : sendArticleState === 'duplicate'
-                          ? 'Đã có trong sheet News'
+                        : Boolean(selectedLiveSheetInfo) || sendArticleState === 'duplicate'
+                          ? 'Đã lưu trong sheet News'
                           : 'Gửi vào sheet News'}
                     </span>
                   </button>
@@ -2341,7 +2601,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                     {activeDeep.category}
                   </span>
                   {activeDeep.publishedDate && (
-                    <span className="text-slate-400">{activeDeep.publishedDate}</span>
+                    <span className="text-slate-400">{formatSheetDate(activeDeep.publishedDate)}</span>
                   )}
                   {activeDeep.url && (
                     <a
@@ -2515,6 +2775,41 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                   )}
                 </div>
               </div>
+
+              {activeDeep.paragraphs.length === 0 && activeDeep.url && (
+                <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-5 text-center dark:border-amber-900/60 dark:bg-amber-950/20">
+                  <p className="text-sm font-bold text-amber-900 dark:text-amber-200">
+                    Bài báo này đã được lưu vào Sheet (Status: Pending) và đang chờ AI phân tích sâu.
+                  </p>
+                  <p className="mt-1 text-xs text-amber-800/80 dark:text-amber-300/80">
+                    Bạn vẫn có thể đọc ngay toàn văn kèm dịch Song ngữ tự động và chạm tra từ ở chế độ Đọc trực tiếp!
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      clearSpeech();
+                      setStudioMode('live');
+                      setLiveCategory('saved');
+                      openLiveArticle({
+                        id: `sheet::${activeDeep.id}`,
+                        title: activeDeep.title,
+                        url: activeDeep.url,
+                        source: activeDeep.source || 'The Guardian',
+                        category: activeDeep.category || 'News',
+                        publishedAt: activeDeep.publishedDate || '',
+                        summary: activeDeep.summaryPoints.join(' • '),
+                        imageUrl: activeDeep.imageUrl,
+                        sheetStatus: activeDeep.status,
+                        sheetArticleId: activeDeep.id,
+                      });
+                    }}
+                    className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-teal-700"
+                  >
+                    <BookOpen className="h-3.5 w-3.5" />
+                    Đọc toàn văn ngay (Song ngữ Live)
+                  </button>
+                </div>
+              )}
 
               {activeDeep.paragraphs.map((p, idx) => {
                 const pKey = `deep-${idx}`;
