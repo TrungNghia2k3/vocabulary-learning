@@ -24,6 +24,58 @@ const FEEDS = {
     { source: 'The Guardian', category: 'Environment', url: 'https://www.theguardian.com/environment/rss' },
     { source: 'NPR News', category: 'Environment', url: 'https://feeds.npr.org/1025/rss.xml' },
   ],
+  health: [
+    { source: 'The Guardian', category: 'Health', url: 'https://www.theguardian.com/society/health/rss' },
+    { source: 'NPR News', category: 'Health', url: 'https://feeds.npr.org/1128/rss.xml' },
+  ],
+  education: [
+    { source: 'The Guardian', category: 'Education', url: 'https://www.theguardian.com/education/rss' },
+    { source: 'NPR News', category: 'Education', url: 'https://feeds.npr.org/1013/rss.xml' },
+  ],
+  politics: [
+    { source: 'The Guardian', category: 'Politics', url: 'https://www.theguardian.com/politics/rss' },
+    { source: 'NPR News', category: 'Politics', url: 'https://feeds.npr.org/1014/rss.xml' },
+  ],
+  opinion: [
+    { source: 'The Guardian', category: 'Opinion', url: 'https://www.theguardian.com/commentisfree/rss' },
+    { source: 'The Guardian', category: 'Society', url: 'https://www.theguardian.com/society/rss' },
+  ],
+  sport: [
+    { source: 'The Guardian', category: 'Sport', url: 'https://www.theguardian.com/sport/rss' },
+    { source: 'NPR News', category: 'Sport', url: 'https://feeds.npr.org/1055/rss.xml' },
+  ],
+  football: [
+    { source: 'The Guardian', category: 'Football', url: 'https://www.theguardian.com/football/rss' },
+  ],
+  culture: [
+    { source: 'The Guardian', category: 'Culture', url: 'https://www.theguardian.com/culture/rss' },
+    { source: 'NPR News', category: 'Culture', url: 'https://feeds.npr.org/1008/rss.xml' },
+  ],
+  music: [
+    { source: 'The Guardian', category: 'Music', url: 'https://www.theguardian.com/music/rss' },
+    { source: 'NPR News', category: 'Music', url: 'https://feeds.npr.org/1039/rss.xml' },
+  ],
+  film: [
+    { source: 'The Guardian', category: 'Film', url: 'https://www.theguardian.com/film/rss' },
+    { source: 'NPR News', category: 'Film', url: 'https://feeds.npr.org/1045/rss.xml' },
+  ],
+  books: [
+    { source: 'The Guardian', category: 'Books', url: 'https://www.theguardian.com/books/rss' },
+    { source: 'NPR News', category: 'Books', url: 'https://feeds.npr.org/1032/rss.xml' },
+  ],
+  travel: [
+    { source: 'The Guardian', category: 'Travel', url: 'https://www.theguardian.com/travel/rss' },
+  ],
+  food: [
+    { source: 'The Guardian', category: 'Food', url: 'https://www.theguardian.com/food/rss' },
+    { source: 'NPR News', category: 'Food', url: 'https://feeds.npr.org/1053/rss.xml' },
+  ],
+  lifestyle: [
+    { source: 'The Guardian', category: 'Lifestyle', url: 'https://www.theguardian.com/lifeandstyle/rss' },
+  ],
+  games: [
+    { source: 'The Guardian', category: 'Games', url: 'https://www.theguardian.com/games/rss' },
+  ],
 };
 
 const ALLOWED_ARTICLE_HOSTS = new Set([
@@ -154,6 +206,9 @@ export async function fetchLiveNewsFeed(category = 'all') {
           FEEDS.science[0],
           FEEDS.business[1],
           FEEDS.environment[0],
+          FEEDS.health[0],
+          FEEDS.culture[0],
+          FEEDS.sport[0],
         ]
       : FEEDS[key] || FEEDS.world;
 

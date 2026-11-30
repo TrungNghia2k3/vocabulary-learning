@@ -93,6 +93,20 @@ const LIVE_CATEGORIES = [
   { id: 'science', label: 'Science' },
   { id: 'business', label: 'Business' },
   { id: 'environment', label: 'Environment' },
+  { id: 'health', label: 'Health' },
+  { id: 'education', label: 'Education' },
+  { id: 'politics', label: 'Politics' },
+  { id: 'opinion', label: 'Opinion & Society' },
+  { id: 'sport', label: 'Sport' },
+  { id: 'football', label: 'Football' },
+  { id: 'culture', label: 'Culture' },
+  { id: 'music', label: 'Music' },
+  { id: 'film', label: 'Film' },
+  { id: 'books', label: 'Books' },
+  { id: 'travel', label: 'Travel' },
+  { id: 'food', label: 'Food' },
+  { id: 'lifestyle', label: 'Lifestyle' },
+  { id: 'games', label: 'Games' },
 ] as const;
 
 const COMMON_STOPWORDS = new Set([
@@ -1184,10 +1198,10 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
           </div>
         </div>
 
-        {/* Tier 2: Live Mode Category Swipe Rail */}
+        {/* Tier 2: Live Mode Category Swipe Rail (1-row swipe on mobile, neat wrap on desktop) */}
         {studioMode === 'live' && !selectedLive && (
-          <div className="mt-2.5 flex flex-col gap-2 border-t border-slate-100 pt-2.5 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
-            <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          <div className="mt-2.5 space-y-2.5 border-t border-slate-100 pt-2.5 dark:border-slate-800">
+            <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible">
               {LIVE_CATEGORIES.map((cat) => (
                 <button
                   key={cat.id}
@@ -1204,8 +1218,8 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
               ))}
             </div>
 
-            <div className="flex items-center gap-2">
-              <div className="relative flex-1 sm:w-52">
+            <div className="flex items-center gap-2 sm:justify-end">
+              <div className="relative flex-1 sm:max-w-xs">
                 <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
                 <input
                   type="text"
