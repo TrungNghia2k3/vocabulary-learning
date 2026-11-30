@@ -31,6 +31,7 @@ import {
 import type { Accent, VocabItem } from '../types';
 import { speakText } from '../utils/speech';
 import { getUrlParam, syncUrlParams } from '../utils/urlParams';
+import { translateEnToViFull } from '../utils/bilingualTranslate';
 import { loadYoutubeIframeApi, type YTPlayerInstance } from '../utils/youtubePlayer';
 import { loadSharedWebhookConfig } from '../utils/bookStorage';
 import {
@@ -94,6 +95,27 @@ interface SavedVideoWord {
 
 const SAVED_VIDEO_WORDS_KEY = 'vocabStudio:videoSavedWords:v1';
 const CUSTOM_TRANSCRIPT_PREFIX = 'vocabStudio:ytTranscript:v1:';
+const VIDEO_BILINGUAL_PREF_KEY = 'vocabStudio:videoBilingual:v1';
+const VIDEO_CUE_VI_CACHE_PREFIX = 'vocabStudio:videoCueVi:v1:';
+
+function loadCachedVideoCueVi(videoId: string): Record<number, string> {
+  try {
+    const raw = localStorage.getItem(VIDEO_CUE_VI_CACHE_PREFIX + videoId);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveCachedVideoCueVi(videoId: string, map: Record<number, string>): void {
+  try {
+    localStorage.setItem(VIDEO_CUE_VI_CACHE_PREFIX + videoId, JSON.stringify(map));
+  } catch {
+    // ignore storage quota errors
+  }
+}
 
 function parseTimeToSeconds(token: string): number {
   const parts = token
@@ -560,8 +582,28 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
   const [autoScroll, setAutoScroll] = useState<boolean>(true);
   const [theaterMode, setTheaterMode] = useState<boolean>(true);
   const [showOfficialVi, setShowOfficialVi] = useState<boolean>(true);
+  const [bilingualMode, setBilingualMode] = useState<boolean>(() => {
+    const fromUrl = getUrlParam('bilingual');
+    if (fromUrl === '1') return true;
+    if (fromUrl === '0') return false;
+    try {
+      return localStorage.getItem(VIDEO_BILINGUAL_PREF_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
   const [cueTranslations, setCueTranslations] = useState<Record<number, string>>({});
+  const [manualViIdxs, setManualViIdxs] = useState<Set<number>>(new Set());
   const [translatingCueIdx, setTranslatingCueIdx] = useState<number | null>(null);
+  const inFlightCueIdxsRef = useRef<Set<number>>(new Set());
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(VIDEO_BILINGUAL_PREF_KEY, String(bilingualMode));
+    } catch {
+      // ignore
+    }
+  }, [bilingualMode]);
   const [quickTermInput, setQuickTermInput] = useState<string>('');
   const [pasteBoxOpen, setPasteBoxOpen] = useState<boolean>(false);
   const [pasteDraft, setPasteDraft] = useState<string>('');
@@ -717,6 +759,8 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
     setTranscriptError(null);
     setTranscript(null);
     setCueTranslations({});
+    setManualViIdxs(new Set());
+    inFlightCueIdxsRef.current.clear();
     setLookup(null);
     setPhraseAnchor(null);
     setLoopActiveCue(false);
@@ -819,6 +863,7 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
         url: `https://www.youtube.com/watch?v=${finalData.videoId}`,
       });
       setTranscript(finalData);
+      setCueTranslations(loadCachedVideoCueVi(finalData.videoId));
       setPasteBoxOpen(false);
       setPasteDraft('');
     } catch (err) {
@@ -847,6 +892,7 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
       syncUrlParams({
         v: activeVideo.videoId,
         channel: channelKey !== 'all' ? channelKey : null,
+        bilingual: bilingualMode ? '1' : null,
       });
     } else {
       syncUrlParams({
@@ -854,7 +900,7 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
         q: feedSearch.trim() || null,
       });
     }
-  }, [activeVideo, channelKey, feedSearch]);
+  }, [activeVideo, channelKey, feedSearch, bilingualMode]);
 
   // Mount & sync YouTube IFrame Player API
   useEffect(() => {
@@ -981,28 +1027,91 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
     }
   };
 
-  // On-demand cue Vietnamese translation
+  // Auto-translate currently playing cue + 2 upcoming cues (lookahead) when Bilingual Mode is ON, cached in localStorage for repeat watches!
+  useEffect(() => {
+    if (!bilingualMode || !activeVideo?.videoId || cues.length === 0) return;
+    const baseIdx = activeCueIdx >= 0 ? activeCueIdx : 0;
+    const targets = [baseIdx, baseIdx + 1, baseIdx + 2].filter(
+      (idx) =>
+        idx >= 0 &&
+        idx < cues.length &&
+        !cues[idx].vi &&
+        !cueTranslations[idx] &&
+        !inFlightCueIdxsRef.current.has(idx)
+    );
+    if (targets.length === 0) return;
+
+    const videoId = activeVideo.videoId;
+    let cancelled = false;
+    targets.forEach((idx) => inFlightCueIdxsRef.current.add(idx));
+
+    (async () => {
+      for (const idx of targets) {
+        if (cancelled) break;
+        const text = cues[idx]?.text;
+        if (!text) continue;
+        try {
+          const vi = await translateEnToViFull(text);
+          if (cancelled || !vi) continue;
+          setCueTranslations((prev) => {
+            const next = { ...prev, [idx]: vi };
+            saveCachedVideoCueVi(videoId, next);
+            return next;
+          });
+        } catch {
+          // Silently skip transient network errors; user can still click Dịch câu
+        } finally {
+          inFlightCueIdxsRef.current.delete(idx);
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      targets.forEach((idx) => inFlightCueIdxsRef.current.delete(idx));
+    };
+  }, [bilingualMode, activeVideo?.videoId, activeCueIdx, cues, cueTranslations]);
+
+  // On-demand single-cue Vietnamese translation (persisted to localStorage cache too!)
   const handleTranslateCue = async (idx: number, text: string) => {
+    const isCurrentlyVisible = (bilingualMode || manualViIdxs.has(idx)) && Boolean(cueTranslations[idx]);
+    if (!bilingualMode && isCurrentlyVisible) {
+      setManualViIdxs((prev) => {
+        const next = new Set(prev);
+        next.delete(idx);
+        return next;
+      });
+      return;
+    }
     if (cueTranslations[idx]) {
-      setCueTranslations((prev) => {
-        const next = { ...prev };
-        delete next[idx];
+      setManualViIdxs((prev) => {
+        const next = new Set(prev);
+        next.add(idx);
         return next;
       });
       return;
     }
     setTranslatingCueIdx(idx);
     try {
-      const res = await fetch(
-        `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text.slice(0, 400))}&langpair=en|vi`
-      );
-      const json = await res.json();
-      setCueTranslations((prev) => ({
-        ...prev,
-        [idx]: json?.responseData?.translatedText || 'Không dịch được câu này.',
-      }));
+      const vi = await translateEnToViFull(text);
+      const result = vi || 'Không dịch được câu này.';
+      setCueTranslations((prev) => {
+        const next = { ...prev, [idx]: result };
+        if (activeVideo?.videoId && vi) saveCachedVideoCueVi(activeVideo.videoId, next);
+        return next;
+      });
+      setManualViIdxs((prev) => {
+        const next = new Set(prev);
+        next.add(idx);
+        return next;
+      });
     } catch {
       setCueTranslations((prev) => ({ ...prev, [idx]: 'Lỗi kết nối dịch nhanh.' }));
+      setManualViIdxs((prev) => {
+        const next = new Set(prev);
+        next.add(idx);
+        return next;
+      });
     } finally {
       setTranslatingCueIdx(null);
     }
@@ -1899,16 +2008,30 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
 
                   <button
                     type="button"
+                    onClick={() => setBilingualMode((b) => !b)}
+                    className={`inline-flex shrink-0 items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold whitespace-nowrap transition ${
+                      bilingualMode
+                        ? 'bg-indigo-600 text-white shadow-xs'
+                        : 'bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 dark:bg-slate-800 dark:text-slate-200'
+                    }`}
+                    title="Bật/tắt phụ đề song ngữ Anh - Việt cho câu đang phát (tự lưu cache cho những lần nghe lại)"
+                  >
+                    <Languages className="h-3.5 w-3.5" />
+                    <span>{bilingualMode ? 'Song ngữ: Bật' : 'Song ngữ'}</span>
+                  </button>
+
+                  <button
+                    type="button"
                     onClick={() => setBlurSubs((b) => !b)}
                     className={`inline-flex shrink-0 items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold whitespace-nowrap transition ${
                       blurSubs
-                        ? 'bg-indigo-600 text-white shadow-xs'
+                        ? 'bg-slate-900 text-white shadow-xs dark:bg-amber-500 dark:text-slate-950'
                         : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200'
                     }`}
-                    title="Làm mờ chữ để luyện nghe chủ động"
+                    title="Làm mờ phụ đề để luyện nghe không nhìn chữ (di chuột/chạm để xem lại)"
                   >
                     {blurSubs ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                    <span>{blurSubs ? 'Đang ẩn' : 'Ẩn chữ'}</span>
+                    <span>{blurSubs ? 'Đang ẩn chữ' : 'Ẩn chữ'}</span>
                   </button>
                 </div>
 
@@ -1938,6 +2061,19 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
                       Câu đang phát · {formatTimestamp(cues[activeCueIdx].start)}
                     </span>
                     <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => setBilingualMode((b) => !b)}
+                        className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold transition ${
+                          bilingualMode
+                            ? 'bg-indigo-600 text-white'
+                            : 'border border-slate-200 bg-slate-50 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                        }`}
+                        title="Bật/tắt dịch tiếng Việt cho câu đang phát"
+                      >
+                        <Languages className="h-3 w-3" />
+                        <span>{bilingualMode ? 'Song ngữ: Bật' : 'Song ngữ: Tắt'}</span>
+                      </button>
                       <button
                         type="button"
                         disabled={activeCueIdx <= 0}
@@ -1977,10 +2113,32 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
                       cues[activeCueIdx].start
                     )}
                   </p>
-                  {(cueTranslations[activeCueIdx] || (showOfficialVi && cues[activeCueIdx].vi)) && (
-                    <p className="mt-1.5 border-l-2 border-rose-400 pl-2.5 text-xs text-slate-600 dark:text-slate-300">
-                      {cueTranslations[activeCueIdx] || cues[activeCueIdx].vi}
-                    </p>
+                  {bilingualMode ? (
+                    cueTranslations[activeCueIdx] || cues[activeCueIdx].vi ? (
+                      <p
+                        className={`mt-1.5 border-l-2 border-indigo-400 pl-2.5 text-sm leading-relaxed text-slate-600 transition dark:text-slate-300 ${
+                          blurSubs ? 'blur-xs hover:blur-none' : ''
+                        }`}
+                      >
+                        {cueTranslations[activeCueIdx] || cues[activeCueIdx].vi}
+                      </p>
+                    ) : (
+                      <p className="mt-1.5 inline-flex items-center gap-1.5 border-l-2 border-indigo-200 pl-2.5 text-xs text-slate-400 dark:border-indigo-900">
+                        <Loader2 className="h-3 w-3 animate-spin text-indigo-500" />
+                        <span>Đang dịch câu đang phát sang tiếng Việt...</span>
+                      </p>
+                    )
+                  ) : (
+                    manualViIdxs.has(activeCueIdx) &&
+                    cueTranslations[activeCueIdx] && (
+                      <p
+                        className={`mt-1.5 border-l-2 border-rose-400 pl-2.5 text-xs text-slate-600 transition dark:text-slate-300 ${
+                          blurSubs ? 'blur-xs hover:blur-none' : ''
+                        }`}
+                      >
+                        {cueTranslations[activeCueIdx]}
+                      </p>
+                    )
                   )}
                 </div>
               )}
@@ -2257,7 +2415,11 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
                 ) : (
                   filteredCueIndices.map(({ c, idx }) => {
                     const isActive = idx === activeCueIdx;
-                    const viLine = cueTranslations[idx] || (showOfficialVi ? c.vi : undefined);
+                    const showViForCue = bilingualMode || manualViIdxs.has(idx);
+                    const viLine = showViForCue
+                      ? cueTranslations[idx] || (showOfficialVi ? c.vi : undefined)
+                      : undefined;
+                    const showPendingVi = bilingualMode && isActive && !viLine;
                     return (
                       <div key={idx} className="space-y-1.5">
                         {c.chapter && (
@@ -2305,7 +2467,7 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
                             ) : (
                               <Languages className="h-3 w-3" />
                             )}
-                            <span>{cueTranslations[idx] ? 'Ẩn dịch' : 'Dịch câu'}</span>
+                            <span>{viLine && !bilingualMode ? 'Ẩn dịch' : 'Dịch câu'}</span>
                           </button>
                         </div>
 
@@ -2317,10 +2479,21 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
                           {renderCueText(c.text, `cue-${idx}`, c.start)}
                         </p>
 
-                        {viLine && (
-                          <p className="mt-1.5 border-l-2 border-indigo-400 pl-2.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                        {viLine ? (
+                          <p
+                            className={`mt-1.5 border-l-2 border-indigo-400 pl-2.5 text-xs leading-relaxed text-slate-600 transition dark:text-slate-300 ${
+                              blurSubs ? 'blur-xs hover:blur-none' : ''
+                            }`}
+                          >
                             {viLine}
                           </p>
+                        ) : (
+                          showPendingVi && (
+                            <p className="mt-1.5 inline-flex items-center gap-1.5 border-l-2 border-indigo-200 pl-2.5 text-[11px] text-slate-400 dark:border-indigo-900">
+                              <Loader2 className="h-3 w-3 animate-spin text-indigo-500" />
+                              <span>Đang dịch câu đang phát...</span>
+                            </p>
+                          )
                         )}
                         </div>
                       </div>
