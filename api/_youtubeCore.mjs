@@ -2,14 +2,65 @@
 // Used by Vercel (/api/youtube.mjs), Netlify (netlify/functions/youtube.mjs), and Vite dev server.
 
 export const CURATED_CHANNELS = [
-  { key: 'ted-ed', name: 'TED-Ed', category: 'Education & Science', id: 'UCsooa4yRKGN_zEE8iknghZA' },
-  { key: 'bbc-learning', name: 'BBC Learning English', category: 'English & News', id: 'UCHaHD477h-FeBbVh9Sh7syA' },
-  { key: 'vox', name: 'Vox', category: 'Explainers & World', id: 'UCLXo7UDZvByw2ixzpQCufnA' },
-  { key: 'natgeo', name: 'National Geographic', category: 'Nature & Culture', id: 'UCpVm7bg6pXKo1Pr6k5kxG9A' },
-  { key: 'bbc-earth', name: 'BBC Earth', category: 'Wildlife & Science', id: 'UCwmZiChSryoWQCZMIQezgTg' },
-  { key: 'kurzgesagt', name: 'Kurzgesagt', category: 'Science & Philosophy', id: 'UCsXVk37bltHxD1rDPwtNM8Q' },
-  { key: 'ted', name: 'TED Talks', category: 'Ideas & Speaking', id: 'UCAuUUnT6oDeKwE6v1NGQxug' },
+  // Education & Science
+  { key: 'ted-ed', genre: 'education', name: 'TED-Ed', category: 'Giáo dục', id: 'UCsooa4yRKGN_zEE8iknghZA' },
+  { key: 'bbc-learning', genre: 'education', name: 'BBC Learning English', category: 'Học tiếng Anh', id: 'UCHaHD477h-FeBbVh9Sh7syA' },
+  { key: 'vox', genre: 'education', name: 'Vox', category: 'Giải thích & Thế giới', id: 'UCLXo7UDZvByw2ixzpQCufnA' },
+  { key: 'kurzgesagt', genre: 'education', name: 'Kurzgesagt', category: 'Khoa học', id: 'UCsXVk37bltHxD1rDPwtNM8Q' },
+  { key: 'veritasium', genre: 'education', name: 'Veritasium', category: 'Khoa học', id: 'UCHnyfMqiRRG1u-2MsSQLbXA' },
+  { key: 'ted', genre: 'education', name: 'TED Talks', category: 'Diễn thuyết', id: 'UCAuUUnT6oDeKwE6v1NGQxug' },
+
+  // Sports
+  { key: 'premier-league', genre: 'sports', name: 'Premier League', category: 'Bóng đá', id: 'UCG5qGWdu8nIRZqJ_GgDwQ-w' },
+  { key: 'sky-sports', genre: 'sports', name: 'Sky Sports Football', category: 'Bóng đá', id: 'UCNAf1k0yIjyGu3k9BwAg3lg' },
+  { key: 'espn', genre: 'sports', name: 'ESPN', category: 'Thể thao', id: 'UCiWLfSweyRNmLpgEHekhoAg' },
+  { key: 'nba', genre: 'sports', name: 'NBA', category: 'Bóng rổ', id: 'UCWJ2lWNubArHWmf3FIHbfcQ' },
+  { key: 'f1', genre: 'sports', name: 'Formula 1', category: 'Đua xe F1', id: 'UCB_qr75-ydFVKSF9Dmo6izg' },
+  { key: 'red-bull', genre: 'sports', name: 'Red Bull', category: 'Thể thao mạo hiểm', id: 'UCblfuW_4rakIf2h6aqANefA' },
+
+  // Entertainment & Talk Shows
+  { key: 'mrbeast', genre: 'entertainment', name: 'MrBeast', category: 'Giải trí', id: 'UCX6OQ3DkcsbYNE6H8uQQuVA' },
+  { key: 'first-we-feast', genre: 'entertainment', name: 'First We Feast (Hot Ones)', category: 'Talkshow & Ẩm thực', id: 'UCPD_bxCRGpmmeQcbe2kpPaA' },
+  { key: 'tonight-show', genre: 'entertainment', name: 'The Tonight Show', category: 'Talkshow & Hài', id: 'UC8-Th83bH_thdKZDJCrn88g' },
+  { key: 'vanity-fair', genre: 'entertainment', name: 'Vanity Fair', category: 'Phỏng vấn Sao', id: 'UCIsbLox_y9dCIMLd8tdC6qg' },
+  { key: 'wired', genre: 'entertainment', name: 'WIRED', category: 'Q&A & Văn hóa', id: 'UCftwRNsjfRo08xYE31tkiyw' },
+
+  // Technology
+  { key: 'mkbhd', genre: 'tech', name: 'MKBHD', category: 'Công nghệ', id: 'UCBJycsmduvYEL83R_U4JriQ' },
+  { key: 'linus-tech', genre: 'tech', name: 'Linus Tech Tips', category: 'Phần cứng & PC', id: 'UCXuqSBlHAE6Xw-yeJA0Tunw' },
+  { key: 'the-verge', genre: 'tech', name: 'The Verge', category: 'Tin công nghệ', id: 'UCddiUEpeqJcYeBxX1IVBKvQ' },
+  { key: 'fireship', genre: 'tech', name: 'Fireship', category: 'Lập trình & AI', id: 'UCsBjURrPoezykLs9EqgamOA' },
+
+  // Music & Gaming
+  { key: 'colors', genre: 'music-games', name: 'COLORS', category: 'Âm nhạc Live', id: 'UC2Qw1dzXDBAZPwS7zm37g8g' },
+  { key: 'npr-music', genre: 'music-games', name: 'Tiny Desk (NPR Music)', category: 'Âm nhạc Live', id: 'UC4eYXhJI4-7wSWc8UNRwD4A' },
+  { key: 'ign', genre: 'music-games', name: 'IGN', category: 'Game & Phim', id: 'UCKy1dAqELo0zrOtPkf0eTMw' },
+
+  // Food, Travel & Nature
+  { key: 'gordon-ramsay', genre: 'food-travel', name: 'Gordon Ramsay', category: 'Ẩm thực', id: 'UCIEv3lZ_tNXHzL3ox-_uUGQ' },
+  { key: 'mark-wiens', genre: 'food-travel', name: 'Mark Wiens', category: 'Ẩm thực & Du lịch', id: 'UCyEd6QBSgat5kkC6svyjudA' },
+  { key: 'yes-theory', genre: 'food-travel', name: 'Yes Theory', category: 'Khám phá & Du lịch', id: 'UCvK4bOhULCpmLabd2pDMtnA' },
+  { key: 'natgeo', genre: 'food-travel', name: 'National Geographic', category: 'Thiên nhiên & Văn hóa', id: 'UCpVm7bg6pXKo1Pr6k5kxG9A' },
+  { key: 'bbc-earth', genre: 'food-travel', name: 'BBC Earth', category: 'Thiên nhiên', id: 'UCwmZiChSryoWQCZMIQezgTg' },
+
+  // Business & Self-Growth
+  { key: 'cnbc', genre: 'business-life', name: 'CNBC', category: 'Kinh doanh & Tài chính', id: 'UCrp_UI8XtuYfpiqluWLD7Lw' },
+  { key: 'ali-abdaal', genre: 'business-life', name: 'Ali Abdaal', category: 'Hiệu suất & Học tập', id: 'UCoOae5nYA7VqaXzerajD0lg' },
+  { key: 'school-of-life', genre: 'business-life', name: 'The School of Life', category: 'Tâm lý & Cuộc sống', id: 'UC7IcJI8PUf5Z3zKxnZvTBog' },
 ];
+
+const FEATURED_ALL_KEYS = new Set([
+  'ted-ed',
+  'bbc-learning',
+  'vox',
+  'premier-league',
+  'nba',
+  'mrbeast',
+  'first-we-feast',
+  'mkbhd',
+  'gordon-ramsay',
+  'colors',
+]);
 
 const WEB_UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
@@ -98,12 +149,21 @@ function parseAtomFeed(xml, channel) {
 
 export async function fetchYoutubeFeed(channelKey = 'all') {
   const key = String(channelKey || 'all').toLowerCase();
-  const targets =
-    key === 'all'
-      ? CURATED_CHANNELS
-      : CURATED_CHANNELS.filter((c) => c.key === key);
-  const selected = targets.length > 0 ? targets : CURATED_CHANNELS;
+  let targets = [];
+  if (key === 'all') {
+    targets = CURATED_CHANNELS.filter((c) => FEATURED_ALL_KEYS.has(c.key));
+  } else if (key.startsWith('genre:')) {
+    const genre = key.slice('genre:'.length);
+    targets = CURATED_CHANNELS.filter((c) => c.genre === genre);
+  } else {
+    targets = CURATED_CHANNELS.filter((c) => c.key === key);
+  }
+  const selected =
+    targets.length > 0
+      ? targets
+      : CURATED_CHANNELS.filter((c) => FEATURED_ALL_KEYS.has(c.key));
 
+  const perChannelLimit = selected.length === 1 ? 15 : 8;
   const settled = await Promise.allSettled(
     selected.map(async (ch) => {
       const res = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${ch.id}`, {
@@ -112,7 +172,7 @@ export async function fetchYoutubeFeed(channelKey = 'all') {
       });
       if (!res.ok) return [];
       const xml = await res.text();
-      return parseAtomFeed(xml, ch);
+      return parseAtomFeed(xml, ch).slice(0, perChannelLimit);
     })
   );
 

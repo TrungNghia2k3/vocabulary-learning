@@ -16,7 +16,11 @@ export async function handler(event) {
     const feed = await fetchYoutubeFeed(params.channel || 'all');
     return {
       statusCode: 200,
-      headers: { ...headers, 'Cache-Control': 'public, max-age=900' },
+      headers: {
+        ...headers,
+        'Cache-Control': 'no-store, max-age=0',
+        'Netlify-CDN-Cache-Control': 'no-store',
+      },
       body: JSON.stringify(feed),
     };
   } catch (err) {

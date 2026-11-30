@@ -286,17 +286,64 @@ function saveCustomTranscript(videoId: string, cues: TranscriptCue[]): void {
   }
 }
 
-const CHANNEL_CHIPS = [
+const GENRE_GROUPS = [
   { key: 'saved', label: 'Đã lưu phụ đề' },
-  { key: 'all', label: 'Tất cả kênh' },
-  { key: 'ted-ed', label: 'TED-Ed' },
-  { key: 'bbc-learning', label: 'BBC Learning English' },
-  { key: 'vox', label: 'Vox' },
-  { key: 'natgeo', label: 'National Geographic' },
-  { key: 'bbc-earth', label: 'BBC Earth' },
-  { key: 'kurzgesagt', label: 'Kurzgesagt' },
-  { key: 'ted', label: 'TED Talks' },
+  { key: 'all', label: 'Tất cả nổi bật' },
+  { key: 'genre:sports', label: 'Thể thao' },
+  { key: 'genre:entertainment', label: 'Giải trí & Talkshow' },
+  { key: 'genre:education', label: 'Giáo dục & Khoa học' },
+  { key: 'genre:tech', label: 'Công nghệ' },
+  { key: 'genre:music-games', label: 'Âm nhạc & Game' },
+  { key: 'genre:food-travel', label: 'Ẩm thực & Du lịch' },
+  { key: 'genre:business-life', label: 'Kinh doanh & Kỹ năng' },
 ] as const;
+
+const CHANNEL_CHIPS = [
+  // Sports
+  { key: 'premier-league', genre: 'genre:sports', label: 'Premier League' },
+  { key: 'sky-sports', genre: 'genre:sports', label: 'Sky Sports Football' },
+  { key: 'espn', genre: 'genre:sports', label: 'ESPN' },
+  { key: 'nba', genre: 'genre:sports', label: 'NBA' },
+  { key: 'f1', genre: 'genre:sports', label: 'Formula 1' },
+  { key: 'red-bull', genre: 'genre:sports', label: 'Red Bull' },
+  // Entertainment & Talk Shows
+  { key: 'mrbeast', genre: 'genre:entertainment', label: 'MrBeast' },
+  { key: 'first-we-feast', genre: 'genre:entertainment', label: 'Hot Ones' },
+  { key: 'tonight-show', genre: 'genre:entertainment', label: 'The Tonight Show' },
+  { key: 'vanity-fair', genre: 'genre:entertainment', label: 'Vanity Fair' },
+  { key: 'wired', genre: 'genre:entertainment', label: 'WIRED' },
+  // Education & Science
+  { key: 'ted-ed', genre: 'genre:education', label: 'TED-Ed' },
+  { key: 'bbc-learning', genre: 'genre:education', label: 'BBC Learning English' },
+  { key: 'vox', genre: 'genre:education', label: 'Vox' },
+  { key: 'kurzgesagt', genre: 'genre:education', label: 'Kurzgesagt' },
+  { key: 'veritasium', genre: 'genre:education', label: 'Veritasium' },
+  { key: 'ted', genre: 'genre:education', label: 'TED Talks' },
+  // Technology
+  { key: 'mkbhd', genre: 'genre:tech', label: 'MKBHD' },
+  { key: 'linus-tech', genre: 'genre:tech', label: 'Linus Tech Tips' },
+  { key: 'the-verge', genre: 'genre:tech', label: 'The Verge' },
+  { key: 'fireship', genre: 'genre:tech', label: 'Fireship' },
+  // Music & Gaming
+  { key: 'colors', genre: 'genre:music-games', label: 'COLORS' },
+  { key: 'npr-music', genre: 'genre:music-games', label: 'Tiny Desk' },
+  { key: 'ign', genre: 'genre:music-games', label: 'IGN (Game & Phim)' },
+  // Food, Travel & Nature
+  { key: 'gordon-ramsay', genre: 'genre:food-travel', label: 'Gordon Ramsay' },
+  { key: 'mark-wiens', genre: 'genre:food-travel', label: 'Mark Wiens' },
+  { key: 'yes-theory', genre: 'genre:food-travel', label: 'Yes Theory' },
+  { key: 'natgeo', genre: 'genre:food-travel', label: 'National Geographic' },
+  { key: 'bbc-earth', genre: 'genre:food-travel', label: 'BBC Earth' },
+  // Business & Self-Growth
+  { key: 'cnbc', genre: 'genre:business-life', label: 'CNBC' },
+  { key: 'ali-abdaal', genre: 'genre:business-life', label: 'Ali Abdaal' },
+  { key: 'school-of-life', genre: 'genre:business-life', label: 'The School of Life' },
+] as const;
+
+const VALID_CHANNEL_KEYS = new Set<string>([
+  ...GENRE_GROUPS.map((g) => g.key),
+  ...CHANNEL_CHIPS.map((c) => c.key),
+]);
 
 interface SavedSheetVideoItem {
   videoId: string;
@@ -481,7 +528,7 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
   // --- Feed State ---
   const [channelKey, setChannelKey] = useState<string>(() => {
     const ch = getUrlParam('channel');
-    if (ch && CHANNEL_CHIPS.some((c) => c.key === ch)) return ch;
+    if (ch && VALID_CHANNEL_KEYS.has(ch)) return ch;
     return 'all';
   });
   const [feedVideos, setFeedVideos] = useState<YoutubeFeedItem[]>([]);
@@ -572,24 +619,36 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
     }
   }, [isSheetConnected, loadSavedSheetVideos]);
 
-  // Fetch curated YouTube feed
+  // Fetch curated YouTube feed (with race guard & no-store so switching genres updates immediately)
+  const feedReqIdRef = useRef(0);
   const loadFeed = useCallback(
     async (ch: string) => {
+      const reqId = ++feedReqIdRef.current;
       if (ch === 'saved') {
+        setFeedLoading(false);
+        setFeedError(null);
         await loadSavedSheetVideos();
         return;
       }
       setFeedLoading(true);
       setFeedError(null);
+      setFeedVideos([]);
       try {
-        const res = await fetch(`/api/youtube?channel=${encodeURIComponent(ch)}`);
+        const res = await fetch(
+          `/api/youtube?channel=${encodeURIComponent(ch)}&_t=${Date.now()}`,
+          { cache: 'no-store' }
+        );
         const data = await res.json();
+        if (reqId !== feedReqIdRef.current) return;
         if (!res.ok) throw new Error(data?.error || `HTTP ${res.status}`);
         setFeedVideos(Array.isArray(data.videos) ? data.videos : []);
       } catch (err) {
+        if (reqId !== feedReqIdRef.current) return;
         setFeedError(err instanceof Error ? err.message : 'Không tải được danh sách video YouTube.');
       } finally {
-        setFeedLoading(false);
+        if (reqId === feedReqIdRef.current) {
+          setFeedLoading(false);
+        }
       }
     },
     [loadSavedSheetVideos]
@@ -1377,54 +1436,102 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
           </div>
         </div>
 
-        {/* Tier 2: Horizontal 1-Row Swipeable Channel Rail (when browsing feed) */}
-        {!activeVideo && (
-          <div className="mt-2.5 flex flex-col gap-2 border-t border-slate-100 pt-2.5 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
-            <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
-              {CHANNEL_CHIPS.map((ch) => (
-                <button
-                  key={ch.key}
-                  type="button"
-                  onClick={() => setChannelKey(ch.key)}
-                  className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap transition ${
-                    channelKey === ch.key
-                      ? ch.key === 'saved'
-                        ? 'bg-emerald-600 text-white shadow-xs'
-                        : 'bg-rose-600 text-white shadow-xs'
-                      : ch.key === 'saved'
-                        ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
-                  }`}
-                >
-                  {ch.key === 'saved' ? `${ch.label} (${savedSheetVideos.length})` : ch.label}
-                </button>
-              ))}
-            </div>
+        {/* Tier 2: Genre Tabs + Per-Genre Channel Sub-Chips (when browsing feed) */}
+        {!activeVideo && (() => {
+          const activeChannelMeta = CHANNEL_CHIPS.find((c) => c.key === channelKey);
+          const activeGenreKey = activeChannelMeta
+            ? activeChannelMeta.genre
+            : channelKey.startsWith('genre:')
+              ? channelKey
+              : null;
+          const genreChannels = activeGenreKey
+            ? CHANNEL_CHIPS.filter((c) => c.genre === activeGenreKey)
+            : [];
+          const activeGenreLabel =
+            GENRE_GROUPS.find((g) => g.key === activeGenreKey)?.label || '';
 
-            <div className="flex items-center gap-2">
-              <div className="relative flex-1 sm:w-48">
-                <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-                <input
-                  type="text"
-                  value={feedSearch}
-                  onChange={(e) => setFeedSearch(e.target.value)}
-                  placeholder="Lọc tiêu đề video..."
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pr-3 pl-8 text-xs text-slate-800 focus:border-rose-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-                />
+          return (
+            <div className="mt-2.5 space-y-2 border-t border-slate-100 pt-2.5 dark:border-slate-800">
+              <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible">
+                {GENRE_GROUPS.map((g) => {
+                  const isActive = channelKey === g.key || activeGenreKey === g.key;
+                  return (
+                    <button
+                      key={g.key}
+                      type="button"
+                      onClick={() => setChannelKey(g.key)}
+                      className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap transition ${
+                        isActive
+                          ? g.key === 'saved'
+                            ? 'bg-emerald-600 text-white shadow-xs'
+                            : 'bg-rose-600 text-white shadow-xs'
+                          : g.key === 'saved'
+                            ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300'
+                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                      }`}
+                    >
+                      {g.key === 'saved' ? `${g.label} (${savedSheetVideos.length})` : g.label}
+                    </button>
+                  );
+                })}
               </div>
-              <button
-                type="button"
-                onClick={() => loadFeed(channelKey)}
-                disabled={feedLoading}
-                className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                title="Làm mới danh sách video"
-              >
-                <RefreshCw className={`h-3.5 w-3.5 ${feedLoading ? 'animate-spin' : ''}`} />
-                <span className="hidden sm:inline">Làm mới</span>
-              </button>
+
+              {activeGenreKey && genreChannels.length > 0 && (
+                <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible">
+                  <span className="shrink-0 text-[11px] font-bold text-slate-400">Kênh:</span>
+                  <button
+                    type="button"
+                    onClick={() => setChannelKey(activeGenreKey)}
+                    className={`shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-bold whitespace-nowrap transition ${
+                      channelKey === activeGenreKey
+                        ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
+                        : 'bg-slate-50 text-slate-600 hover:bg-slate-200 dark:bg-slate-800/80 dark:text-slate-300'
+                    }`}
+                  >
+                    Tất cả {activeGenreLabel}
+                  </button>
+                  {genreChannels.map((ch) => (
+                    <button
+                      key={ch.key}
+                      type="button"
+                      onClick={() => setChannelKey(ch.key)}
+                      className={`shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-bold whitespace-nowrap transition ${
+                        channelKey === ch.key
+                          ? 'bg-rose-100 text-rose-700 ring-1 ring-rose-300 dark:bg-rose-950/70 dark:text-rose-300 dark:ring-rose-700'
+                          : 'bg-slate-50 text-slate-600 hover:bg-slate-200 dark:bg-slate-800/80 dark:text-slate-300'
+                      }`}
+                    >
+                      {ch.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div className="flex items-center gap-2 sm:justify-end">
+                <div className="relative flex-1 sm:max-w-xs">
+                  <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                  <input
+                    type="text"
+                    value={feedSearch}
+                    onChange={(e) => setFeedSearch(e.target.value)}
+                    placeholder="Lọc tiêu đề video..."
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pr-3 pl-8 text-xs text-slate-800 focus:border-rose-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => loadFeed(channelKey)}
+                  disabled={feedLoading}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  title="Làm mới danh sách video"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 ${feedLoading ? 'animate-spin' : ''}`} />
+                  <span className="hidden sm:inline">Làm mới</span>
+                </button>
+              </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
       </div>
 
       {/* Collapsible Saved Video Words Drawer */}
