@@ -4,37 +4,27 @@
 const NEWS_USER_AGENT = 'VocabStudioNews/1.0 (+https://github.com/TrungNghia2k3/vocabulary-learning)';
 
 const FEEDS = {
-  world: [
-    { source: 'The Guardian', category: 'World', url: 'https://www.theguardian.com/world/rss' },
-    { source: 'NPR News', category: 'World', url: 'https://feeds.npr.org/1004/rss.xml' },
-  ],
+  world: [{ source: 'The Guardian', category: 'World', url: 'https://www.theguardian.com/world/rss' }],
   technology: [
     { source: 'The Guardian', category: 'Technology', url: 'https://www.theguardian.com/technology/rss' },
-    { source: 'NPR News', category: 'Technology', url: 'https://feeds.npr.org/1019/rss.xml' },
   ],
   science: [
     { source: 'The Guardian', category: 'Science', url: 'https://www.theguardian.com/science/rss' },
-    { source: 'NPR News', category: 'Science', url: 'https://feeds.npr.org/1007/rss.xml' },
   ],
   business: [
     { source: 'The Guardian', category: 'Business', url: 'https://www.theguardian.com/business/rss' },
-    { source: 'NPR News', category: 'Business', url: 'https://feeds.npr.org/1006/rss.xml' },
   ],
   environment: [
     { source: 'The Guardian', category: 'Environment', url: 'https://www.theguardian.com/environment/rss' },
-    { source: 'NPR News', category: 'Environment', url: 'https://feeds.npr.org/1025/rss.xml' },
   ],
   health: [
     { source: 'The Guardian', category: 'Health', url: 'https://www.theguardian.com/society/health/rss' },
-    { source: 'NPR News', category: 'Health', url: 'https://feeds.npr.org/1128/rss.xml' },
   ],
   education: [
     { source: 'The Guardian', category: 'Education', url: 'https://www.theguardian.com/education/rss' },
-    { source: 'NPR News', category: 'Education', url: 'https://feeds.npr.org/1013/rss.xml' },
   ],
   politics: [
     { source: 'The Guardian', category: 'Politics', url: 'https://www.theguardian.com/politics/rss' },
-    { source: 'NPR News', category: 'Politics', url: 'https://feeds.npr.org/1014/rss.xml' },
   ],
   opinion: [
     { source: 'The Guardian', category: 'Opinion', url: 'https://www.theguardian.com/commentisfree/rss' },
@@ -42,33 +32,27 @@ const FEEDS = {
   ],
   sport: [
     { source: 'The Guardian', category: 'Sport', url: 'https://www.theguardian.com/sport/rss' },
-    { source: 'NPR News', category: 'Sport', url: 'https://feeds.npr.org/1055/rss.xml' },
   ],
   football: [
     { source: 'The Guardian', category: 'Football', url: 'https://www.theguardian.com/football/rss' },
   ],
   culture: [
     { source: 'The Guardian', category: 'Culture', url: 'https://www.theguardian.com/culture/rss' },
-    { source: 'NPR News', category: 'Culture', url: 'https://feeds.npr.org/1008/rss.xml' },
   ],
   music: [
     { source: 'The Guardian', category: 'Music', url: 'https://www.theguardian.com/music/rss' },
-    { source: 'NPR News', category: 'Music', url: 'https://feeds.npr.org/1039/rss.xml' },
   ],
   film: [
     { source: 'The Guardian', category: 'Film', url: 'https://www.theguardian.com/film/rss' },
-    { source: 'NPR News', category: 'Film', url: 'https://feeds.npr.org/1045/rss.xml' },
   ],
   books: [
     { source: 'The Guardian', category: 'Books', url: 'https://www.theguardian.com/books/rss' },
-    { source: 'NPR News', category: 'Books', url: 'https://feeds.npr.org/1032/rss.xml' },
   ],
   travel: [
     { source: 'The Guardian', category: 'Travel', url: 'https://www.theguardian.com/travel/rss' },
   ],
   food: [
     { source: 'The Guardian', category: 'Food', url: 'https://www.theguardian.com/food/rss' },
-    { source: 'NPR News', category: 'Food', url: 'https://feeds.npr.org/1053/rss.xml' },
   ],
   lifestyle: [
     { source: 'The Guardian', category: 'Lifestyle', url: 'https://www.theguardian.com/lifeandstyle/rss' },
@@ -151,10 +135,10 @@ function pickBestImage(block) {
   return '';
 }
 
-function parseRssItems(xml, source, category) {
+function parseRssItems(xml, source, category, limit = 24) {
   const items = [];
   const itemMatches = xml.match(/<item\b[\s\S]*?<\/item>/gi) || [];
-  for (const block of itemMatches.slice(0, 14)) {
+  for (const block of itemMatches.slice(0, limit)) {
     const pick = (tag) => {
       const m = block.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, 'i'));
       return m ? m[1] : '';
@@ -201,10 +185,9 @@ export async function fetchLiveNewsFeed(category = 'all') {
     key === 'all'
       ? [
           FEEDS.world[0],
-          FEEDS.world[1],
           FEEDS.technology[0],
           FEEDS.science[0],
-          FEEDS.business[1],
+          FEEDS.business[0],
           FEEDS.environment[0],
           FEEDS.health[0],
           FEEDS.culture[0],
@@ -212,6 +195,7 @@ export async function fetchLiveNewsFeed(category = 'all') {
         ]
       : FEEDS[key] || FEEDS.world;
 
+  const perFeedLimit = key === 'all' ? 6 : 24;
   const settled = await Promise.allSettled(
     feedList.map(async (feed) => {
       const res = await fetch(feed.url, {
@@ -223,7 +207,7 @@ export async function fetchLiveNewsFeed(category = 'all') {
       });
       if (!res.ok) return [];
       const xml = await res.text();
-      return parseRssItems(xml, feed.source, feed.category);
+      return parseRssItems(xml, feed.source, feed.category, perFeedLimit);
     })
   );
 

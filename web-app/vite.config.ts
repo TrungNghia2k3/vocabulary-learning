@@ -89,6 +89,7 @@ function vocabSheetsPlugin(): Plugin {
             : await core.fetchLiveNewsFeed(category);
           res.statusCode = 200;
           res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.setHeader('Cache-Control', 'no-store, max-age=0');
           res.end(JSON.stringify(payload));
         } catch (err) {
           res.statusCode = 500;
@@ -148,6 +149,7 @@ function vocabSheetsPlugin(): Plugin {
             : await core.fetchYoutubeFeed(channel);
           res.statusCode = 200;
           res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.setHeader('Cache-Control', 'no-store, max-age=0');
           res.end(JSON.stringify(payload));
         } catch (err) {
           res.statusCode = 400;

@@ -362,14 +362,18 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
     return () => stopSpeaking();
   }, []);
 
-  // Fetch live feed when category changes or when entering live mode (with request-id race guard)
+  // Fetch live feed when category changes or when entering live mode (with request-id race guard & no-store)
   const feedReqIdRef = useRef(0);
   const loadLiveFeed = useCallback(async (category: string) => {
     const reqId = ++feedReqIdRef.current;
     setLiveLoading(true);
     setLiveError(null);
+    setLiveArticles([]);
     try {
-      const res = await fetch(`/api/news?category=${encodeURIComponent(category)}`);
+      const res = await fetch(
+        `/api/news?category=${encodeURIComponent(category)}&_t=${Date.now()}`,
+        { cache: 'no-store' }
+      );
       const data = await res.json();
       if (reqId !== feedReqIdRef.current) return;
       if (!res.ok) {
@@ -1095,7 +1099,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                   News Studio
                 </h2>
                 <p className="hidden text-[11px] text-slate-500 sm:block dark:text-slate-400">
-                  Đọc tin mới The Guardian & NPR — chạm bất kỳ từ nào để tra, tô sáng từ đã học & luyện đọc hiểu IELTS.
+                  Đọc tin mới The Guardian — chạm bất kỳ từ nào để tra, tô sáng từ đã học & luyện đọc hiểu IELTS.
                 </p>
               </div>
             </div>
@@ -1678,7 +1682,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
             <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white py-16 text-center dark:border-slate-800 dark:bg-slate-900">
               <Loader2 className="h-8 w-8 animate-spin text-teal-600" />
               <p className="mt-3 text-sm font-semibold text-slate-600 dark:text-slate-300">
-                Đang tải tin tức mới nhất từ The Guardian & NPR...
+                Đang tải tin tức mới nhất từ The Guardian...
               </p>
             </div>
           ) : liveError ? (
