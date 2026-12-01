@@ -38,10 +38,11 @@ import {
   cleanPhraseText,
   getCambridgeUrl,
   getSelectedPhraseFromWindow,
+  getSentenceWordRange,
   lookupTermOnline,
   type ReaderLookupResult,
 } from '../utils/readerLookup';
-import { ReaderLookupDrawer } from './ReaderLookupDrawer';
+import { ReaderLookupDrawer, ReaderSelectionFab } from './ReaderLookupDrawer';
 
 interface VideoStudioViewProps {
   allVocab: VocabItem[];
@@ -1167,7 +1168,7 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
     );
   };
 
-  const handleExpandLookup = (dir: 'left' | 'right') => {
+  const handleExpandLookup = (dir: 'left' | 'right' | 'sentence') => {
     if (
       !lookup ||
       !lookup.paragraphWords ||
@@ -1177,11 +1178,21 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
     ) {
       return;
     }
-    const nextStart = dir === 'left' ? Math.max(0, lookup.wordStartIdx - 1) : lookup.wordStartIdx;
-    const nextEnd =
-      dir === 'right'
-        ? Math.min(lookup.paragraphWords.length - 1, lookup.wordEndIdx + 1)
-        : lookup.wordEndIdx;
+    let nextStart = lookup.wordStartIdx;
+    let nextEnd = lookup.wordEndIdx;
+    if (dir === 'left') {
+      nextStart = Math.max(0, lookup.wordStartIdx - 1);
+    } else if (dir === 'right') {
+      nextEnd = Math.min(lookup.paragraphWords.length - 1, lookup.wordEndIdx + 1);
+    } else if (dir === 'sentence') {
+      const bounds = getSentenceWordRange(
+        lookup.paragraphWords,
+        lookup.wordStartIdx,
+        lookup.wordEndIdx
+      );
+      nextStart = bounds.start;
+      nextEnd = bounds.end;
+    }
     if (nextStart === lookup.wordStartIdx && nextEnd === lookup.wordEndIdx) return;
     const phrase = lookup.paragraphWords.slice(nextStart, nextEnd + 1).join(' ');
     handleLookupTerm(phrase, lookup.contextSentence, lookupCueStart, {
@@ -1190,6 +1201,24 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
       wordEndIdx: nextEnd,
       paragraphWords: lookup.paragraphWords,
     });
+  };
+
+  const handlePickRangeEnd = () => {
+    if (
+      !lookup ||
+      !lookup.paraKey ||
+      typeof lookup.wordStartIdx !== 'number' ||
+      !lookup.paragraphWords
+    ) {
+      return;
+    }
+    const anchorTok = lookup.paragraphWords[lookup.wordStartIdx] || lookup.cleaned;
+    setPhraseAnchor({
+      paraKey: lookup.paraKey,
+      wordIdx: lookup.wordStartIdx,
+      word: cleanPhraseText(anchorTok) || anchorTok,
+    });
+    setLookup(null);
   };
 
   // Save 1-click straight into "Video Vocab" tab on Google Sheets
@@ -1320,11 +1349,7 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
       e.stopPropagation();
       if (getSelectedPhraseFromWindow()) return;
 
-      if (phraseMode) {
-        if (!phraseAnchor || phraseAnchor.paraKey !== paraKey) {
-          setPhraseAnchor({ paraKey, wordIdx, word: cleanPhraseText(tok) || tok });
-          return;
-        }
+      if (phraseAnchor && phraseAnchor.paraKey === paraKey) {
         const start = Math.min(phraseAnchor.wordIdx, wordIdx);
         const end = Math.max(phraseAnchor.wordIdx, wordIdx);
         setPhraseAnchor(null);
@@ -1338,6 +1363,11 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
         return;
       }
 
+      if (phraseMode) {
+        setPhraseAnchor({ paraKey, wordIdx, word: cleanPhraseText(tok) || tok });
+        return;
+      }
+
       handleLookupTerm(tok, text, cueStart, {
         paraKey,
         wordStartIdx: wordIdx,
@@ -1348,6 +1378,9 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
 
     return (
       <span
+        data-reader-selectable="true"
+        data-cue-start={cueStart}
+        className="select-text"
         onMouseUp={(e) => {
           e.stopPropagation();
           const selected = getSelectedPhraseFromWindow();
@@ -2536,6 +2569,15 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
       )}
 
       {/* ==================== SHARED WORD & PHRASE LOOKUP DRAWER ==================== */}
+      <ReaderSelectionFab
+        hasOpenLookup={Boolean(lookup)}
+        phraseAnchorWord={phraseAnchor?.word}
+        onCancelAnchor={() => setPhraseAnchor(null)}
+        onTranslateSelection={(info) => {
+          setPhraseAnchor(null);
+          handleLookupTerm(info.text, info.contextText, info.cueStart ?? currentTime);
+        }}
+      />
       {lookup && (
         <ReaderLookupDrawer
           lookup={lookup}
@@ -2551,6 +2593,7 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
             setPhraseAnchor(null);
           }}
           onExpandRange={handleExpandLookup}
+          onPickRangeEnd={handlePickRangeEnd}
           onSave={(customMeaning) => handleSaveWord(customMeaning)}
         />
       )}

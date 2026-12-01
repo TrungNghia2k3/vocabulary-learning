@@ -54,10 +54,11 @@ import {
   cleanPhraseText,
   getCambridgeUrl,
   getSelectedPhraseFromWindow,
+  getSentenceWordRange,
   lookupTermOnline,
   type ReaderLookupResult,
 } from '../utils/readerLookup';
-import { ReaderLookupDrawer } from './ReaderLookupDrawer';
+import { ReaderLookupDrawer, ReaderSelectionFab } from './ReaderLookupDrawer';
 
 interface NewsViewProps {
   articles: NewsArticleItem[];
@@ -720,7 +721,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
     );
   };
 
-  const handleExpandLookup = (dir: 'left' | 'right') => {
+  const handleExpandLookup = (dir: 'left' | 'right' | 'sentence') => {
     if (
       !lookup ||
       !lookup.paragraphWords ||
@@ -730,11 +731,21 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
     ) {
       return;
     }
-    const nextStart = dir === 'left' ? Math.max(0, lookup.wordStartIdx - 1) : lookup.wordStartIdx;
-    const nextEnd =
-      dir === 'right'
-        ? Math.min(lookup.paragraphWords.length - 1, lookup.wordEndIdx + 1)
-        : lookup.wordEndIdx;
+    let nextStart = lookup.wordStartIdx;
+    let nextEnd = lookup.wordEndIdx;
+    if (dir === 'left') {
+      nextStart = Math.max(0, lookup.wordStartIdx - 1);
+    } else if (dir === 'right') {
+      nextEnd = Math.min(lookup.paragraphWords.length - 1, lookup.wordEndIdx + 1);
+    } else if (dir === 'sentence') {
+      const bounds = getSentenceWordRange(
+        lookup.paragraphWords,
+        lookup.wordStartIdx,
+        lookup.wordEndIdx
+      );
+      nextStart = bounds.start;
+      nextEnd = bounds.end;
+    }
     if (nextStart === lookup.wordStartIdx && nextEnd === lookup.wordEndIdx) return;
     const phrase = lookup.paragraphWords.slice(nextStart, nextEnd + 1).join(' ');
     handleLookupTerm(phrase, lookup.contextSentence, {
@@ -743,6 +754,24 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
       wordEndIdx: nextEnd,
       paragraphWords: lookup.paragraphWords,
     });
+  };
+
+  const handlePickRangeEnd = () => {
+    if (
+      !lookup ||
+      !lookup.paraKey ||
+      typeof lookup.wordStartIdx !== 'number' ||
+      !lookup.paragraphWords
+    ) {
+      return;
+    }
+    const anchorTok = lookup.paragraphWords[lookup.wordStartIdx] || lookup.cleaned;
+    setPhraseAnchor({
+      paraKey: lookup.paraKey,
+      wordIdx: lookup.wordStartIdx,
+      word: cleanPhraseText(anchorTok) || anchorTok,
+    });
+    setLookup(null);
   };
 
   const liveCacheKey = selectedLive ? selectedLive.url : '';
@@ -1104,14 +1133,10 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
     let runningWordIdx = -1;
 
     const handleWordClick = (tok: string, wordIdx: number) => {
-      // If the user just dragged to highlight a phrase, let onMouseUp handle it
+      // If the user just dragged to highlight a phrase, let onMouseUp / ReaderSelectionFab handle it
       if (getSelectedPhraseFromWindow()) return;
 
-      if (phraseMode) {
-        if (!phraseAnchor || phraseAnchor.paraKey !== paraKey) {
-          setPhraseAnchor({ paraKey, wordIdx, word: cleanPhraseText(tok) || tok });
-          return;
-        }
+      if (phraseAnchor && phraseAnchor.paraKey === paraKey) {
         const start = Math.min(phraseAnchor.wordIdx, wordIdx);
         const end = Math.max(phraseAnchor.wordIdx, wordIdx);
         setPhraseAnchor(null);
@@ -1125,6 +1150,11 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
         return;
       }
 
+      if (phraseMode) {
+        setPhraseAnchor({ paraKey, wordIdx, word: cleanPhraseText(tok) || tok });
+        return;
+      }
+
       handleLookupTerm(tok, text, {
         paraKey,
         wordStartIdx: wordIdx,
@@ -1135,6 +1165,8 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
 
     return (
       <span
+        data-reader-selectable="true"
+        className="select-text"
         onMouseUp={() => {
           const selected = getSelectedPhraseFromWindow();
           if (selected) {
@@ -3058,6 +3090,15 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
       )}
 
       {/* ==================== INTERACTIVE WORD & PHRASE LOOKUP DRAWER ==================== */}
+      <ReaderSelectionFab
+        hasOpenLookup={Boolean(lookup)}
+        phraseAnchorWord={phraseAnchor?.word}
+        onCancelAnchor={() => setPhraseAnchor(null)}
+        onTranslateSelection={(info) => {
+          setPhraseAnchor(null);
+          handleLookupTerm(info.text, info.contextText);
+        }}
+      />
       {lookup && (
         <ReaderLookupDrawer
           lookup={lookup}
@@ -3073,6 +3114,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
             setPhraseAnchor(null);
           }}
           onExpandRange={handleExpandLookup}
+          onPickRangeEnd={handlePickRangeEnd}
           onSave={(customMeaning) =>
             handleSaveWord(currentArticleTitle, currentArticleTopic, customMeaning)
           }
