@@ -330,7 +330,17 @@ async function extractParagraphsFromPage(page: PDFPageProxy): Promise<string[]> 
 }
 
 const BILINGUAL_PREFS_KEY = 'vocabStudio:bookBilingualPrefs:v1';
-const BILINGUAL_CACHE_KEY = 'vocabStudio:bookBilingualCache:v1';
+const BILINGUAL_CACHE_KEY = 'vocabStudio:bookBilingualCache:v2';
+
+function fingerprintParagraphs(paras: string[]): string {
+  let h = 2166136261;
+  const joined = paras.join('\n');
+  for (let i = 0; i < joined.length; i++) {
+    h ^= joined.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(36);
+}
 
 export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
   // --- Personal Vocab Index from Google Sheets (words + phrases!) ---
@@ -413,6 +423,7 @@ export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
     Boolean(pendingUrlBookRef.current)
   );
   const [pageParagraphs, setPageParagraphs] = useState<string[]>([]);
+  const [paragraphsOwnerKey, setParagraphsOwnerKey] = useState<string>('');
   const [pageLoading, setPageLoading] = useState<boolean>(false);
   const [fontSize, setFontSize] = useState<number>(17);
   const [pdfZoom, setPdfZoom] = useState<number>(1.2);
@@ -942,7 +953,10 @@ export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
   useEffect(() => {
     if (!pdfDoc || !activeBook) return;
     let cancelled = false;
+    const targetOwnerKey = `${activeBook.id}::p${currentPage}`;
     setPageLoading(true);
+    setPageParagraphs([]);
+    setParagraphsOwnerKey('');
     setParaTranslations({});
     setPhraseAnchor(null);
     stopSpeaking();
@@ -958,6 +972,7 @@ export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
         const paras = await extractParagraphsFromPage(page);
         if (cancelled) return;
         setPageParagraphs(paras);
+        setParagraphsOwnerKey(targetOwnerKey);
 
         // Render canvas if in Original PDF mode
         if (readerMode === 'pdf' && canvasRef.current) {
@@ -998,6 +1013,12 @@ export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
     (target: number) => {
       if (!activeBook || totalPages <= 0) return;
       const clamped = Math.min(Math.max(1, target), totalPages);
+      if (clamped !== currentPage) {
+        setPageLoading(true);
+        setPageParagraphs([]);
+        setParagraphsOwnerKey('');
+        setParaTranslations({});
+      }
       setCurrentPage(clamped);
       setPageInput(String(clamped));
       const updated = { ...activeBook, currentPage: clamped };
@@ -1005,7 +1026,7 @@ export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
       persistBookProgress(updated, clamped, totalPages, updated.bookmarks);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [activeBook, totalPages, persistBookProgress]
+    [activeBook, currentPage, totalPages, persistBookProgress]
   );
 
   // Keyboard arrow navigation in reader
@@ -1089,21 +1110,31 @@ export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
     );
   };
 
-  const pageCacheKey = activeBook ? `${activeBook.id}::p${currentPage}` : '';
+  const expectedPageKey = activeBook ? `${activeBook.id}::p${currentPage}` : '';
+  const pageCacheKey =
+    activeBook && paragraphsOwnerKey === expectedPageKey && pageParagraphs.length > 0
+      ? `${expectedPageKey}::${fingerprintParagraphs(pageParagraphs)}`
+      : '';
 
-  // Auto-translate all paragraphs on the current page when Bilingual Mode is ON (with session cache)
+  // Auto-translate all paragraphs on the current page when Bilingual Mode is ON (with content-fingerprinted session cache)
   useEffect(() => {
     setRevealedViIdxs(new Set());
     setBilingualFailedIdxs(new Set());
-    if (!bilingualMode || readerMode !== 'smart' || !activeBook || pageLoading || pageParagraphs.length === 0) {
+    if (
+      !bilingualMode ||
+      readerMode !== 'smart' ||
+      !activeBook ||
+      pageLoading ||
+      !pageCacheKey ||
+      paragraphsOwnerKey !== expectedPageKey ||
+      pageParagraphs.length === 0
+    ) {
       setBilingualTranslating(false);
       return;
     }
 
     const cached = loadTranslationCache(BILINGUAL_CACHE_KEY, pageCacheKey);
-    if (Object.keys(cached).length > 0) {
-      setParaTranslations((prev) => ({ ...cached, ...prev }));
-    }
+    setParaTranslations(cached);
 
     const controller = new AbortController();
     let cancelled = false;
@@ -1153,7 +1184,17 @@ export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
       cancelled = true;
       controller.abort();
     };
-  }, [bilingualMode, readerMode, activeBook?.id, currentPage, pageLoading, pageParagraphs, pageCacheKey]);
+  }, [
+    bilingualMode,
+    readerMode,
+    activeBook?.id,
+    currentPage,
+    pageLoading,
+    pageParagraphs,
+    paragraphsOwnerKey,
+    expectedPageKey,
+    pageCacheKey,
+  ]);
 
   const handleTranslateParagraph = async (idx: number, text: string, forceRetry = false) => {
     if (!forceRetry && !bilingualMode && paraTranslations[idx]) {

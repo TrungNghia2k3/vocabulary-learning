@@ -117,7 +117,7 @@ const SAVED_WORDS_KEY = 'vocabStudio:newsSavedWords:v1';
 const WEBHOOK_URL_KEY = 'vocabStudio:newsWebhookUrl:v1';
 const WEBHOOK_SECRET_KEY = 'vocabStudio:newsWebhookSecret:v1';
 const NEWS_BILINGUAL_PREFS_KEY = 'vocabStudio:newsBilingualPrefs:v1';
-const NEWS_BILINGUAL_CACHE_KEY = 'vocabStudio:newsBilingualCache:v1';
+const NEWS_BILINGUAL_CACHE_KEY = 'vocabStudio:newsBilingualCache:v2';
 const SESSION_SAVED_ARTICLES_KEY = 'vocabStudio:newsSessionSavedArticles:v1';
 
 const LIVE_CATEGORIES = [
@@ -525,6 +525,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
   }, []);
   const [selectedLive, setSelectedLive] = useState<LiveFeedItem | null>(() => initialLiveArticle);
   const [liveParagraphs, setLiveParagraphs] = useState<string[]>([]);
+  const [liveParagraphsOwnerUrl, setLiveParagraphsOwnerUrl] = useState<string>('');
   const [liveWordCount, setLiveWordCount] = useState<number>(0);
   const [liveArticleLoading, setLiveArticleLoading] = useState<boolean>(() =>
     Boolean(initialLiveArticle)
@@ -624,6 +625,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
     setSpeakingWord(null);
     setSelectedLive(item);
     setLiveParagraphs([]);
+    setLiveParagraphsOwnerUrl('');
     setLiveWordCount(0);
     setLiveArticleError(null);
     setParaTranslations({});
@@ -639,6 +641,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
       }
       const paras = Array.isArray(data.paragraphs) ? data.paragraphs : [];
       setLiveParagraphs(paras);
+      setLiveParagraphsOwnerUrl(item.url);
       setLiveWordCount(typeof data.wordCount === 'number' ? data.wordCount : 0);
       if (data.title && (!item.title || item.title === 'Đang tải bài báo...')) {
         setSelectedLive((prev) =>
@@ -851,7 +854,8 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
     setLookup(null);
   };
 
-  const liveCacheKey = selectedLive ? selectedLive.url : '';
+  const liveCacheKey =
+    selectedLive && liveParagraphsOwnerUrl === selectedLive.url ? selectedLive.url : '';
 
   // Auto-translate all paragraphs of the open Live News article when Bilingual Mode is ON (with session cache)
   useEffect(() => {
@@ -862,6 +866,8 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
       studioMode !== 'live' ||
       !selectedLive ||
       liveArticleLoading ||
+      !liveCacheKey ||
+      liveParagraphsOwnerUrl !== selectedLive.url ||
       liveParagraphs.length === 0
     ) {
       setBilingualTranslating(false);
@@ -869,9 +875,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
     }
 
     const cached = loadTranslationCache(NEWS_BILINGUAL_CACHE_KEY, liveCacheKey);
-    if (Object.keys(cached).length > 0) {
-      setParaTranslations((prev) => ({ ...cached, ...prev }));
-    }
+    setParaTranslations(cached);
 
     const controller = new AbortController();
     let cancelled = false;
