@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BarChart3,
   BookOpen,
@@ -7,6 +7,8 @@ import {
   Camera,
   FilePenLine,
   GitBranch,
+  GraduationCap,
+  Headphones,
   HelpCircle,
   Home,
   Keyboard,
@@ -56,27 +58,124 @@ import {
   SHEET_UPDATED_EVENT,
 } from './utils/liveSheetSync';
 
-const NAV_TABS: Array<{ id: AppMode; label: string; icon: typeof Home }> = [
-  { id: 'dashboard', label: 'Tổng quan', icon: Home },
-  { id: 'browse', label: 'Duyệt từ', icon: List },
-  { id: 'flashcard', label: 'Flashcard', icon: Layers },
-  { id: 'image-quiz', label: 'What is it?', icon: Camera },
-  { id: 'quiz', label: 'Quiz', icon: HelpCircle },
-  { id: 'syn-ant-quiz', label: 'Đồng/Trái nghĩa', icon: Brain },
-  { id: 'spelling', label: 'Chính tả', icon: Keyboard },
-  { id: 'today', label: 'Hôm nay', icon: CalendarDays },
-  { id: 'ielts-task1', label: 'IELTS Task 1', icon: BarChart3 },
-  { id: 'ielts-task2', label: 'IELTS Task 2', icon: FilePenLine },
-  { id: 'ielts-speaking', label: 'IELTS Speaking', icon: Mic },
-  { id: 'lyrics', label: 'Lyrics', icon: Music },
-  { id: 'news', label: 'Đọc báo', icon: Newspaper },
-  { id: 'books', label: 'Đọc sách PDF', icon: BookOpen },
-  { id: 'video', label: 'Xem YouTube', icon: Tv },
-  { id: 'prepositions', label: 'Giới từ', icon: Link2 },
-  { id: 'phrasal-verbs', label: 'Phrasal Verbs', icon: GitBranch },
-  { id: 'idioms', label: 'Idioms', icon: MessageSquareQuote },
-  { id: 'collocations', label: 'Collocations', icon: Puzzle },
+type NavGroupId = 'dashboard' | 'vocab' | 'media' | 'ielts' | 'grammar';
+
+interface NavTabItem {
+  id: AppMode;
+  label: string;
+  shortLabel?: string;
+  icon: typeof Home;
+}
+
+interface NavGroup {
+  id: NavGroupId;
+  label: string;
+  icon: typeof Home;
+  tone: 'indigo' | 'teal' | 'violet' | 'amber';
+  defaultMode: AppMode;
+  items: NavTabItem[];
+}
+
+const NAV_GROUPS: NavGroup[] = [
+  {
+    id: 'dashboard',
+    label: 'Tổng quan',
+    icon: Home,
+    tone: 'indigo',
+    defaultMode: 'dashboard',
+    items: [{ id: 'dashboard', label: 'Tổng quan', icon: Home }],
+  },
+  {
+    id: 'vocab',
+    label: 'Từ vựng',
+    icon: Layers,
+    tone: 'indigo',
+    defaultMode: 'browse',
+    items: [
+      { id: 'browse', label: 'Duyệt từ', icon: List },
+      { id: 'flashcard', label: 'Flashcard', icon: Layers },
+      { id: 'image-quiz', label: 'What is it?', icon: Camera },
+      { id: 'quiz', label: 'Quiz', icon: HelpCircle },
+      { id: 'syn-ant-quiz', label: 'Đồng/Trái nghĩa', icon: Brain },
+      { id: 'spelling', label: 'Chính tả', icon: Keyboard },
+      { id: 'today', label: 'Hôm nay', icon: CalendarDays },
+    ],
+  },
+  {
+    id: 'media',
+    label: 'Đọc · Nghe · Xem',
+    icon: Headphones,
+    tone: 'teal',
+    defaultMode: 'books',
+    items: [
+      { id: 'books', label: 'Đọc sách PDF', icon: BookOpen },
+      { id: 'news', label: 'Đọc báo', icon: Newspaper },
+      { id: 'video', label: 'Xem YouTube', icon: Tv },
+      { id: 'lyrics', label: 'Lyrics', icon: Music },
+    ],
+  },
+  {
+    id: 'ielts',
+    label: 'IELTS',
+    icon: GraduationCap,
+    tone: 'violet',
+    defaultMode: 'ielts-task1',
+    items: [
+      { id: 'ielts-task1', label: 'IELTS Task 1', shortLabel: 'Task 1', icon: BarChart3 },
+      { id: 'ielts-task2', label: 'IELTS Task 2', shortLabel: 'Task 2', icon: FilePenLine },
+      { id: 'ielts-speaking', label: 'IELTS Speaking', shortLabel: 'Speaking', icon: Mic },
+    ],
+  },
+  {
+    id: 'grammar',
+    label: 'Ngữ pháp & Cụm từ',
+    icon: Puzzle,
+    tone: 'amber',
+    defaultMode: 'phrasal-verbs',
+    items: [
+      { id: 'prepositions', label: 'Giới từ', icon: Link2 },
+      { id: 'phrasal-verbs', label: 'Phrasal Verbs', icon: GitBranch },
+      { id: 'idioms', label: 'Idioms', icon: MessageSquareQuote },
+      { id: 'collocations', label: 'Collocations', icon: Puzzle },
+    ],
+  },
 ];
+
+const NAV_TABS: NavTabItem[] = NAV_GROUPS.flatMap((g) => g.items);
+
+const GROUP_BY_MODE = new Map<AppMode, NavGroup>(
+  NAV_GROUPS.flatMap((g) => g.items.map((item) => [item.id, g] as const))
+);
+
+const GROUP_TONE_STYLES: Record<
+  NavGroup['tone'],
+  {
+    groupActive: string;
+    subBarBg: string;
+    subActive: string;
+  }
+> = {
+  indigo: {
+    groupActive: 'bg-indigo-600 text-white shadow-xs',
+    subBarBg: 'bg-indigo-50/50 dark:bg-indigo-950/20',
+    subActive: 'bg-indigo-600 text-white shadow-2xs',
+  },
+  teal: {
+    groupActive: 'bg-teal-600 text-white shadow-xs',
+    subBarBg: 'bg-teal-50/50 dark:bg-teal-950/20',
+    subActive: 'bg-teal-600 text-white shadow-2xs',
+  },
+  violet: {
+    groupActive: 'bg-violet-600 text-white shadow-xs',
+    subBarBg: 'bg-violet-50/50 dark:bg-violet-950/20',
+    subActive: 'bg-violet-600 text-white shadow-2xs',
+  },
+  amber: {
+    groupActive: 'bg-amber-600 text-white shadow-xs',
+    subBarBg: 'bg-amber-50/50 dark:bg-amber-950/20',
+    subActive: 'bg-amber-600 text-white shadow-2xs',
+  },
+};
 
 const VALID_MODES = new Set<AppMode>(NAV_TABS.map((t) => t.id));
 const TAB_LABEL_BY_ID = new Map<AppMode, string>(NAV_TABS.map((t) => [t.id, t.label]));
@@ -181,6 +280,16 @@ export default function App() {
   const [learnedIds, setLearnedIds] = useState<Set<string>>(() => loadLearnedSet());
   const [highScore, setHighScore] = useState<number>(() => loadHighScore());
   const [streak, setStreak] = useState<number>(() => getStudyStreak());
+  const lastModeByGroupRef = useRef<Partial<Record<NavGroupId, AppMode>>>({});
+
+  const activeNavGroup = GROUP_BY_MODE.get(mode) || NAV_GROUPS[0];
+
+  useEffect(() => {
+    const grp = GROUP_BY_MODE.get(mode);
+    if (grp) {
+      lastModeByGroupRef.current[grp.id] = mode;
+    }
+  }, [mode]);
 
   // Navigate between tabs while syncing browser URL so F5 / Back / Forward / New Tab all work
   const handleNavigate = useCallback(
@@ -346,36 +455,79 @@ export default function App() {
         streak={streak}
       />
 
-      {/* Quick Mode Strip */}
-      <div className="border-b border-slate-200/70 bg-white/70 backdrop-blur-xs dark:border-slate-800 dark:bg-slate-900/60">
-        <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 py-2 sm:px-6">
-          {NAV_TABS.map((tab) => {
-            const Icon = tab.icon;
-            const active = mode === tab.id;
-            const href = getPathForMode(tab.id);
+      {/* Compact 2-Tier Grouped Navigation (5 Top-Level Categories + Contextual Sub-Tabs) */}
+      <nav
+        aria-label="Điều hướng chính"
+        className="border-b border-slate-200/70 bg-white/80 backdrop-blur-xs dark:border-slate-800 dark:bg-slate-900/70"
+      >
+        {/* Tier 1: 5 Clean Top-Level Groups */}
+        <div className="no-scrollbar mx-auto flex max-w-7xl items-center gap-1.5 overflow-x-auto px-4 py-2 sm:px-6">
+          {NAV_GROUPS.map((group) => {
+            const Icon = group.icon;
+            const isActive = activeNavGroup.id === group.id;
+            const targetMode = lastModeByGroupRef.current[group.id] || group.defaultMode;
+            const href = getPathForMode(targetMode);
+            const tone = GROUP_TONE_STYLES[group.tone];
             return (
               <a
-                key={tab.id}
+                key={group.id}
                 href={href}
                 onClick={(e) => {
                   if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
                     e.preventDefault();
-                    handleNavigate(tab.id);
+                    if (!isActive) {
+                      handleNavigate(targetMode);
+                    }
                   }
                 }}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                  active
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold whitespace-nowrap transition ${
+                  isActive
+                    ? tone.groupActive
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
-                {tab.label}
+                <span>{group.label}</span>
               </a>
             );
           })}
         </div>
-      </div>
+
+        {/* Tier 2: Contextual Sub-Tabs for the Active Group (hidden on Dashboard) */}
+        {activeNavGroup.items.length > 1 && (
+          <div
+            className={`border-t border-slate-200/60 dark:border-slate-800/80 ${GROUP_TONE_STYLES[activeNavGroup.tone].subBarBg}`}
+          >
+            <div className="no-scrollbar mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-4 py-1.5 sm:px-6">
+              {activeNavGroup.items.map((tab) => {
+                const Icon = tab.icon;
+                const active = mode === tab.id;
+                const href = getPathForMode(tab.id);
+                return (
+                  <a
+                    key={tab.id}
+                    href={href}
+                    onClick={(e) => {
+                      if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                        e.preventDefault();
+                        handleNavigate(tab.id);
+                      }
+                    }}
+                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold whitespace-nowrap transition ${
+                      active
+                        ? GROUP_TONE_STYLES[activeNavGroup.tone].subActive
+                        : 'text-slate-600 hover:bg-white/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-white'
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                    <span>{tab.shortLabel || tab.label}</span>
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </nav>
 
       {/* Topic Filter Ribbon when viewing a multi-topic deck in any study mode */}
       {mode !== 'dashboard' &&
