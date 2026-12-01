@@ -33,6 +33,8 @@ interface ReaderLookupDrawerProps {
   savedSyncStatus?: 'synced' | 'syncing' | 'local' | 'error';
   savedSyncError?: string;
   isAlreadySavedLocally: boolean;
+  isFamiliar?: boolean;
+  onToggleFamiliar?: () => void;
   accentTone?: 'teal' | 'blue';
   onClose: () => void;
   onExpandRange?: (dir: 'left' | 'right' | 'sentence') => void;
@@ -49,6 +51,8 @@ export function ReaderLookupDrawer({
   savedSyncStatus,
   savedSyncError,
   isAlreadySavedLocally,
+  isFamiliar = false,
+  onToggleFamiliar,
   accentTone = 'teal',
   onClose,
   onExpandRange,
@@ -304,6 +308,26 @@ export function ReaderLookupDrawer({
               )}
 
               <div className="flex flex-wrap items-center gap-2">
+                {isAlreadySavedLocally && onToggleFamiliar && (
+                  <button
+                    type="button"
+                    onClick={onToggleFamiliar}
+                    className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11px] font-bold transition ${
+                      isFamiliar
+                        ? 'border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300'
+                        : 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300'
+                    }`}
+                    title={
+                      isFamiliar
+                        ? 'Đang ẩn nghĩa nhỏ Word Wise cho từ này — bấm để bật lại nếu quên'
+                        : 'Đánh dấu đã quen để ẩn chữ nghĩa nhỏ Word Wise trên từ này'
+                    }
+                  >
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    <span>{isFamiliar ? 'Đã quen ✓' : 'Đánh dấu đã quen'}</span>
+                  </button>
+                )}
+
                 {!isSheetConnected && onOpenSheetSetup && (
                   <button
                     type="button"

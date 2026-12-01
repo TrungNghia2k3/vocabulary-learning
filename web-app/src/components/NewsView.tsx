@@ -53,12 +53,25 @@ import { APPS_SCRIPT_WEBHOOK_CODE } from '../utils/appsScriptTemplate';
 import {
   cleanPhraseText,
   getCambridgeUrl,
-  getSelectedPhraseFromWindow,
   getSentenceWordRange,
   lookupTermOnline,
   type ReaderLookupResult,
 } from '../utils/readerLookup';
 import { ReaderLookupDrawer, ReaderSelectionFab } from './ReaderLookupDrawer';
+import { InteractiveParagraph } from './InteractiveParagraph';
+import {
+  buildWordWiseMatcher,
+  countWordWiseMatches,
+  cycleWordWiseMode,
+  getWordWiseLabel,
+  loadFamiliarWords,
+  loadWordWiseMode,
+  normalizeWordKey,
+  saveWordWiseMode,
+  toggleFamiliarWord,
+  WORD_WISE_CHANGED_EVENT,
+  type WordWiseMode,
+} from '../utils/wordWise';
 import {
   fetchLiveNewsVocab,
   mergeSyncedSavedWords,
@@ -332,6 +345,32 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
   const [savedDrawerOpen, setSavedDrawerOpen] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [pullingSheetWords, setPullingSheetWords] = useState<boolean>(false);
+  const [wordWiseMode, setWordWiseMode] = useState<WordWiseMode>(() => loadWordWiseMode());
+  const [familiarWords, setFamiliarWords] = useState<Set<string>>(() => loadFamiliarWords());
+
+  useEffect(() => {
+    const syncPrefs = () => {
+      setWordWiseMode(loadWordWiseMode());
+      setFamiliarWords(loadFamiliarWords());
+    };
+    window.addEventListener(WORD_WISE_CHANGED_EVENT, syncPrefs);
+    return () => window.removeEventListener(WORD_WISE_CHANGED_EVENT, syncPrefs);
+  }, []);
+
+  const handleCycleWordWise = () => {
+    const next = cycleWordWiseMode(wordWiseMode);
+    setWordWiseMode(next);
+    saveWordWiseMode(next);
+  };
+
+  const handleToggleFamiliar = (word: string) => {
+    setFamiliarWords(toggleFamiliarWord(word));
+  };
+
+  const wordWiseMatcher = useMemo(
+    () => buildWordWiseMatcher(savedWords, familiarWords),
+    [savedWords, familiarWords]
+  );
 
   const pullSavedWordsFromSheet = useCallback(async () => {
     setPullingSheetWords(true);
@@ -1167,133 +1206,23 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
     handleCopyText('saved-tsv', lines.join('\n'));
   };
 
-  // Render an English paragraph with single-word tap, 2-tap phrase selection, and native drag-highlight
-  const renderInteractiveParagraph = (text: string, paraKey: string) => {
-    const tokens = text.split(/(\s+)/);
-    const paragraphWords = tokens.filter((t) => !/^\s+$/.test(t) && t.length > 0);
-    let runningWordIdx = -1;
-
-    const handleWordClick = (tok: string, wordIdx: number) => {
-      // If the user just dragged to highlight a phrase, let onMouseUp / ReaderSelectionFab handle it
-      if (getSelectedPhraseFromWindow()) return;
-
-      if (phraseAnchor && phraseAnchor.paraKey === paraKey) {
-        const start = Math.min(phraseAnchor.wordIdx, wordIdx);
-        const end = Math.max(phraseAnchor.wordIdx, wordIdx);
-        setPhraseAnchor(null);
-        const phrase = paragraphWords.slice(start, end + 1).join(' ');
-        handleLookupTerm(phrase, text, {
-          paraKey,
-          wordStartIdx: start,
-          wordEndIdx: end,
-          paragraphWords,
-        });
-        return;
-      }
-
-      if (phraseMode) {
-        setPhraseAnchor({ paraKey, wordIdx, word: cleanPhraseText(tok) || tok });
-        return;
-      }
-
-      handleLookupTerm(tok, text, {
-        paraKey,
-        wordStartIdx: wordIdx,
-        wordEndIdx: wordIdx,
-        paragraphWords,
-      });
-    };
-
-    return (
-      <span
-        data-reader-selectable="true"
-        className="select-text"
-        onMouseUp={() => {
-          const selected = getSelectedPhraseFromWindow();
-          if (selected) {
-            setPhraseAnchor(null);
-            handleLookupTerm(selected, text);
-          }
-        }}
-      >
-        {tokens.map((tok, idx) => {
-          if (/^\s+$/.test(tok) || tok.length === 0) return <span key={idx}>{tok}</span>;
-          runningWordIdx += 1;
-          const myWordIdx = runningWordIdx;
-          const cleaned = normalizeToken(tok);
-          const isAnchor =
-            phraseAnchor?.paraKey === paraKey && phraseAnchor.wordIdx === myWordIdx;
-          const isSpokenWord =
-            speakingWord?.paraKey === paraKey && speakingWord.wordIdx === myWordIdx;
-          const isInActiveLookup =
-            lookup?.paraKey === paraKey &&
-            typeof lookup.wordStartIdx === 'number' &&
-            typeof lookup.wordEndIdx === 'number' &&
-            myWordIdx >= lookup.wordStartIdx &&
-            myWordIdx <= lookup.wordEndIdx;
-
-          if (cleaned.length < 1 && !phraseMode) {
-            return (
-              <span
-                key={idx}
-                className={
-                  isSpokenWord
-                    ? 'rounded-[3px] bg-amber-300 text-slate-950 ring-2 ring-amber-300/90 transition-colors duration-75 dark:bg-amber-400 dark:text-slate-950 dark:ring-amber-400/90'
-                    : undefined
-                }
-              >
-                {tok}
-              </span>
-            );
-          }
-          const matched = highlightKnown ? findSheetMatch(cleaned) : undefined;
-
-          let cls =
-            'cursor-pointer rounded px-0.5 transition-colors duration-75 hover:bg-indigo-100/80 hover:text-indigo-800 dark:hover:bg-indigo-950/70 dark:hover:text-indigo-200';
-          if (isSpokenWord) {
-            const weightCls = isInActiveLookup ? 'font-bold' : matched ? 'font-semibold' : '';
-            cls = `cursor-pointer rounded bg-amber-300 px-0.5 ${weightCls} text-slate-950 ring-2 ring-amber-300/90 transition-colors duration-75 dark:bg-amber-400 dark:text-slate-950 dark:ring-amber-400/90`;
-          } else if (isAnchor) {
-            cls =
-              'cursor-pointer rounded bg-violet-600 px-0.5 font-bold text-white ring-2 ring-violet-300 transition-colors';
-          } else if (isInActiveLookup) {
-            cls =
-              'cursor-pointer rounded bg-violet-100 px-0.5 font-bold text-violet-900 underline decoration-violet-400 underline-offset-4 dark:bg-violet-900/70 dark:text-violet-100';
-          } else if (matched) {
-            cls =
-              'cursor-pointer rounded bg-emerald-100/80 px-0.5 font-semibold text-emerald-900 underline decoration-emerald-400/80 decoration-dotted underline-offset-4 hover:bg-emerald-200 dark:bg-emerald-950/70 dark:text-emerald-200 dark:hover:bg-emerald-900';
-          }
-
-          return (
-            <span
-              key={idx}
-              role="button"
-              tabIndex={0}
-              onClick={() => handleWordClick(tok, myWordIdx)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  handleWordClick(tok, myWordIdx);
-                }
-              }}
-              title={
-                phraseMode
-                  ? phraseAnchor?.paraKey === paraKey
-                    ? 'Chạm để kết thúc cụm từ tại đây'
-                    : 'Chạm để chọn từ đầu tiên của cụm'
-                  : matched
-                    ? `Từ đã có trong Sheet "${matched.deck}": ${matched.meaning}`
-                    : 'Chạm tra 1 từ (hoặc bôi đen kéo chuột để tra cả cụm)'
-              }
-              className={cls}
-            >
-              {tok}
-            </span>
-          );
-        })}
-      </span>
-    );
-  };
+  // Render an English paragraph with Word Wise 3-stage glosses, single-word tap, 2-tap & drag phrase/sentence
+  const renderInteractiveParagraph = (text: string, paraKey: string) => (
+    <InteractiveParagraph
+      text={text}
+      paraKey={paraKey}
+      highlightKnown={highlightKnown}
+      wordWiseMode={wordWiseMode}
+      wordWiseMatcher={wordWiseMatcher}
+      findSheetMatch={findSheetMatch}
+      phraseMode={phraseMode}
+      phraseAnchor={phraseAnchor}
+      setPhraseAnchor={setPhraseAnchor}
+      speakingWord={speakingWord}
+      lookup={lookup}
+      onLookupTerm={handleLookupTerm}
+    />
+  );
 
   // Count how many distinct personal Google Sheets words appear in current text
   const countMatchedVocab = useCallback(
@@ -1383,6 +1312,22 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
     const next = (activeDeepIdx + 1) % filteredDeepArticles.length;
     setSelectedDeepId(filteredDeepArticles[next].id);
   };
+
+  const liveWordWiseCounts = useMemo(
+    () => (selectedLive ? countWordWiseMatches(liveParagraphs, wordWiseMatcher) : { totalActive: 0, totalSaved: 0 }),
+    [selectedLive, liveParagraphs, wordWiseMatcher]
+  );
+
+  const deepWordWiseCounts = useMemo(
+    () =>
+      activeDeep
+        ? countWordWiseMatches(
+            activeDeep.paragraphs.map((p) => p.en),
+            wordWiseMatcher
+          )
+        : { totalActive: 0, totalSaved: 0 },
+    [activeDeep, wordWiseMatcher]
+  );
 
   const liveMatchedCount = useMemo(
     () => (selectedLive ? countMatchedVocab(liveParagraphs) : 0),
@@ -1965,7 +1910,9 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
             </p>
           ) : (
             <div className="mt-3 grid max-h-64 grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2 lg:grid-cols-3">
-              {savedWords.map((sw) => (
+              {savedWords.map((sw) => {
+                const isFam = familiarWords.has(normalizeWordKey(sw.word));
+                return (
                 <div
                   key={sw.word}
                   className="flex flex-col justify-between rounded-xl border border-teal-200/80 bg-white p-3 dark:border-slate-800 dark:bg-slate-900"
@@ -1998,7 +1945,23 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                           </span>
                         )}
                       </div>
-                      <div className="flex items-center gap-1">
+                      <div className="flex shrink-0 items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleFamiliar(sw.word)}
+                          className={`rounded-lg px-1.5 py-0.5 text-[10px] font-bold transition ${
+                            isFam
+                              ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+                              : 'bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-950/60 dark:text-amber-300'
+                          }`}
+                          title={
+                            isFam
+                              ? 'Đã quen (ẩn nghĩa nhỏ Word Wise) — bấm để bật lại'
+                              : 'Đánh dấu đã quen để ẩn nghĩa nhỏ Word Wise trên bài báo'
+                          }
+                        >
+                          {isFam ? 'Đã quen ✓' : 'Đang học'}
+                        </button>
                         <button
                           type="button"
                           onClick={() => speakText(sw.word, accent, 0.9)}
@@ -2025,7 +1988,8 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                     </p>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
@@ -2330,6 +2294,30 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
             {/* Reader Controls */}
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50 p-2.5 dark:border-slate-800 dark:bg-slate-800/60">
               <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleCycleWordWise}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                    wordWiseMode === 'show'
+                      ? 'bg-amber-500 text-white shadow-xs hover:bg-amber-600'
+                      : wordWiseMode === 'blur'
+                        ? 'bg-amber-100 text-amber-900 ring-1 ring-amber-400 hover:bg-amber-200 dark:bg-amber-950/70 dark:text-amber-200'
+                        : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300'
+                  }`}
+                  title="Chuyển 3 nấc Word Wise cho các từ/cụm trong Sổ từ báo chí: Hiện nghĩa nhỏ → Làm mờ tự nhớ → Tắt"
+                >
+                  {wordWiseMode === 'blur' ? (
+                    <EyeOff className="h-3.5 w-3.5" />
+                  ) : (
+                    <Sparkles className="h-3.5 w-3.5" />
+                  )}
+                  <span>
+                    {getWordWiseLabel(wordWiseMode)}
+                    {liveWordWiseCounts.totalSaved > 0
+                      ? ` (${liveWordWiseCounts.totalActive}/${liveWordWiseCounts.totalSaved})`
+                      : ''}
+                  </span>
+                </button>
                 <button
                   type="button"
                   onClick={() => setBilingualMode((b) => !b)}
@@ -2768,6 +2756,30 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
+                    onClick={handleCycleWordWise}
+                    className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs font-bold transition ${
+                      wordWiseMode === 'show'
+                        ? 'bg-amber-500 text-white shadow-xs hover:bg-amber-600'
+                        : wordWiseMode === 'blur'
+                          ? 'bg-amber-100 text-amber-900 ring-1 ring-amber-400 hover:bg-amber-200 dark:bg-amber-950/70 dark:text-amber-200'
+                          : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                    }`}
+                    title="Chuyển 3 nấc Word Wise cho các từ/cụm trong Sổ từ báo chí"
+                  >
+                    {wordWiseMode === 'blur' ? (
+                      <EyeOff className="h-3.5 w-3.5" />
+                    ) : (
+                      <Sparkles className="h-3.5 w-3.5" />
+                    )}
+                    <span>
+                      {getWordWiseLabel(wordWiseMode)}
+                      {deepWordWiseCounts.totalSaved > 0
+                        ? ` (${deepWordWiseCounts.totalActive}/${deepWordWiseCounts.totalSaved})`
+                        : ''}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => setShowVi((s) => !s)}
                     className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs font-bold ${
                       showVi
@@ -3159,6 +3171,10 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
           savedSyncStatus={activeSavedEntry?.syncStatus}
           savedSyncError={activeSavedEntry?.syncError}
           isAlreadySavedLocally={Boolean(activeSavedEntry)}
+          isFamiliar={
+            lookup ? familiarWords.has(normalizeWordKey(lookup.cleaned)) : false
+          }
+          onToggleFamiliar={() => lookup && handleToggleFamiliar(lookup.cleaned)}
           accentTone="teal"
           onClose={() => {
             setLookup(null);

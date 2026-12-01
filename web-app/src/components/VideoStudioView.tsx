@@ -22,6 +22,7 @@ import {
   Repeat,
   RotateCcw,
   Search,
+  Sparkles,
   TextSelect,
   Trash2,
   Tv,
@@ -37,12 +38,25 @@ import { loadSharedWebhookConfig } from '../utils/bookStorage';
 import {
   cleanPhraseText,
   getCambridgeUrl,
-  getSelectedPhraseFromWindow,
   getSentenceWordRange,
   lookupTermOnline,
   type ReaderLookupResult,
 } from '../utils/readerLookup';
 import { ReaderLookupDrawer, ReaderSelectionFab } from './ReaderLookupDrawer';
+import { InteractiveParagraph } from './InteractiveParagraph';
+import {
+  buildWordWiseMatcher,
+  countWordWiseMatches,
+  cycleWordWiseMode,
+  getWordWiseLabel,
+  loadFamiliarWords,
+  loadWordWiseMode,
+  normalizeWordKey,
+  saveWordWiseMode,
+  toggleFamiliarWord,
+  WORD_WISE_CHANGED_EVENT,
+  type WordWiseMode,
+} from '../utils/wordWise';
 import {
   fetchLiveVideoVocab,
   mergeSyncedSavedWords,
@@ -632,6 +646,32 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
   const [savedDrawerOpen, setSavedDrawerOpen] = useState<boolean>(false);
   const [batchSyncing, setBatchSyncing] = useState<boolean>(false);
   const [pullingSheetWords, setPullingSheetWords] = useState<boolean>(false);
+  const [wordWiseMode, setWordWiseMode] = useState<WordWiseMode>(() => loadWordWiseMode());
+  const [familiarWords, setFamiliarWords] = useState<Set<string>>(() => loadFamiliarWords());
+
+  useEffect(() => {
+    const syncPrefs = () => {
+      setWordWiseMode(loadWordWiseMode());
+      setFamiliarWords(loadFamiliarWords());
+    };
+    window.addEventListener(WORD_WISE_CHANGED_EVENT, syncPrefs);
+    return () => window.removeEventListener(WORD_WISE_CHANGED_EVENT, syncPrefs);
+  }, []);
+
+  const handleCycleWordWise = () => {
+    const next = cycleWordWiseMode(wordWiseMode);
+    setWordWiseMode(next);
+    saveWordWiseMode(next);
+  };
+
+  const handleToggleFamiliar = (word: string) => {
+    setFamiliarWords(toggleFamiliarWord(word));
+  };
+
+  const wordWiseMatcher = useMemo(
+    () => buildWordWiseMatcher(savedWords, familiarWords),
+    [savedWords, familiarWords]
+  );
 
   const pullSavedWordsFromSheet = useCallback(async () => {
     setPullingSheetWords(true);
@@ -1379,108 +1419,36 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
     });
   };
 
-  // Interactive Cue Text Renderer (1-tap word, 2-tap phrase, drag-select)
-  const renderCueText = (text: string, paraKey: string, cueStart: number) => {
-    const tokens = text.split(/(\s+)/);
-    const paragraphWords = tokens.filter((t) => !/^\s+$/.test(t) && t.length > 0);
-    let runningWordIdx = -1;
-
-    const handleWordClick = (e: React.MouseEvent, tok: string, wordIdx: number) => {
-      e.stopPropagation();
-      if (getSelectedPhraseFromWindow()) return;
-
-      if (phraseAnchor && phraseAnchor.paraKey === paraKey) {
-        const start = Math.min(phraseAnchor.wordIdx, wordIdx);
-        const end = Math.max(phraseAnchor.wordIdx, wordIdx);
-        setPhraseAnchor(null);
-        const phrase = paragraphWords.slice(start, end + 1).join(' ');
-        handleLookupTerm(phrase, text, cueStart, {
-          paraKey,
-          wordStartIdx: start,
-          wordEndIdx: end,
-          paragraphWords,
-        });
-        return;
+  // Interactive Cue Text Renderer (Word Wise 3-stage + 1-tap word + 2-tap/drag phrase & sentence)
+  const renderCueText = (text: string, paraKey: string, cueStart: number) => (
+    <InteractiveParagraph
+      text={text}
+      paraKey={paraKey}
+      cueStart={cueStart}
+      stopPropagation
+      highlightKnown={highlightKnown}
+      wordWiseMode={wordWiseMode}
+      wordWiseMatcher={wordWiseMatcher}
+      findSheetMatch={findSheetMatch}
+      phraseMode={phraseMode}
+      phraseAnchor={phraseAnchor}
+      setPhraseAnchor={setPhraseAnchor}
+      speakingWord={null}
+      lookup={lookup}
+      onLookupTerm={(rawTerm, contextSentence, rangeMeta) =>
+        handleLookupTerm(rawTerm, contextSentence, cueStart, rangeMeta)
       }
+    />
+  );
 
-      if (phraseMode) {
-        setPhraseAnchor({ paraKey, wordIdx, word: cleanPhraseText(tok) || tok });
-        return;
-      }
-
-      handleLookupTerm(tok, text, cueStart, {
-        paraKey,
-        wordStartIdx: wordIdx,
-        wordEndIdx: wordIdx,
-        paragraphWords,
-      });
-    };
-
-    return (
-      <span
-        data-reader-selectable="true"
-        data-cue-start={cueStart}
-        className="select-text"
-        onMouseUp={(e) => {
-          e.stopPropagation();
-          const selected = getSelectedPhraseFromWindow();
-          if (selected) {
-            setPhraseAnchor(null);
-            handleLookupTerm(selected, text, cueStart);
-          }
-        }}
-      >
-        {tokens.map((tok, idx) => {
-          if (/^\s+$/.test(tok) || tok.length === 0) return <span key={idx}>{tok}</span>;
-          runningWordIdx += 1;
-          const myWordIdx = runningWordIdx;
-          const cleaned = normalizeToken(tok);
-          const isAnchor =
-            phraseAnchor?.paraKey === paraKey && phraseAnchor.wordIdx === myWordIdx;
-          const isInActiveLookup =
-            lookup?.paraKey === paraKey &&
-            typeof lookup.wordStartIdx === 'number' &&
-            typeof lookup.wordEndIdx === 'number' &&
-            myWordIdx >= lookup.wordStartIdx &&
-            myWordIdx <= lookup.wordEndIdx;
-
-          if (cleaned.length < 1 && !phraseMode) return <span key={idx}>{tok}</span>;
-          const matched = highlightKnown ? findSheetMatch(cleaned) : undefined;
-
-          let cls =
-            'cursor-pointer rounded px-0.5 transition hover:bg-rose-100/80 hover:text-rose-800 dark:hover:bg-rose-950/70 dark:hover:text-rose-200';
-          if (isAnchor) {
-            cls =
-              'cursor-pointer rounded bg-violet-600 px-1 font-bold text-white ring-2 ring-violet-300 transition';
-          } else if (isInActiveLookup) {
-            cls =
-              'cursor-pointer rounded bg-violet-100 px-0.5 font-bold text-violet-900 underline decoration-violet-400 underline-offset-4 dark:bg-violet-900/70 dark:text-violet-100';
-          } else if (matched) {
-            cls =
-              'cursor-pointer rounded bg-emerald-100/80 px-0.5 font-semibold text-emerald-900 underline decoration-emerald-400/80 decoration-dotted underline-offset-4 hover:bg-emerald-200 dark:bg-emerald-950/70 dark:text-emerald-200 dark:hover:bg-emerald-900';
-          }
-
-          return (
-            <span
-              key={idx}
-              role="button"
-              tabIndex={0}
-              onClick={(e) => handleWordClick(e, tok, myWordIdx)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  handleWordClick(e as unknown as React.MouseEvent, tok, myWordIdx);
-                }
-              }}
-              className={cls}
-            >
-              {tok}
-            </span>
-          );
-        })}
-      </span>
-    );
-  };
+  const videoWordWiseCounts = useMemo(
+    () =>
+      countWordWiseMatches(
+        cues.map((c) => c.text),
+        wordWiseMatcher
+      ),
+    [cues, wordWiseMatcher]
+  );
 
   const transcriptMatchedCount = useMemo(() => {
     const found = new Set<string>();
@@ -1771,7 +1739,9 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
             </p>
           ) : (
             <div className="mt-3 grid max-h-64 grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2 lg:grid-cols-3">
-              {savedWords.map((sw) => (
+              {savedWords.map((sw) => {
+                const isFam = familiarWords.has(normalizeWordKey(sw.word));
+                return (
                 <div
                   key={sw.word}
                   className="rounded-xl border border-rose-200/70 bg-white p-3 dark:border-slate-800 dark:bg-slate-900"
@@ -1787,7 +1757,23 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
                         </span>
                       )}
                     </div>
-                    <div className="flex items-center gap-1">
+                    <div className="flex shrink-0 items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => handleToggleFamiliar(sw.word)}
+                        className={`rounded-lg px-1.5 py-0.5 text-[10px] font-bold transition ${
+                          isFam
+                            ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+                            : 'bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-950/60 dark:text-amber-300'
+                        }`}
+                        title={
+                          isFam
+                            ? 'Đã quen (ẩn nghĩa nhỏ Word Wise trên phụ đề) — bấm để bật lại'
+                            : 'Đánh dấu đã quen để ẩn nghĩa nhỏ Word Wise trên phụ đề video'
+                        }
+                      >
+                        {isFam ? 'Đã quen ✓' : 'Đang học'}
+                      </button>
                       <button
                         type="button"
                         onClick={() => speakText(sw.word, accent, 0.9)}
@@ -1814,7 +1800,8 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
                     “{sw.context}”
                   </p>
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
@@ -2087,6 +2074,31 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
                   >
                     <Repeat className="h-3.5 w-3.5" />
                     <span>{loopActiveCue ? 'Đang lặp' : 'Lặp câu'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleCycleWordWise}
+                    className={`inline-flex shrink-0 items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold whitespace-nowrap transition ${
+                      wordWiseMode === 'show'
+                        ? 'bg-amber-500 text-white shadow-xs hover:bg-amber-600'
+                        : wordWiseMode === 'blur'
+                          ? 'bg-amber-100 text-amber-900 ring-1 ring-amber-400 hover:bg-amber-200 dark:bg-amber-950/70 dark:text-amber-200'
+                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200'
+                    }`}
+                    title="Chuyển 3 nấc Word Wise cho các từ/cụm trong Sổ từ YouTube: Hiện nghĩa nhỏ → Làm mờ tự nhớ → Tắt"
+                  >
+                    {wordWiseMode === 'blur' ? (
+                      <EyeOff className="h-3.5 w-3.5" />
+                    ) : (
+                      <Sparkles className="h-3.5 w-3.5" />
+                    )}
+                    <span>
+                      {getWordWiseLabel(wordWiseMode)}
+                      {videoWordWiseCounts.totalSaved > 0
+                        ? ` (${videoWordWiseCounts.totalActive}/${videoWordWiseCounts.totalSaved})`
+                        : ''}
+                    </span>
                   </button>
 
                   <button
@@ -2637,6 +2649,10 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
           savedSyncStatus={activeSavedEntry?.syncStatus}
           savedSyncError={activeSavedEntry?.syncError}
           isAlreadySavedLocally={Boolean(activeSavedEntry)}
+          isFamiliar={
+            lookup ? familiarWords.has(normalizeWordKey(lookup.cleaned)) : false
+          }
+          onToggleFamiliar={() => lookup && handleToggleFamiliar(lookup.cleaned)}
           accentTone="blue"
           onClose={() => {
             setLookup(null);
