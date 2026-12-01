@@ -1433,6 +1433,7 @@ export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
     <InteractiveParagraph
       text={text}
       paraKey={paraKey}
+      accent={accent}
       highlightKnown={highlightKnown}
       wordWiseMode={wordWiseMode}
       wordWiseMatcher={wordWiseMatcher}

@@ -1211,6 +1211,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
     <InteractiveParagraph
       text={text}
       paraKey={paraKey}
+      accent={accent}
       highlightKnown={highlightKnown}
       wordWiseMode={wordWiseMode}
       wordWiseMatcher={wordWiseMatcher}

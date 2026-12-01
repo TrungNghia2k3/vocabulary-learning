@@ -1,8 +1,12 @@
-import { useState, type MouseEvent } from 'react';
-import type { VocabItem } from '../types';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { createPortal } from 'react-dom';
+import { ExternalLink, Languages, Volume2, X } from 'lucide-react';
+import type { Accent, VocabItem } from '../types';
+import { speakText } from '../utils/speech';
 import {
   cleanPhraseText,
   getSelectedPhraseFromWindow,
+  getSentenceWordRange,
   type ReaderLookupResult,
 } from '../utils/readerLookup';
 import {
@@ -20,9 +24,21 @@ export interface ParagraphRangeMeta {
   paragraphWords: string[];
 }
 
+interface QuickPeekState {
+  token: string;
+  wordIdx: number;
+  vocab: VocabItem;
+  anchorLeft: number;
+  anchorTop: number;
+  anchorBottom: number;
+}
+
+const QUICK_PEEK_DISMISS_EVENT = 'vocabStudio:quickPeekDismiss';
+
 interface InteractiveParagraphProps {
   text: string;
   paraKey: string;
+  accent: Accent;
   /** Optional YouTube cue timestamp for VideoStudioView */
   cueStart?: number;
   /** Stop click/mouseup bubbling to parent cue button (used in VideoStudioView) */
@@ -46,6 +62,7 @@ interface InteractiveParagraphProps {
 export function InteractiveParagraph({
   text,
   paraKey,
+  accent,
   cueStart,
   stopPropagation = false,
   highlightKnown,
@@ -60,6 +77,56 @@ export function InteractiveParagraph({
   onLookupTerm,
 }: InteractiveParagraphProps) {
   const [revealedGlossKeys, setRevealedGlossKeys] = useState<Set<string>>(() => new Set());
+  const [quickPeek, setQuickPeek] = useState<QuickPeekState | null>(null);
+  const peekCardRef = useRef<HTMLDivElement | null>(null);
+
+  // Close Quick Peek whenever full Lookup Drawer opens or another paragraph opens a Quick Peek
+  useEffect(() => {
+    if (lookup) setQuickPeek(null);
+  }, [lookup]);
+
+  useEffect(() => {
+    if (!quickPeek) return;
+
+    const handleDismissOther = (e: Event) => {
+      const detail = (e as CustomEvent<string>).detail;
+      if (detail !== paraKey) setQuickPeek(null);
+    };
+
+    const handlePointerDown = (e: PointerEvent) => {
+      const target = e.target as Node | null;
+      if (peekCardRef.current && target && peekCardRef.current.contains(target)) {
+        return;
+      }
+      // Allow tapping the same word again to upgrade to full lookup cleanly
+      if (
+        target instanceof HTMLElement &&
+        target.dataset.quickPeekKey === `${paraKey}:${quickPeek.wordIdx}`
+      ) {
+        return;
+      }
+      setQuickPeek(null);
+    };
+
+    const handleScroll = () => {
+      setQuickPeek(null);
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setQuickPeek(null);
+    };
+
+    window.addEventListener(QUICK_PEEK_DISMISS_EVENT, handleDismissOther);
+    document.addEventListener('pointerdown', handlePointerDown, true);
+    window.addEventListener('scroll', handleScroll, { capture: true, passive: true });
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener(QUICK_PEEK_DISMISS_EVENT, handleDismissOther);
+      document.removeEventListener('pointerdown', handlePointerDown, true);
+      window.removeEventListener('scroll', handleScroll, { capture: true });
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [quickPeek, paraKey]);
 
   const tokens = text.split(/(\s+)/);
   const paragraphWords = tokens.filter((t) => !/^\s+$/.test(t) && t.length > 0);
@@ -88,15 +155,17 @@ export function InteractiveParagraph({
   };
 
   const handleWordClick = (
-    e: MouseEvent,
+    e: MouseEvent<HTMLElement>,
     tok: string,
     wordIdx: number,
-    savedSpan?: WordWiseSpanMatch
+    savedSpan?: WordWiseSpanMatch,
+    matchedSheet?: VocabItem
   ) => {
     if (stopPropagation) e.stopPropagation();
     if (getSelectedPhraseFromWindow()) return;
 
     if (phraseAnchor && phraseAnchor.paraKey === paraKey) {
+      setQuickPeek(null);
       const start = Math.min(phraseAnchor.wordIdx, wordIdx);
       const end = Math.max(phraseAnchor.wordIdx, wordIdx);
       setPhraseAnchor(null);
@@ -111,12 +180,14 @@ export function InteractiveParagraph({
     }
 
     if (phraseMode) {
+      setQuickPeek(null);
       setPhraseAnchor({ paraKey, wordIdx, word: cleanPhraseText(tok) || tok });
       return;
     }
 
     // If user taps a word inside a saved multi-word phrase, open the whole saved phrase cleanly
     if (savedSpan && savedSpan.isPhrase) {
+      setQuickPeek(null);
       const phrase = paragraphWords.slice(savedSpan.startIdx, savedSpan.endIdx + 1).join(' ');
       onLookupTerm(phrase, text, {
         paraKey,
@@ -127,6 +198,33 @@ export function InteractiveParagraph({
       return;
     }
 
+    // Quick Peek 1-tap bubble for green Sheet-matched words (replaces hover on mobile/iPhone X!)
+    // Tapping the same word a 2nd time while Quick Peek is open upgrades to the full Lookup Drawer.
+    if (matchedSheet && !savedSpan) {
+      if (quickPeek && quickPeek.wordIdx === wordIdx) {
+        setQuickPeek(null);
+        onLookupTerm(tok, text, {
+          paraKey,
+          wordStartIdx: wordIdx,
+          wordEndIdx: wordIdx,
+          paragraphWords,
+        });
+        return;
+      }
+      const rect = e.currentTarget.getBoundingClientRect();
+      window.dispatchEvent(new CustomEvent(QUICK_PEEK_DISMISS_EVENT, { detail: paraKey }));
+      setQuickPeek({
+        token: tok,
+        wordIdx,
+        vocab: matchedSheet,
+        anchorLeft: rect.left + rect.width / 2,
+        anchorTop: rect.top,
+        anchorBottom: rect.bottom,
+      });
+      return;
+    }
+
+    setQuickPeek(null);
     onLookupTerm(tok, text, {
       paraKey,
       wordStartIdx: wordIdx,
@@ -144,6 +242,7 @@ export function InteractiveParagraph({
     const cleaned = normalizeWordWiseToken(tok);
     const isAnchor = phraseAnchor?.paraKey === paraKey && phraseAnchor.wordIdx === myWordIdx;
     const isSpokenWord = speakingWord?.paraKey === paraKey && speakingWord.wordIdx === myWordIdx;
+    const isPeeking = quickPeek?.wordIdx === myWordIdx;
     const isInActiveLookup =
       lookup?.paraKey === paraKey &&
       typeof lookup.wordStartIdx === 'number' &&
@@ -185,6 +284,9 @@ export function InteractiveParagraph({
     } else if (isInActiveLookup) {
       cls =
         'cursor-pointer rounded bg-violet-100 px-0.5 font-bold text-violet-900 underline decoration-violet-400 underline-offset-4 dark:bg-violet-900/70 dark:text-violet-100';
+    } else if (isPeeking) {
+      cls =
+        'cursor-pointer rounded bg-emerald-600 px-0.5 font-semibold text-white ring-2 ring-emerald-300 transition-colors dark:bg-emerald-500 dark:text-slate-950';
     } else if (isActiveSaved) {
       cls =
         'cursor-pointer rounded bg-amber-100/90 px-0.5 font-semibold text-amber-950 underline decoration-amber-400 decoration-2 underline-offset-4 hover:bg-amber-200/90 dark:bg-amber-950/65 dark:text-amber-100 dark:decoration-amber-500 dark:hover:bg-amber-900/80';
@@ -201,11 +303,18 @@ export function InteractiveParagraph({
         key={tokenArrayIdx}
         role="button"
         tabIndex={0}
-        onClick={(e) => handleWordClick(e, tok, myWordIdx, savedSpan)}
+        data-quick-peek-key={matchedSheet && !savedSpan ? `${paraKey}:${myWordIdx}` : undefined}
+        onClick={(e) => handleWordClick(e, tok, myWordIdx, savedSpan, matchedSheet)}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            handleWordClick(e as unknown as MouseEvent, tok, myWordIdx, savedSpan);
+            handleWordClick(
+              e as unknown as MouseEvent<HTMLElement>,
+              tok,
+              myWordIdx,
+              savedSpan,
+              matchedSheet
+            );
           }
         }}
         title={
@@ -216,7 +325,7 @@ export function InteractiveParagraph({
             : savedSpan
               ? `Sổ từ (${savedSpan.isFamiliar ? 'Đã quen' : 'Đang học'}): ${savedSpan.meaning}`
               : matchedSheet
-                ? `Từ đã có trong Sheet "${matchedSheet.deck}": ${matchedSheet.meaning}`
+                ? `Từ đã có trong Sheet "${matchedSheet.deck}": ${matchedSheet.meaning} (Chạm để xem nhanh)`
                 : 'Chạm tra từ (bấm "Dịch cả câu" trong bảng tra hoặc bôi đen câu dài)'
         }
         className={cls}
@@ -263,7 +372,6 @@ export function InteractiveParagraph({
       while (cursor < tokens.length) {
         const cw = tokenWordIdx[cursor];
         if (cw === -1) {
-          // Include whitespace only if the next word is still inside the span
           let peek = cursor + 1;
           while (peek < tokens.length && tokenWordIdx[peek] === -1) peek += 1;
           if (peek < tokens.length && tokenWordIdx[peek] <= spanStart.endIdx) {
@@ -346,8 +454,8 @@ export function InteractiveParagraph({
             onClick={(e) => {
               if (wordWiseMode === 'blur') {
                 toggleRevealGloss(revealKey, e);
-              } else {
-                if (stopPropagation) e.stopPropagation();
+              } else if (stopPropagation) {
+                e.stopPropagation();
               }
             }}
             title={
@@ -371,26 +479,136 @@ export function InteractiveParagraph({
       continue;
     }
 
-    // Default single token (may still be highlighted via savedSpan when wordWiseMode==='off' or familiar)
+    // Default single token
     renderedNodes.push(renderSingleTokenSpan(tokens[tIdx], tIdx, wIdx, wordIdxToSpan.get(wIdx)));
     tIdx += 1;
   }
 
+  // Render Quick Peek floating bubble in document.body portal (clamped safely for iPhone X 375px screens)
+  const renderQuickPeekPortal = () => {
+    if (!quickPeek || typeof document === 'undefined') return null;
+
+    const vw = typeof window !== 'undefined' ? window.innerWidth : 375;
+    const bubbleW = Math.min(288, vw - 24);
+    const left = Math.max(12, Math.min(vw - bubbleW - 12, quickPeek.anchorLeft - bubbleW / 2));
+    const showBelow = quickPeek.anchorTop < 140;
+    const phonetic = quickPeek.vocab.phoneticUk || quickPeek.vocab.phoneticUs;
+
+    return createPortal(
+      <div
+        ref={peekCardRef}
+        onClick={(e) => e.stopPropagation()}
+        style={{
+          position: 'fixed',
+          left: `${left}px`,
+          width: `${bubbleW}px`,
+          ...(showBelow
+            ? { top: `${quickPeek.anchorBottom + 8}px` }
+            : { bottom: `${Math.max(12, (typeof window !== 'undefined' ? window.innerHeight : 800) - quickPeek.anchorTop + 8)}px` }),
+        }}
+        className="z-[70] rounded-2xl border border-emerald-200 bg-white/98 p-3 shadow-xl ring-1 ring-emerald-900/10 backdrop-blur-md dark:border-emerald-800/80 dark:bg-slate-900/98"
+      >
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-sm font-extrabold text-slate-900 dark:text-white">
+                {quickPeek.vocab.word}
+              </span>
+              {phonetic && (
+                <span className="text-[11px] font-medium text-slate-400">{phonetic}</span>
+              )}
+              <span className="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[9.5px] font-bold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+                {quickPeek.vocab.deck}
+              </span>
+            </div>
+            <p className="mt-1 text-xs font-bold leading-snug text-emerald-800 dark:text-emerald-200">
+              {quickPeek.vocab.meaning}
+            </p>
+          </div>
+          <div className="flex shrink-0 items-center gap-1">
+            <button
+              type="button"
+              onClick={() => speakText(quickPeek.vocab.word, accent, 0.95)}
+              aria-label="Nghe phát âm"
+              className="rounded-lg bg-emerald-50 p-1.5 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/70 dark:text-emerald-300"
+            >
+              <Volume2 className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setQuickPeek(null)}
+              aria-label="Đóng"
+              className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+
+        <div className="mt-2 flex items-center justify-between gap-1.5 border-t border-slate-100 pt-2 dark:border-slate-800">
+          <button
+            type="button"
+            onClick={() => {
+              const bounds = getSentenceWordRange(
+                paragraphWords,
+                quickPeek.wordIdx,
+                quickPeek.wordIdx
+              );
+              const sentence = paragraphWords.slice(bounds.start, bounds.end + 1).join(' ');
+              setQuickPeek(null);
+              onLookupTerm(sentence, text, {
+                paraKey,
+                wordStartIdx: bounds.start,
+                wordEndIdx: bounds.end,
+                paragraphWords,
+              });
+            }}
+            className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2 py-1 text-[11px] font-bold text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300"
+          >
+            <Languages className="h-3 w-3" /> Dịch cả câu
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const tok = quickPeek.token;
+              const idx = quickPeek.wordIdx;
+              setQuickPeek(null);
+              onLookupTerm(tok, text, {
+                paraKey,
+                wordStartIdx: idx,
+                wordEndIdx: idx,
+                paragraphWords,
+              });
+            }}
+            className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200"
+          >
+            <ExternalLink className="h-3 w-3" /> Tra chi tiết
+          </button>
+        </div>
+      </div>,
+      document.body
+    );
+  };
+
   return (
-    <span
-      data-reader-selectable="true"
-      data-cue-start={cueStart !== undefined ? cueStart : undefined}
-      className={`select-text ${hasActiveRubyGloss ? 'leading-[2.25] sm:leading-[2.3]' : ''}`}
-      onMouseUp={(e) => {
-        if (stopPropagation) e.stopPropagation();
-        const selected = getSelectedPhraseFromWindow();
-        if (selected) {
-          setPhraseAnchor(null);
-          onLookupTerm(selected, text);
-        }
-      }}
-    >
-      {renderedNodes}
-    </span>
+    <>
+      <span
+        data-reader-selectable="true"
+        data-cue-start={cueStart !== undefined ? cueStart : undefined}
+        className={`select-text ${hasActiveRubyGloss ? 'leading-[2.25] sm:leading-[2.3]' : ''}`}
+        onMouseUp={(e) => {
+          if (stopPropagation) e.stopPropagation();
+          const selected = getSelectedPhraseFromWindow();
+          if (selected) {
+            setQuickPeek(null);
+            setPhraseAnchor(null);
+            onLookupTerm(selected, text);
+          }
+        }}
+      >
+        {renderedNodes}
+      </span>
+      {renderQuickPeekPortal()}
+    </>
   );
 }

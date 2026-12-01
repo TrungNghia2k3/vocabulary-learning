@@ -1424,6 +1424,7 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
     <InteractiveParagraph
       text={text}
       paraKey={paraKey}
+      accent={accent}
       cueStart={cueStart}
       stopPropagation
       highlightKnown={highlightKnown}
