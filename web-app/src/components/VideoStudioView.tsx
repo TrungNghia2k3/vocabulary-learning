@@ -43,6 +43,11 @@ import {
   type ReaderLookupResult,
 } from '../utils/readerLookup';
 import { ReaderLookupDrawer, ReaderSelectionFab } from './ReaderLookupDrawer';
+import {
+  fetchLiveVideoVocab,
+  mergeSyncedSavedWords,
+  notifySheetUpdated,
+} from '../utils/liveSheetSync';
 
 interface VideoStudioViewProps {
   allVocab: VocabItem[];
@@ -626,6 +631,39 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
   const [savedWords, setSavedWords] = useState<SavedVideoWord[]>(() => loadSavedVideoWords());
   const [savedDrawerOpen, setSavedDrawerOpen] = useState<boolean>(false);
   const [batchSyncing, setBatchSyncing] = useState<boolean>(false);
+  const [pullingSheetWords, setPullingSheetWords] = useState<boolean>(false);
+
+  const pullSavedWordsFromSheet = useCallback(async () => {
+    setPullingSheetWords(true);
+    try {
+      const remote = await fetchLiveVideoVocab();
+      if (!remote) return;
+      setSavedWords((prev) => {
+        const merged = mergeSyncedSavedWords(prev, remote);
+        persistSavedVideoWords(merged);
+        return merged;
+      });
+    } finally {
+      setPullingSheetWords(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void pullSavedWordsFromSheet();
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') {
+        void pullSavedWordsFromSheet();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [pullSavedWordsFromSheet]);
+
+  useEffect(() => {
+    if (savedDrawerOpen) {
+      void pullSavedWordsFromSheet();
+    }
+  }, [savedDrawerOpen, pullSavedWordsFromSheet]);
 
   const playerHostRef = useRef<HTMLDivElement | null>(null);
   const playerRef = useRef<YTPlayerInstance | null>(null);
@@ -1294,6 +1332,7 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
         persistSavedVideoWords(next);
         return next;
       });
+      notifySheetUpdated();
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Lỗi gửi lên Google Sheets';
       setSavedWords((prev) => {
@@ -1324,6 +1363,7 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
         persistSavedVideoWords(next);
         return next;
       });
+      notifySheetUpdated();
     } catch {
       // keep error visible on items
     } finally {
@@ -1689,7 +1729,17 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
                 Lưu tự động 1-click lên tab <code>Video Vocab</code> trên Google Sheets (kèm tên video & mốc thời gian).
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void pullSavedWordsFromSheet()}
+                disabled={pullingSheetWords}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-white px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-50 disabled:opacity-50 dark:border-rose-800 dark:bg-slate-800 dark:text-rose-300"
+                title="Tải mới nhất từ tab Video Vocab trên Google Sheets để đồng bộ giữa điện thoại & máy tính"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${pullingSheetWords ? 'animate-spin' : ''}`} />
+                <span>{pullingSheetWords ? 'Đang đồng bộ...' : 'Đồng bộ từ Sheet'}</span>
+              </button>
               {isSheetConnected && unsyncedCount > 0 && (
                 <button
                   type="button"

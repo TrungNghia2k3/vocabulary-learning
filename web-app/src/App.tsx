@@ -51,6 +51,10 @@ import {
   touchStudyStreak,
 } from './utils/storage';
 import { getUrlParam, setUrlParams } from './utils/urlParams';
+import {
+  fetchLiveDynamicSheetOverrides,
+  SHEET_UPDATED_EVENT,
+} from './utils/liveSheetSync';
 
 const NAV_TABS: Array<{ id: AppMode; label: string; icon: typeof Home }> = [
   { id: 'dashboard', label: 'Tổng quan', icon: Home },
@@ -107,7 +111,52 @@ function getModeFromLocation(): AppMode {
 }
 
 export default function App() {
-  const library = useMemo(() => buildLibrary(), []);
+  const [liveSheetOverrides, setLiveSheetOverrides] = useState<Record<string, string>>({});
+  const library = useMemo(() => buildLibrary(liveSheetOverrides), [liveSheetOverrides]);
+
+  // Keep dynamic Google Sheets tabs (Book Vocab, News Vocab, Video Vocab, News) live-synced across all devices
+  useEffect(() => {
+    let cancelled = false;
+    let lastFetchedAt = 0;
+
+    const refreshLiveTabs = async (force = false) => {
+      const now = Date.now();
+      if (!force && now - lastFetchedAt < 15000) return;
+      lastFetchedAt = now;
+      const overrides = await fetchLiveDynamicSheetOverrides();
+      if (cancelled || Object.keys(overrides).length === 0) return;
+      setLiveSheetOverrides((prev) => {
+        const prevKeys = Object.keys(prev);
+        const nextKeys = Object.keys(overrides);
+        if (
+          prevKeys.length === nextKeys.length &&
+          nextKeys.every((k) => prev[k] === overrides[k])
+        ) {
+          return prev;
+        }
+        return overrides;
+      });
+    };
+
+    void refreshLiveTabs(true);
+
+    const handleVisible = () => {
+      if (document.visibilityState === 'visible') {
+        void refreshLiveTabs(false);
+      }
+    };
+    const handleSheetUpdated = () => {
+      void refreshLiveTabs(true);
+    };
+
+    document.addEventListener('visibilitychange', handleVisible);
+    window.addEventListener(SHEET_UPDATED_EVENT, handleSheetUpdated);
+    return () => {
+      cancelled = true;
+      document.removeEventListener('visibilitychange', handleVisible);
+      window.removeEventListener(SHEET_UPDATED_EVENT, handleSheetUpdated);
+    };
+  }, []);
   const [mode, setMode] = useState<AppMode>(() => getModeFromLocation());
   const [selectedDeck, setSelectedDeck] = useState<string>(() => {
     const fromUrl = getUrlParam('deck');

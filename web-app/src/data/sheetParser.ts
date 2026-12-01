@@ -1569,7 +1569,11 @@ function parseNewsSheet(rows: string[][]): NewsArticleItem[] {
 
 const SKIP_SHEETS = new Set(['Template', 'Bookshelf', 'Video Transcripts']);
 
-export function buildLibrary(): ParsedLibrary {
+export function buildLibrary(csvOverrides?: Record<string, string>): ParsedLibrary {
+  const mergedRawSheets =
+    csvOverrides && Object.keys(csvOverrides).length > 0
+      ? { ...rawSheets, ...csvOverrides }
+      : rawSheets;
   const vocab: VocabItem[] = [];
   const decks: DeckInfo[] = [];
   const phrasalVerbs: PhrasalVerbItem[] = [];
@@ -1610,7 +1614,7 @@ export function buildLibrary(): ParsedLibrary {
     'Collocations',
   ];
 
-  const entries = Object.entries(rawSheets).sort(([a], [b]) => {
+  const entries = Object.entries(mergedRawSheets).sort(([a], [b]) => {
     const nameA = a.replace(/\.csv$/i, '');
     const nameB = b.replace(/\.csv$/i, '');
     const ia = preferredOrder.indexOf(nameA);

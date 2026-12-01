@@ -59,6 +59,11 @@ import {
   type ReaderLookupResult,
 } from '../utils/readerLookup';
 import { ReaderLookupDrawer, ReaderSelectionFab } from './ReaderLookupDrawer';
+import {
+  fetchLiveNewsVocab,
+  mergeSyncedSavedWords,
+  notifySheetUpdated,
+} from '../utils/liveSheetSync';
 
 interface NewsViewProps {
   articles: NewsArticleItem[];
@@ -326,6 +331,39 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
   const [savedWords, setSavedWords] = useState<SavedNewsWord[]>(() => loadSavedNewsWords());
   const [savedDrawerOpen, setSavedDrawerOpen] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [pullingSheetWords, setPullingSheetWords] = useState<boolean>(false);
+
+  const pullSavedWordsFromSheet = useCallback(async () => {
+    setPullingSheetWords(true);
+    try {
+      const remote = await fetchLiveNewsVocab();
+      if (!remote) return;
+      setSavedWords((prev) => {
+        const merged = mergeSyncedSavedWords(prev, remote);
+        persistSavedNewsWords(merged);
+        return merged;
+      });
+    } finally {
+      setPullingSheetWords(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void pullSavedWordsFromSheet();
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') {
+        void pullSavedWordsFromSheet();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [pullSavedWordsFromSheet]);
+
+  useEffect(() => {
+    if (savedDrawerOpen) {
+      void pullSavedWordsFromSheet();
+    }
+  }, [savedDrawerOpen, pullSavedWordsFromSheet]);
 
   // --- Direct Google Sheets Apps Script Webhook State ---
   const [webhookUrl, setWebhookUrl] = useState<string>(() => {
@@ -1007,6 +1045,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
         persistSavedNewsWords(next);
         return next;
       });
+      notifySheetUpdated();
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Lỗi gửi lên Google Sheets';
       setSavedWords((prev) => {
@@ -1037,6 +1076,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
         persistSavedNewsWords(next);
         return next;
       });
+      notifySheetUpdated();
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Không đẩy được lên Google Sheets.';
       setSheetTestState({ status: 'error', message: msg });
@@ -1095,6 +1135,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
         persistSessionSavedArticles(next);
         return next;
       });
+      notifySheetUpdated();
     } catch (err) {
       setSendArticleState('error');
       setSendArticleMsg(err instanceof Error ? err.message : 'Không gửi được bài lên sheet News.');
@@ -1856,6 +1897,16 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void pullSavedWordsFromSheet()}
+                disabled={pullingSheetWords}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-teal-200 bg-white px-3 py-1.5 text-xs font-bold text-teal-700 hover:bg-teal-50 disabled:opacity-50 dark:border-teal-800 dark:bg-slate-800 dark:text-teal-300"
+                title="Tải mới nhất từ tab News Vocab trên Google Sheets để đồng bộ giữa điện thoại & máy tính"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${pullingSheetWords ? 'animate-spin' : ''}`} />
+                <span>{pullingSheetWords ? 'Đang đồng bộ...' : 'Đồng bộ từ Sheet'}</span>
+              </button>
               {isSheetConnected && unsyncedCount > 0 && (
                 <button
                   type="button"

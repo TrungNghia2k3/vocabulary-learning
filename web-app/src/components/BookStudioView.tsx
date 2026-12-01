@@ -62,6 +62,11 @@ import {
 } from '../utils/readerLookup';
 import { ReaderLookupDrawer, ReaderSelectionFab } from './ReaderLookupDrawer';
 import {
+  fetchLiveBookVocab,
+  mergeSyncedSavedWords,
+  notifySheetUpdated,
+} from '../utils/liveSheetSync';
+import {
   BOOKS_DRIVE_FOLDER_URL,
   base64ToUint8Array,
   deleteCachedBook,
@@ -433,6 +438,39 @@ export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
   const [savedWords, setSavedWords] = useState<SavedBookWord[]>(() => loadSavedBookWords());
   const [savedDrawerOpen, setSavedDrawerOpen] = useState<boolean>(false);
   const [batchSyncing, setBatchSyncing] = useState<boolean>(false);
+  const [pullingSheetWords, setPullingSheetWords] = useState<boolean>(false);
+
+  const pullSavedWordsFromSheet = useCallback(async () => {
+    setPullingSheetWords(true);
+    try {
+      const remote = await fetchLiveBookVocab();
+      if (!remote) return;
+      setSavedWords((prev) => {
+        const merged = mergeSyncedSavedWords(prev, remote);
+        persistSavedBookWords(merged);
+        return merged;
+      });
+    } finally {
+      setPullingSheetWords(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void pullSavedWordsFromSheet();
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') {
+        void pullSavedWordsFromSheet();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [pullSavedWordsFromSheet]);
+
+  useEffect(() => {
+    if (savedDrawerOpen) {
+      void pullSavedWordsFromSheet();
+    }
+  }, [savedDrawerOpen, pullSavedWordsFromSheet]);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -1287,6 +1325,7 @@ export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
         persistSavedBookWords(next);
         return next;
       });
+      notifySheetUpdated();
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Lỗi gửi lên Google Sheets';
       setSavedWords((prev) => {
@@ -1317,6 +1356,7 @@ export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
         persistSavedBookWords(next);
         return next;
       });
+      notifySheetUpdated();
     } catch (err) {
       setTestState({
         status: 'error',
@@ -1757,7 +1797,17 @@ export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
                 Tự động đồng bộ vào tab <code>Book Vocab</code> trên Google Sheets (nhóm theo tên từng cuốn sách).
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void pullSavedWordsFromSheet()}
+                disabled={pullingSheetWords}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-white px-3 py-1.5 text-xs font-bold text-blue-700 hover:bg-blue-50 disabled:opacity-50 dark:border-blue-800 dark:bg-slate-800 dark:text-blue-300"
+                title="Tải mới nhất từ tab Book Vocab trên Google Sheets để đồng bộ giữa điện thoại & máy tính"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${pullingSheetWords ? 'animate-spin' : ''}`} />
+                <span>{pullingSheetWords ? 'Đang đồng bộ...' : 'Đồng bộ từ Sheet'}</span>
+              </button>
               {isConnected && unsyncedWordCount > 0 && (
                 <button
                   type="button"
