@@ -2,7 +2,7 @@
 // Synthesizes consistent, cross-device English audio (identical on Windows, Mac, iPhone X, Android)
 // and computes exact MPEG Layer III frame durations per chunk for real-time word highlighting.
 
-const ALLOWED_VOICES = new Set(['en-GB', 'en-US', 'en-AU', 'en-CA', 'en-IE', 'en-IN']);
+const ALLOWED_VOICES = new Set(['en-GB', 'en-US', 'en-AU', 'en-CA', 'en-IE', 'en-IN', 'zh-CN', 'zh-TW']);
 
 const BITRATES_V1_L3 = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 0];
 const BITRATES_V2_L3 = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160, 0];

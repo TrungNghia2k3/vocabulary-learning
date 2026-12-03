@@ -19,7 +19,8 @@ export type AppMode =
   | 'lyrics'
   | 'news'
   | 'books'
-  | 'video';
+  | 'video'
+  | 'pinyin';
 
 export interface WordPair {
   word: string;

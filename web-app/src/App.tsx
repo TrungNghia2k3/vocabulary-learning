@@ -8,10 +8,12 @@ import {
   FilePenLine,
   GitBranch,
   GraduationCap,
+  Grid3X3,
   Headphones,
   HelpCircle,
   Home,
   Keyboard,
+  Languages,
   Layers,
   Link2,
   List,
@@ -39,6 +41,7 @@ import { LyricsView } from './components/LyricsView';
 import { NewsView } from './components/NewsView';
 import { BookStudioView } from './components/BookStudioView';
 import { VideoStudioView } from './components/VideoStudioView';
+import { PinyinChartView } from './components/PinyinChartView';
 import type { Accent, AppMode } from './types';
 import {
   getStudyStreak,
@@ -58,7 +61,7 @@ import {
   SHEET_UPDATED_EVENT,
 } from './utils/liveSheetSync';
 
-type NavGroupId = 'dashboard' | 'vocab' | 'media' | 'ielts' | 'grammar';
+type NavGroupId = 'dashboard' | 'vocab' | 'media' | 'ielts' | 'grammar' | 'chinese';
 
 interface NavTabItem {
   id: AppMode;
@@ -71,7 +74,7 @@ interface NavGroup {
   id: NavGroupId;
   label: string;
   icon: typeof Home;
-  tone: 'indigo' | 'teal' | 'violet' | 'amber';
+  tone: 'indigo' | 'teal' | 'violet' | 'amber' | 'rose';
   defaultMode: AppMode;
   items: NavTabItem[];
 }
@@ -139,6 +142,16 @@ const NAV_GROUPS: NavGroup[] = [
       { id: 'collocations', label: 'Collocations', icon: Puzzle },
     ],
   },
+  {
+    id: 'chinese',
+    label: 'Tiếng Trung',
+    icon: Languages,
+    tone: 'rose',
+    defaultMode: 'pinyin',
+    items: [
+      { id: 'pinyin', label: 'Bảng Pinyin (Audio)', shortLabel: 'Pinyin Chart', icon: Grid3X3 },
+    ],
+  },
 ];
 
 const NAV_TABS: NavTabItem[] = NAV_GROUPS.flatMap((g) => g.items);
@@ -174,6 +187,11 @@ const GROUP_TONE_STYLES: Record<
     groupActive: 'bg-amber-600 text-white shadow-xs',
     subBarBg: 'bg-amber-50/50 dark:bg-amber-950/20',
     subActive: 'bg-amber-600 text-white shadow-2xs',
+  },
+  rose: {
+    groupActive: 'bg-rose-600 text-white shadow-xs',
+    subBarBg: 'bg-rose-50/50 dark:bg-rose-950/20',
+    subActive: 'bg-rose-600 text-white shadow-2xs',
   },
 };
 
@@ -543,6 +561,7 @@ export default function App() {
           'news',
           'books',
           'video',
+          'pinyin',
         ].includes(mode) &&
         selectedDeck !== 'ALL' &&
         availableTopics.length > 1 && (
@@ -696,6 +715,8 @@ export default function App() {
         {mode === 'books' && <BookStudioView allVocab={library.vocab} accent={accent} />}
 
         {mode === 'video' && <VideoStudioView allVocab={library.vocab} accent={accent} />}
+
+        {mode === 'pinyin' && <PinyinChartView />}
 
         {(mode === 'prepositions' ||
           mode === 'phrasal-verbs' ||
