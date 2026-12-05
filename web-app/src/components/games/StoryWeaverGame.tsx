@@ -2,15 +2,29 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
   Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
   Eye,
   EyeOff,
+  Library,
   PenTool,
   RefreshCw,
+  Search,
+  Shuffle,
   Sparkles,
   Square,
   Volume2,
 } from 'lucide-react';
 import type { Accent, VocabItem } from '../../types';
+import {
+  STORY_GENRES,
+  STORY_GENRE_COUNTS,
+  STORY_TEMPLATES,
+  type StoryGenreId,
+  type StoryTemplate,
+} from '../../data/storyTemplates';
 import { speakParagraphQueue, speakText, stopSpeaking } from '../../utils/speech';
 import {
   playErrorThud,
@@ -27,129 +41,7 @@ interface StoryWeaverGameProps {
   onEarnXp: (amount: number, combo: number) => void;
 }
 
-type ThemeId = 'cafe' | 'travel' | 'office' | 'journal';
 type GlossStage = 'show' | 'blur' | 'off';
-
-interface StoryTheme {
-  id: ThemeId;
-  emoji: string;
-  label: string;
-  titleEn: string;
-  titleVi: string;
-  introEn: string;
-  introVi: string;
-  speakers: string[];
-  bridges: Array<{ en: string; vi: string }>;
-  outroEn: string;
-  outroVi: string;
-}
-
-const STORY_THEMES: StoryTheme[] = [
-  {
-    id: 'cafe',
-    emoji: '☕',
-    label: 'Quán Cà Phê',
-    titleEn: 'Saturday Catch-Up at Corner Brew',
-    titleVi: 'Chuyện phiếm cuối tuần ở quán cà phê góc phố',
-    introEn:
-      'Alex and Sam finally met at their favourite coffee shop after a wild week. Over two iced lattes, the conversation jumped from one funny story to the next.',
-    introVi:
-      'Alex và Sam cuối cùng cũng gặp nhau ở quán cà phê quen sau một tuần đầy biến cố. Bên hai ly latte đá, câu chuyện cứ thế rôm rả nối tiếp nhau.',
-    speakers: ['Alex', 'Sam'],
-    bridges: [
-      { en: 'Guess what happened on Monday?', vi: 'Đoán xem thứ Hai có chuyện gì xảy ra?' },
-      { en: 'No way! That reminds me of something crazy too.', vi: 'Thật á! Nghe vậy làm mình cũng nhớ một chuyện dở khóc dở cười.' },
-      { en: 'Honestly, everyone around me kept talking about it.', vi: 'Thật sự luôn, ai xung quanh mình cũng bàn tán vụ đó.' },
-      { en: 'Wait, it gets even better—listen to this part:', vi: 'Khoan đã, đoạn sau còn hay hơn nữa — nghe này:' },
-      { en: 'You always have the best stories! Speaking of which,', vi: 'Cậu lúc nào cũng lắm chuyện hay! Nhắc mới nhớ,' },
-      { en: 'At the end of the day, I just laughed and thought:', vi: 'Cuối ngày nghĩ lại, mình chỉ bật cười rồi tự nhủ:' },
-      { en: 'True! And before we order another round of coffee,', vi: 'Chuẩn luôn! Trước khi gọi thêm ly cà phê nữa,' },
-      { en: 'Let’s make a deal for next week:', vi: 'Chốt kèo cho tuần sau nhé:' },
-    ],
-    outroEn:
-      'Both friends clinked their glasses and promised to meet again next Saturday—with even more stories to tell.',
-    outroVi:
-      'Cả hai cụng ly và hẹn thứ Bảy tuần sau gặp tiếp — chắc chắn sẽ còn nhiều chuyện thú vị hơn nữa.',
-  },
-  {
-    id: 'travel',
-    emoji: '✈️',
-    label: 'Chuyến Du Lịch',
-    titleEn: 'The Unplanned Weekend Getaway',
-    titleVi: 'Chuyến đi cuối tuần đầy bất ngờ',
-    introEn:
-      'Packing light sounded easy until Linh and Chris missed the early train and turned a simple trip into an unforgettable adventure.',
-    introVi:
-      'Đi du lịch gọn nhẹ tưởng dễ, ai ngờ Linh và Chris lỡ chuyến tàu sớm nên cả chuyến đi biến thành một cuộc phiêu lưu khó quên.',
-    speakers: ['Linh', 'Chris'],
-    bridges: [
-      { en: 'As soon as we arrived at the station, things got interesting.', vi: 'Vừa đặt chân tới nhà ga là chuyện hay bắt đầu xảy ra.' },
-      { en: 'Looking at the map upside down didn’t help, either!', vi: 'Cầm ngược bản đồ cũng chẳng giúp ích được gì!' },
-      { en: 'Thankfully, a friendly local gave us a great tip:', vi: 'May sao có bác người địa phương cực kỳ tốt bụng mách nước:' },
-      { en: 'By noon, the weather completely surprised us.', vi: 'Đến trưa thì thời tiết làm cả hai bất ngờ toàn tập.' },
-      { en: 'We stopped at a tiny street market and noticed something cool:', vi: 'Tụi mình ghé một khu chợ nhỏ và phát hiện ra điều thú vị:' },
-      { en: 'Even though our schedule fell apart, it was worth it.', vi: 'Dù lịch trình vỡ kế hoạch hết trơn nhưng đáng giá thật sự.' },
-      { en: 'Before catching the last bus home,', vi: 'Trước khi bắt chuyến xe buýt cuối về nhà,' },
-      { en: 'Next time we travel, let’s remember one thing:', vi: 'Lần sau đi chơi nhớ một điều này nhé:' },
-    ],
-    outroEn:
-      'Exhausted yet smiling from ear to ear, they agreed that the best memories are rarely the planned ones.',
-    outroVi:
-      'Mệt rã rời nhưng cười tít mắt, cả hai công nhận những kỷ niệm đẹp nhất hiếm khi nằm trong kế hoạch.',
-  },
-  {
-    id: 'office',
-    emoji: '💼',
-    label: 'Chốn Công Sở',
-    titleEn: 'Surviving a Dramatic Friday at Work',
-    titleVi: 'Sinh tồn qua ngày thứ Sáu kịch tính ở công ty',
-    introEn:
-      'Every Friday at 4 PM, something unexpected always pops up in the office. Today was no exception for Maya and Ben.',
-    introVi:
-      'Cứ đúng 4 giờ chiều thứ Sáu là văn phòng lại có biến. Hôm nay Maya và Ben cũng không ngoại lệ.',
-    speakers: ['Maya', 'Ben'],
-    bridges: [
-      { en: 'Right after the morning stand-up meeting,', vi: 'Ngay sau cuộc họp nhanh buổi sáng,' },
-      { en: 'I tried to stay calm while refreshing my inbox.', vi: 'Mình cố giữ bình tĩnh trong khi liên tục tải lại hộp thư.' },
-      { en: 'Then the manager walked over with a big smile and said:', vi: 'Rồi sếp bước sang cười tươi rói và nói:' },
-      { en: 'Of course, the printer chose that exact moment to jam!', vi: 'Tất nhiên là cái máy in chọn đúng giây phút đó để kẹt giấy!' },
-      { en: 'To be fair, the whole team pulled together quickly.', vi: 'Công bằng mà nói thì cả nhóm phối hợp xử lý cực nhanh.' },
-      { en: 'During lunch break, we joked about the whole situation:', vi: 'Lúc nghỉ trưa tụi mình còn ngồi cười lại cả tình huống đó:' },
-      { en: 'Once the client finally hit approve,', vi: 'Một khi khách hàng bấm duyệt xong,' },
-      { en: 'Lesson learned for next Monday:', vi: 'Bài học rút ra cho thứ Hai tuần tới:' },
-    ],
-    outroEn:
-      'At 5:30 PM sharp, they closed their laptops like victorious heroes ready for the weekend.',
-    outroVi:
-      'Đúng 5 giờ 30 chiều, cả hai gập laptop lại như những người hùng sẵn sàng đón cuối tuần.',
-  },
-  {
-    id: 'journal',
-    emoji: '🌙',
-    label: 'Nhật Ký Đêm',
-    titleEn: 'Late-Night Thoughts & Small Wins',
-    titleVi: 'Nhật ký đêm khuya & những niềm vui nhỏ',
-    introEn:
-      'With lo-fi music playing softly in the background, I opened my notebook to capture a few honest reflections from today.',
-    introVi:
-      'Bật chút nhạc lo-fi dịu nhẹ, mình mở sổ tay ghi lại vài suy nghĩ chân thật của ngày hôm nay.',
-    speakers: ['Nhật ký'],
-    bridges: [
-      { en: 'First thing I noticed when stepping outside this morning:', vi: 'Điều đầu tiên mình nhận ra khi bước ra đường sáng nay:' },
-      { en: 'Sometimes progress feels slow, yet something shifted today.', vi: 'Đôi khi cảm giác tiến bộ hơi chậm, nhưng hôm nay có điều gì đó đã đổi khác.' },
-      { en: 'While reading a chapter during my break, a line stuck with me:', vi: 'Lúc đọc một chương sách giờ nghỉ, có một câu cứ đọng mãi trong đầu:' },
-      { en: 'Later in the afternoon, I caught myself thinking:', vi: 'Đến chiều muộn, mình chợt nhận ra một điều:' },
-      { en: 'Small habits really do add up when you repeat them daily.', vi: 'Những thói quen nhỏ thực sự cộng dồn kỳ diệu khi lặp lại mỗi ngày.' },
-      { en: 'Even a tiny challenge taught me something useful:', vi: 'Ngay cả một thử thách nhỏ cũng dạy mình điều hay:' },
-      { en: 'Before turning off the desk lamp tonight,', vi: 'Trước khi tắt đèn bàn tối nay,' },
-      { en: 'Note to my future self tomorrow:', vi: 'Nhắn gửi bản thân vào ngày mai:' },
-    ],
-    outroEn:
-      'Closing the notebook, I felt lighter—tomorrow is another fresh page to keep learning at my own pace.',
-    outroVi:
-      'Gấp cuốn sổ lại, lòng thấy nhẹ tênh — ngày mai lại là một trang mới để cứ học đều đặn theo nhịp của riêng mình.',
-  },
-];
 
 interface StoryBeat {
   id: string;
@@ -157,8 +49,27 @@ interface StoryBeat {
   bridgeEn: string;
   bridgeVi: string;
   targetItem: VocabItem;
-  sentenceEn: string; // natural sentence containing targetItem.word
-  matchedToken: string; // exact substring inside sentenceEn that corresponds to targetItem.word
+  sentenceEn: string;
+  matchedToken: string;
+}
+
+const STORY_READ_LOG_KEY = 'vocabStudio:storyReadLog:v1';
+
+function loadReadLog(): Record<string, number> {
+  try {
+    const raw = localStorage.getItem(STORY_READ_LOG_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, number>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveReadLog(log: Record<string, number>): void {
+  try {
+    localStorage.setItem(STORY_READ_LOG_KEY, JSON.stringify(log));
+  } catch {
+    // ignore
+  }
 }
 
 function shortMeaning(m: string): string {
@@ -194,7 +105,6 @@ function buildNaturalSentenceForWord(item: VocabItem): { sentenceEn: string; mat
     }
   }
 
-  // Natural grammatical fallback using partOfSpeech if no example in sheet
   const pos = (item.partOfSpeech || '').toLowerCase();
   if (pos.includes('adj')) {
     return {
@@ -227,46 +137,91 @@ export function StoryWeaverGame({
   accent,
   onEarnXp,
 }: StoryWeaverGameProps) {
-  const [themeId, setThemeId] = useState<ThemeId>('cafe');
+  const [genreFilter, setGenreFilter] = useState<'all' | StoryGenreId>('all');
+  const [selectedStoryId, setSelectedStoryId] = useState<string>(
+    () => STORY_TEMPLATES[0]?.id || 'st-001'
+  );
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [pickerSearch, setPickerSearch] = useState('');
+  const [pickerReadFilter, setPickerReadFilter] = useState<'all' | 'unread' | 'read'>('all');
+  const [readLog, setReadLog] = useState<Record<string, number>>(() => loadReadLog());
+
+  const [wordsPerStory, setWordsPerStory] = useState<6 | 8>(6);
   const [storyMode, setStoryMode] = useState<'read' | 'cloze'>('read');
   const [glossStage, setGlossStage] = useState<GlossStage>('show');
   const [showViSubtitles, setShowViSubtitles] = useState(true);
   const [prioritizeUnlearned, setPrioritizeUnlearned] = useState(true);
-  const [episodeSeed, setEpisodeSeed] = useState(0);
-  const [readCount, setReadCount] = useState(0);
+  const [wordSeed, setWordSeed] = useState(0);
   const [speakingBeatId, setSpeakingBeatId] = useState<string | null>(null);
 
   // Cloze interactive state
   const [activeBlankIdx, setActiveBlankIdx] = useState<number>(0);
-  const [filledMap, setFilledMap] = useState<Record<number, string>>({}); // beatIdx -> wordId
+  const [filledMap, setFilledMap] = useState<Record<number, string>>({});
   const [wrongBlankIdx, setWrongBlankIdx] = useState<number | null>(null);
   const [clozeShowHint, setClozeShowHint] = useState(true);
   const [clozeWon, setClozeWon] = useState(false);
 
-  const theme = useMemo(
-    () => STORY_THEMES.find((t) => t.id === themeId) || STORY_THEMES[0],
-    [themeId]
+  const storiesInGenre = useMemo(() => {
+    if (genreFilter === 'all') return STORY_TEMPLATES;
+    return STORY_TEMPLATES.filter((s) => s.genre === genreFilter);
+  }, [genreFilter]);
+
+  const activeStory: StoryTemplate = useMemo(() => {
+    return (
+      storiesInGenre.find((s) => s.id === selectedStoryId) ||
+      storiesInGenre[0] ||
+      STORY_TEMPLATES[0]
+    );
+  }, [storiesInGenre, selectedStoryId]);
+
+  const activeGenreIdx = useMemo(
+    () => Math.max(0, storiesInGenre.findIndex((s) => s.id === activeStory.id)),
+    [storiesInGenre, activeStory.id]
+  );
+
+  const pickerFiltered = useMemo(() => {
+    const q = pickerSearch.trim().toLowerCase();
+    return storiesInGenre.filter((st) => {
+      const isRead = (readLog[st.id] || 0) > 0;
+      if (pickerReadFilter === 'read' && !isRead) return false;
+      if (pickerReadFilter === 'unread' && isRead) return false;
+      if (!q) return true;
+      return (
+        st.titleEn.toLowerCase().includes(q) ||
+        st.titleVi.toLowerCase().includes(q) ||
+        String(st.number).includes(q) ||
+        st.introVi.toLowerCase().includes(q)
+      );
+    });
+  }, [storiesInGenre, pickerSearch, pickerReadFilter, readLog]);
+
+  const totalReadStories = useMemo(
+    () => STORY_TEMPLATES.filter((s) => (readLog[s.id] || 0) > 0).length,
+    [readLog]
   );
 
   const episodeWords = useMemo(() => {
     const valid = items.filter((it) => it.word.trim() && it.meaning.trim());
     if (valid.length === 0) return [];
-    const targetCount = Math.min(6, valid.length);
+    const targetCount = Math.min(wordsPerStory, valid.length);
     if (!prioritizeUnlearned) {
       return shuffle(valid).slice(0, targetCount);
     }
     const unlearned = shuffle(valid.filter((it) => !learnedIds.has(it.id)));
     const learned = shuffle(valid.filter((it) => learnedIds.has(it.id)));
     return [...unlearned, ...learned].slice(0, targetCount);
-  }, [items, prioritizeUnlearned, episodeSeed]); // intentionally not resetting on learnedIds toggle so story stays stable while you mark words learned!
+  }, [items, prioritizeUnlearned, wordSeed, wordsPerStory, activeStory.id]);
 
   const beats = useMemo<StoryBeat[]>(() => {
     return episodeWords.map((item, idx) => {
-      const bridge = theme.bridges[idx % theme.bridges.length];
-      const speaker = theme.speakers[idx % theme.speakers.length];
+      const bridge = activeStory.bridges[idx % activeStory.bridges.length] || {
+        en: 'And then something memorable happened:',
+        vi: 'Và rồi có một chuyện đáng nhớ xảy ra:',
+      };
+      const speaker = activeStory.speakers[idx % activeStory.speakers.length] || 'Alex';
       const { sentenceEn, matchedToken } = buildNaturalSentenceForWord(item);
       return {
-        id: `beat-${episodeSeed}-${idx}-${item.id}`,
+        id: `beat-${activeStory.id}-${wordSeed}-${idx}-${item.id}`,
         speaker,
         bridgeEn: bridge.en,
         bridgeVi: bridge.vi,
@@ -275,24 +230,56 @@ export function StoryWeaverGame({
         matchedToken,
       };
     });
-  }, [episodeWords, theme, episodeSeed]);
+  }, [episodeWords, activeStory, wordSeed]);
 
   const clozeWordBank = useMemo(() => shuffle(beats.map((b) => b.targetItem)), [beats]);
 
-  // Reset cloze when episode changes
   useEffect(() => {
     setActiveBlankIdx(0);
     setFilledMap({});
     setWrongBlankIdx(null);
     setClozeWon(false);
-    setReadCount(0);
     stopSpeaking();
     setSpeakingBeatId(null);
-  }, [episodeSeed, themeId]);
+  }, [activeStory.id, wordSeed, wordsPerStory]);
 
   useEffect(() => {
     return () => stopSpeaking();
   }, []);
+
+  const recordStoryRead = useCallback(
+    (storyId: string, xp: number) => {
+      setReadLog((prev) => {
+        const nextCount = (prev[storyId] || 0) + 1;
+        const next = { ...prev, [storyId]: nextCount };
+        saveReadLog(next);
+        return next;
+      });
+      onEarnXp(xp, 1);
+    },
+    [onEarnXp]
+  );
+
+  const handlePrevStory = () => {
+    if (storiesInGenre.length <= 1) return;
+    const prevIdx = activeGenreIdx > 0 ? activeGenreIdx - 1 : storiesInGenre.length - 1;
+    setSelectedStoryId(storiesInGenre[prevIdx].id);
+  };
+
+  const handleNextStory = () => {
+    if (storiesInGenre.length <= 1) return;
+    const nextIdx = (activeGenreIdx + 1) % storiesInGenre.length;
+    setSelectedStoryId(storiesInGenre[nextIdx].id);
+  };
+
+  const handleRandomStory = () => {
+    const unread = storiesInGenre.filter((s) => !(readLog[s.id] > 0) && s.id !== activeStory.id);
+    const pool = unread.length > 0 ? unread : storiesInGenre.filter((s) => s.id !== activeStory.id);
+    if (pool.length === 0) return;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    setSelectedStoryId(pick.id);
+    playTileTap();
+  };
 
   const handleReadFullStory = useCallback(() => {
     if (speakingBeatId) {
@@ -301,28 +288,26 @@ export function StoryWeaverGame({
       return;
     }
     const queue = [
-      { key: 'intro', text: theme.introEn },
+      { key: 'intro', text: activeStory.introEn },
       ...beats.map((b) => ({ key: b.id, text: `${b.bridgeEn} ${b.sentenceEn}` })),
-      { key: 'outro', text: theme.outroEn },
+      { key: 'outro', text: activeStory.outroEn },
     ];
     setSpeakingBeatId('intro');
     speakParagraphQueue(queue, accent, 0.94, {
       onItemStart: (key) => setSpeakingBeatId(key),
       onComplete: () => {
         setSpeakingBeatId(null);
-        setReadCount((c) => c + 1);
-        onEarnXp(20, 1);
+        recordStoryRead(activeStory.id, 20);
         playMatchChime(3);
       },
       onError: () => setSpeakingBeatId(null),
     });
-  }, [accent, beats, onEarnXp, speakingBeatId, theme.introEn, theme.outroEn]);
+  }, [accent, activeStory, beats, recordStoryRead, speakingBeatId]);
 
   const handleMarkRepeatRead = () => {
-    const next = readCount + 1;
-    setReadCount(next);
+    const next = (readLog[activeStory.id] || 0) + 1;
+    recordStoryRead(activeStory.id, 15);
     playMatchChime(Math.min(6, next + 1));
-    onEarnXp(15, next);
   };
 
   const handleClozePickWord = (pickedItem: VocabItem) => {
@@ -337,12 +322,11 @@ export function StoryWeaverGame({
       playMatchChime(Object.keys(nextFilled).length);
       speakText(pickedItem.word, accent);
 
-      // Move to next unfilled blank
       const nextOpen = beats.findIndex((_, i) => !nextFilled[i]);
       if (nextOpen === -1) {
         setClozeWon(true);
+        recordStoryRead(activeStory.id, 45);
         playVictoryFanfare();
-        onEarnXp(45, beats.length);
       } else {
         setActiveBlankIdx(nextOpen);
       }
@@ -369,7 +353,9 @@ export function StoryWeaverGame({
           <span>{before}</span>
           <button
             type="button"
-            onClick={() => {
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={(e) => {
+              e.currentTarget.blur();
               if (!isFilled) {
                 setActiveBlankIdx(beatIdx);
                 playTileTap();
@@ -401,13 +387,16 @@ export function StoryWeaverGame({
       );
     }
 
-    // READ MODE with 3-Stage Word Wise Ruby Gloss!
     return (
       <>
         <span>{before}</span>
         <button
           type="button"
-          onClick={() => speakText(beat.targetItem.word, accent)}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={(e) => {
+            e.currentTarget.blur();
+            speakText(beat.targetItem.word, accent);
+          }}
           title="Chạm để nghe phát âm"
           className="group mx-0.5 inline align-baseline"
         >
@@ -437,40 +426,207 @@ export function StoryWeaverGame({
     );
   }
 
-  return (
-    <div className="space-y-4">
-      {/* Theme & Controls Bar */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
-            {STORY_THEMES.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setThemeId(t.id)}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-extrabold whitespace-nowrap transition ${
-                  themeId === t.id
-                    ? 'bg-amber-500 text-white shadow-2xs'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
-                }`}
-              >
-                <span>{t.emoji}</span>
-                <span>{t.label}</span>
-              </button>
-            ))}
-          </div>
+  const activeReadCount = readLog[activeStory.id] || 0;
+  const activeGenreMeta = STORY_GENRES.find((g) => g.id === activeStory.genre);
 
+  return (
+    <div className="space-y-4" style={{ overflowAnchor: 'none' }}>
+      {/* 300-Story Library Header, Genre Filter & Collapsible Picker */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+        {/* Genre Chips */}
+        <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1">
           <button
             type="button"
-            onClick={() => setEpisodeSeed((s) => s + 1)}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-extrabold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-900 dark:bg-indigo-950/60 dark:text-indigo-300"
+            onClick={() => setGenreFilter('all')}
+            className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-xs font-extrabold whitespace-nowrap transition ${
+              genreFilter === 'all'
+                ? 'bg-slate-900 text-white shadow-2xs dark:bg-white dark:text-slate-900'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+            }`}
           >
-            <RefreshCw className="h-3.5 w-3.5" /> Dệt tập mới (6 từ khác)
+            📚 Tất cả ({STORY_TEMPLATES.length})
           </button>
+          {STORY_GENRES.map((g) => (
+            <button
+              key={g.id}
+              type="button"
+              onClick={() => {
+                setGenreFilter(g.id);
+                const firstInGenre = STORY_TEMPLATES.find((s) => s.genre === g.id);
+                if (firstInGenre && activeStory.genre !== g.id) {
+                  setSelectedStoryId(firstInGenre.id);
+                }
+              }}
+              className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap transition ${
+                genreFilter === g.id
+                  ? 'bg-amber-500 text-white shadow-2xs'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+              }`}
+            >
+              <span>{g.emoji}</span>
+              <span>{g.label}</span>
+              <span className="opacity-75">({STORY_GENRE_COUNTS[g.id] || 0})</span>
+            </button>
+          ))}
         </div>
 
+        {/* Active Story Selector Bar */}
+        <div className="mt-2.5 flex flex-col gap-2 border-t border-slate-100 pt-2.5 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
+          <button
+            type="button"
+            onClick={() => setPickerOpen((o) => !o)}
+            className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-left transition hover:border-amber-400 hover:bg-amber-50/40 dark:border-slate-700 dark:bg-slate-800/50"
+          >
+            <span className="text-xl">{activeStory.emoji}</span>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-extrabold">
+                <span className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                  Truyện #{activeStory.number}/{STORY_TEMPLATES.length}
+                </span>
+                {activeGenreMeta && (
+                  <span className="text-slate-500 dark:text-slate-400">{activeGenreMeta.label}</span>
+                )}
+                {activeReadCount > 0 && (
+                  <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+                    ✓ Đã đọc {activeReadCount} lần
+                  </span>
+                )}
+              </div>
+              <p className="mt-0.5 truncate text-xs font-black text-slate-900 dark:text-white">
+                {activeStory.titleEn} — <span className="font-semibold text-slate-500 dark:text-slate-400">{activeStory.titleVi}</span>
+              </p>
+            </div>
+            {pickerOpen ? (
+              <ChevronUp className="h-4 w-4 shrink-0 text-slate-400" />
+            ) : (
+              <ChevronDown className="h-4 w-4 shrink-0 text-slate-400" />
+            )}
+          </button>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={handlePrevStory}
+              className="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+              title="Truyện trước"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={handleNextStory}
+              className="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+              title="Truyện tiếp theo"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={handleRandomStory}
+              className="inline-flex items-center gap-1 rounded-xl bg-amber-500 px-3 py-2 text-xs font-extrabold text-white shadow-2xs hover:bg-amber-600"
+            >
+              <Shuffle className="h-3.5 w-3.5" /> Ngẫu nhiên
+            </button>
+            <button
+              type="button"
+              onClick={() => setPickerOpen((o) => !o)}
+              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-xs font-extrabold text-slate-700 hover:bg-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            >
+              <Library className="h-3.5 w-3.5" /> Kho 300 ({totalReadStories} ✓)
+            </button>
+          </div>
+        </div>
+
+        {/* Collapsible 300-Story Picker Drawer */}
+        {pickerOpen && (
+          <div className="mt-3 space-y-2.5 border-t border-slate-100 pt-3 dark:border-slate-800">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <div className="relative flex-1">
+                <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  value={pickerSearch}
+                  onChange={(e) => setPickerSearch(e.target.value)}
+                  placeholder="Tìm theo tên truyện (Anh/Việt) hoặc số thứ tự (#1..#300)..."
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-3 pl-9 text-base outline-none focus:border-amber-500 focus:bg-white sm:text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                />
+              </div>
+              <div className="flex items-center gap-1">
+                {(
+                  [
+                    { id: 'all', label: `Tất cả (${storiesInGenre.length})` },
+                    { id: 'unread', label: 'Chưa đọc' },
+                    { id: 'read', label: 'Đã đọc ✓' },
+                  ] as const
+                ).map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setPickerReadFilter(f.id)}
+                    className={`rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
+                      pickerReadFilter === f.id
+                        ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
+                        : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {pickerFiltered.length === 0 ? (
+              <p className="py-6 text-center text-xs text-slate-500">
+                Không tìm thấy mẫu truyện nào khớp bộ lọc.
+              </p>
+            ) : (
+              <div className="grid max-h-[300px] grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3">
+                {pickerFiltered.map((st) => {
+                  const isSel = st.id === activeStory.id;
+                  const reads = readLog[st.id] || 0;
+                  return (
+                    <button
+                      key={st.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedStoryId(st.id);
+                        setPickerOpen(false);
+                      }}
+                      className={`flex items-start gap-2.5 rounded-xl border p-2.5 text-left transition ${
+                        isSel
+                          ? 'border-amber-500 bg-amber-50/80 ring-2 ring-amber-500/20 dark:border-amber-400 dark:bg-amber-950/40'
+                          : 'border-slate-200 bg-white hover:border-amber-300 hover:bg-amber-50/30 dark:border-slate-800 dark:bg-slate-900'
+                      }`}
+                    >
+                      <span className="mt-0.5 text-lg">{st.emoji}</span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="text-[10px] font-extrabold text-slate-400">
+                            #{st.number}
+                          </span>
+                          {reads > 0 && (
+                            <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[9px] font-extrabold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+                              ✓ ×{reads}
+                            </span>
+                          )}
+                        </div>
+                        <p className="truncate text-xs font-extrabold text-slate-900 dark:text-white">
+                          {st.titleEn}
+                        </p>
+                        <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                          {st.titleVi}
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Mode + Word Wise Controls */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 dark:border-slate-800">
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 dark:border-slate-800">
           <div className="flex items-center gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
             <button
               type="button"
@@ -492,11 +648,25 @@ export function StoryWeaverGame({
                   : 'text-slate-500 dark:text-slate-400'
               }`}
             >
-              <PenTool className="h-3.5 w-3.5" /> 2. Tự điền từ vào truyện
+              <PenTool className="h-3.5 w-3.5" /> 2. Tự điền từ
             </button>
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
+            <button
+              type="button"
+              onClick={() => setWordsPerStory((n) => (n === 6 ? 8 : 6))}
+              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-bold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            >
+              Cài {wordsPerStory} từ
+            </button>
+            <button
+              type="button"
+              onClick={() => setWordSeed((s) => s + 1)}
+              className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 font-bold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-900 dark:bg-indigo-950/60 dark:text-indigo-300"
+            >
+              <RefreshCw className="h-3 w-3" /> Đổi từ cài
+            </button>
             {storyMode === 'read' ? (
               <>
                 <button
@@ -507,14 +677,14 @@ export function StoryWeaverGame({
                   className="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 font-bold text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300"
                 >
                   {glossStage === 'off' ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                  Word Wise: {glossStage === 'show' ? 'Hiện nghĩa' : glossStage === 'blur' ? 'Làm mờ' : 'Tắt'}
+                  Word Wise: {glossStage === 'show' ? 'Hiện' : glossStage === 'blur' ? 'Mờ' : 'Tắt'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowViSubtitles((v) => !v)}
                   className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-bold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
                 >
-                  {showViSubtitles ? '🇻🇳 Hiện phụ đề' : 'Ẩn phụ đề'}
+                  {showViSubtitles ? '🇻🇳 Phụ đề' : 'Ẩn phụ đề'}
                 </button>
               </>
             ) : (
@@ -523,14 +693,14 @@ export function StoryWeaverGame({
                 onClick={() => setClozeShowHint((v) => !v)}
                 className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 font-bold text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300"
               >
-                {clozeShowHint ? '💡 Đang hiện gợi ý nghĩa' : 'Ẩn gợi ý (Khó)'}
+                {clozeShowHint ? '💡 Gợi ý nghĩa' : 'Ẩn gợi ý'}
               </button>
             )}
             <button
               type="button"
               onClick={() => {
                 setPrioritizeUnlearned((v) => !v);
-                setEpisodeSeed((s) => s + 1);
+                setWordSeed((s) => s + 1);
               }}
               className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-bold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
             >
@@ -546,13 +716,13 @@ export function StoryWeaverGame({
         <div className="flex flex-col gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xl">{theme.emoji}</span>
+              <span className="text-xl">{activeStory.emoji}</span>
               <h3 className="text-base font-black text-slate-900 sm:text-lg dark:text-white">
-                {theme.titleEn}
+                #{activeStory.number}. {activeStory.titleEn}
               </h3>
             </div>
             <p className="mt-0.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
-              {theme.titleVi} · Cài sẵn <strong>{beats.length} từ vựng</strong> đang học
+              {activeStory.titleVi} · Cài sẵn <strong>{beats.length} từ vựng</strong> đang học
             </p>
           </div>
 
@@ -582,19 +752,19 @@ export function StoryWeaverGame({
                 onClick={handleMarkRepeatRead}
                 className="inline-flex items-center gap-1 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-extrabold text-emerald-700 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
               >
-                <Sparkles className="h-3.5 w-3.5" /> Đã đọc xong lần #{readCount + 1} (+15 XP)
+                <Sparkles className="h-3.5 w-3.5" /> Đọc xong lần #{activeReadCount + 1} (+15 XP)
               </button>
             </div>
           )}
         </div>
 
-        {/* Cloze Sticky Word Bank */}
+        {/* Cloze Word Bank */}
         {storyMode === 'cloze' && (
           <div className="mt-4 rounded-2xl border border-indigo-200/80 bg-indigo-50/50 p-3.5 dark:border-indigo-900/60 dark:bg-indigo-950/25">
             <div className="mb-2 flex items-center justify-between text-xs">
               <span className="font-extrabold text-indigo-800 dark:text-indigo-300">
                 {clozeWon
-                  ? '🎉 Bạn đã hoàn thiện trọn vẹn câu chuyện!'
+                  ? '🎉 Bạn đã hoàn thiện trọn vẹn tập truyện này!'
                   : `Chọn từ phù hợp cho ô trống #${activeBlankIdx + 1}:`}
               </span>
               <span className="font-bold text-slate-500">
@@ -609,7 +779,11 @@ export function StoryWeaverGame({
                     key={w.id}
                     type="button"
                     disabled={alreadyUsed || clozeWon}
-                    onClick={() => handleClozePickWord(w)}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      handleClozePickWord(w);
+                    }}
                     className={`rounded-xl border-2 px-3 py-1.5 text-xs font-extrabold transition active:scale-95 ${
                       alreadyUsed
                         ? 'border-emerald-200 bg-emerald-50 text-emerald-600 line-through opacity-50 dark:border-emerald-900 dark:bg-emerald-950/30'
@@ -636,10 +810,10 @@ export function StoryWeaverGame({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setEpisodeSeed((s) => s + 1)}
+                  onClick={handleNextStory}
                   className="rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-extrabold text-white hover:bg-indigo-700"
                 >
-                  Dệt tập truyện mới →
+                  Sang truyện tiếp theo →
                 </button>
               </div>
             )}
@@ -657,10 +831,10 @@ export function StoryWeaverGame({
             }`}
           >
             <p className="text-sm leading-relaxed font-medium text-slate-700 italic dark:text-slate-200">
-              {theme.introEn}
+              {activeStory.introEn}
             </p>
             {showViSubtitles && storyMode === 'read' && (
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{theme.introVi}</p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{activeStory.introVi}</p>
             )}
           </div>
 
@@ -716,19 +890,28 @@ export function StoryWeaverGame({
             }`}
           >
             <p className="text-sm leading-relaxed font-medium text-slate-700 italic dark:text-slate-200">
-              {theme.outroEn}
+              {activeStory.outroEn}
             </p>
             {showViSubtitles && storyMode === 'read' && (
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{theme.outroVi}</p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{activeStory.outroVi}</p>
             )}
           </div>
         </div>
 
-        {/* Cast of Words Strip (1-tap audio + Mark Learned) */}
+        {/* Cast of Words Strip */}
         <div className="mt-5 border-t border-slate-100 pt-4 dark:border-slate-800">
-          <p className="mb-2 text-xs font-extrabold text-slate-600 dark:text-slate-300">
-            Dàn từ vựng trong tập này (chạm ✓ nếu đã nhớ sau khi đọc lặp lại):
-          </p>
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs font-extrabold text-slate-600 dark:text-slate-300">
+              Dàn từ vựng trong truyện #{activeStory.number} (chạm ✓ nếu đã nhớ sau khi đọc lặp lại):
+            </p>
+            <button
+              type="button"
+              onClick={handleNextStory}
+              className="inline-flex items-center gap-1 text-xs font-extrabold text-amber-600 hover:underline dark:text-amber-400"
+            >
+              Đọc truyện tiếp theo <ChevronRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {beats.map((b) => {
               const isLearned = learnedIds.has(b.targetItem.id);
