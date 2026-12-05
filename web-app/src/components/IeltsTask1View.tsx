@@ -19,6 +19,7 @@ import {
   PenLine,
   RotateCcw,
   Search,
+  Sparkles,
   Square,
   Volume2,
   X,
@@ -37,6 +38,7 @@ import {
   splitIntoPracticeSentences,
   type EssayPracticeSentence,
 } from './EssayTypingPractice';
+import { Task1ToolkitView } from './Task1ToolkitView';
 
 interface IeltsTask1ViewProps {
   items: IeltsTask1Item[];
@@ -45,7 +47,7 @@ interface IeltsTask1ViewProps {
 }
 
 type StudyTab = 'breakdown' | 'essay' | 'typing' | 'practice';
-type TopSection = 'tasks' | 'examples';
+type TopSection = 'tasks' | 'examples' | 'toolkit';
 
 const PART_STYLES: Record<
   string,
@@ -206,9 +208,12 @@ function renderHighlightedTemplate(text: string, activeWordIdx?: number | null) 
 }
 
 export function IeltsTask1View({ items, examples, accent }: IeltsTask1ViewProps) {
-  const [topSection, setTopSection] = useState<TopSection>(() =>
-    getUrlParam('section') === 'examples' ? 'examples' : 'tasks'
-  );
+  const [topSection, setTopSection] = useState<TopSection>(() => {
+    const sec = getUrlParam('section');
+    if (sec === 'examples') return 'examples';
+    if (sec === 'toolkit') return 'toolkit';
+    return 'tasks';
+  });
   const [typeFilter, setTypeFilter] = useState<'all' | 'chart' | 'map' | 'process'>(() => {
     const t = getUrlParam('type');
     return t === 'chart' || t === 'map' || t === 'process' ? t : 'all';
@@ -264,6 +269,9 @@ export function IeltsTask1View({ items, examples, accent }: IeltsTask1ViewProps)
   }, [selectedId, essayIdx, studyTab, topSection]);
 
   useEffect(() => {
+    if (topSection === 'toolkit') {
+      return;
+    }
     if (topSection === 'examples') {
       syncUrlParams({
         section: 'examples',
@@ -546,72 +554,92 @@ export function IeltsTask1View({ items, examples, accent }: IeltsTask1ViewProps)
             </div>
           </div>
 
-          <div className="grid w-full grid-cols-2 rounded-xl bg-slate-100 p-1 sm:flex sm:w-auto dark:bg-slate-800">
+          <div className="grid w-full grid-cols-3 rounded-xl bg-slate-100 p-1 sm:flex sm:w-auto dark:bg-slate-800">
             <button
               onClick={() => setTopSection('tasks')}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold whitespace-nowrap transition ${
+              className={`inline-flex items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold whitespace-nowrap transition sm:gap-1.5 sm:px-2.5 sm:text-xs ${
                 topSection === 'tasks'
                   ? 'bg-emerald-600 text-white shadow-xs'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-300'
               }`}
             >
-              <ImageIcon className="h-3.5 w-3.5 shrink-0" /> Đề bài ({items.length})
+              <ImageIcon className="h-3.5 w-3.5 shrink-0" />
+              <span>Đề bài ({items.length})</span>
             </button>
             <button
               onClick={() => {
                 setTopSection('examples');
                 setPickerOpen(false);
               }}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold whitespace-nowrap transition ${
+              className={`inline-flex items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold whitespace-nowrap transition sm:gap-1.5 sm:px-2.5 sm:text-xs ${
                 topSection === 'examples'
                   ? 'bg-indigo-600 text-white shadow-xs'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-300'
               }`}
             >
-              <ListChecks className="h-3.5 w-3.5 shrink-0" /> Mẫu Example ({examples.length})
+              <ListChecks className="h-3.5 w-3.5 shrink-0" />
+              <span className="sm:hidden">Mẫu ({examples.length})</span>
+              <span className="hidden sm:inline">Mẫu Example ({examples.length})</span>
+            </button>
+            <button
+              onClick={() => {
+                setTopSection('toolkit');
+                setPickerOpen(false);
+              }}
+              className={`inline-flex items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold whitespace-nowrap transition sm:gap-1.5 sm:px-2.5 sm:text-xs ${
+                topSection === 'toolkit'
+                  ? 'bg-violet-600 text-white shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300'
+              }`}
+            >
+              <Sparkles className="h-3.5 w-3.5 shrink-0" />
+              <span className="sm:hidden">Từ vựng & BT</span>
+              <span className="hidden sm:inline">Từ vựng & Bài tập</span>
             </button>
           </div>
         </div>
 
         {/* Tier 2: Horizontal 1-Row Swipeable Type Filter Chips */}
-        <div className="no-scrollbar mt-2.5 flex items-center gap-1.5 overflow-x-auto border-t border-slate-100 pt-2.5 pb-0.5 sm:flex-wrap dark:border-slate-800">
-          {(
-            [
-              {
-                id: 'all',
-                label: `Tất cả (${topSection === 'tasks' ? items.length : examples.length})`,
-              },
-              {
-                id: 'chart',
-                label: `Charts (${(topSection === 'tasks' ? items : examples).filter((i) => i.taskType === 'chart').length})`,
-              },
-              {
-                id: 'map',
-                label: `Maps (${(topSection === 'tasks' ? items : examples).filter((i) => i.taskType === 'map').length})`,
-              },
-              {
-                id: 'process',
-                label: `Process (${(topSection === 'tasks' ? items : examples).filter((i) => i.taskType === 'process').length})`,
-              },
-            ] as const
-          ).map((f) => (
-            <button
-              key={f.id}
-              onClick={() => {
-                setTypeFilter(f.id);
-                setExamplePartFilter('ALL');
-                setOnlyMultiEssay(false);
-              }}
-              className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap transition ${
-                typeFilter === f.id
-                  ? 'bg-slate-900 text-white shadow-xs dark:bg-white dark:text-slate-900'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
-              }`}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
+        {topSection !== 'toolkit' && (
+          <div className="no-scrollbar mt-2.5 flex items-center gap-1.5 overflow-x-auto border-t border-slate-100 pt-2.5 pb-0.5 sm:flex-wrap dark:border-slate-800">
+            {(
+              [
+                {
+                  id: 'all',
+                  label: `Tất cả (${topSection === 'tasks' ? items.length : examples.length})`,
+                },
+                {
+                  id: 'chart',
+                  label: `Charts (${(topSection === 'tasks' ? items : examples).filter((i) => i.taskType === 'chart').length})`,
+                },
+                {
+                  id: 'map',
+                  label: `Maps (${(topSection === 'tasks' ? items : examples).filter((i) => i.taskType === 'map').length})`,
+                },
+                {
+                  id: 'process',
+                  label: `Process (${(topSection === 'tasks' ? items : examples).filter((i) => i.taskType === 'process').length})`,
+                },
+              ] as const
+            ).map((f) => (
+              <button
+                key={f.id}
+                onClick={() => {
+                  setTypeFilter(f.id);
+                  setExamplePartFilter('ALL');
+                  setOnlyMultiEssay(false);
+                }}
+                className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap transition ${
+                  typeFilter === f.id
+                    ? 'bg-slate-900 text-white shadow-xs dark:bg-white dark:text-slate-900'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* Tier 3: Active Prompt Card (Full width on mobile) + Balanced Prev / List / Next Bar */}
         {topSection === 'tasks' && activeTask && (
@@ -819,6 +847,9 @@ export function IeltsTask1View({ items, examples, accent }: IeltsTask1ViewProps)
           </div>
         )}
       </div>
+
+      {/* DEDICATED VIEW: Task 1 Toolkit (Vocab, Templates, Grammar & 4 Practice Modes) */}
+      {topSection === 'toolkit' && <Task1ToolkitView accent={accent} />}
 
       {/* DEDICATED VIEW: "... Example" Sentence Templates List */}
       {topSection === 'examples' && (
