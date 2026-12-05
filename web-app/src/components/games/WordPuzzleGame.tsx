@@ -369,7 +369,7 @@ export function WordPuzzleGame({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" style={{ overflowAnchor: 'none' }}>
       {/* Sub-mode & Stats Strip */}
       <div className="flex flex-col gap-2.5 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs sm:flex-row sm:items-center sm:justify-between dark:border-slate-800 dark:bg-slate-900">
         <div className="flex items-center gap-1.5">
@@ -483,11 +483,13 @@ export function WordPuzzleGame({
                 </div>
               </div>
 
-              {wordleNotice && (
-                <p className="text-center text-xs font-extrabold text-rose-600 dark:text-rose-400">
-                  {wordleNotice}
-                </p>
-              )}
+              <div className="h-5 text-center">
+                {wordleNotice && (
+                  <p className="text-xs font-extrabold text-rose-600 dark:text-rose-400">
+                    {wordleNotice}
+                  </p>
+                )}
+              </div>
 
               {/* 6-Row Wordle Grid */}
               <div className="flex flex-col items-center gap-1.5">
@@ -543,10 +545,10 @@ export function WordPuzzleGame({
                 })}
               </div>
 
-              {/* Result Banner */}
-              {wordleStatus !== 'playing' && (
+              {/* Bottom Slot: Result Banner replaces QWERTY keyboard when finished so viewport never jumps */}
+              {wordleStatus !== 'playing' ? (
                 <div
-                  className={`rounded-2xl border p-4 text-center ${
+                  className={`min-h-[148px] rounded-2xl border p-4 text-center flex flex-col justify-center ${
                     wordleStatus === 'won'
                       ? 'border-emerald-200 bg-emerald-50/70 dark:border-emerald-900 dark:bg-emerald-950/30'
                       : 'border-rose-200 bg-rose-50/70 dark:border-rose-900 dark:bg-rose-950/30'
@@ -560,7 +562,11 @@ export function WordPuzzleGame({
                   <div className="mt-3 flex flex-wrap justify-center gap-2">
                     <button
                       type="button"
-                      onClick={() => onToggleLearned(wordleTarget.id)}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={(e) => {
+                        e.currentTarget.blur();
+                        onToggleLearned(wordleTarget.id);
+                      }}
                       className={`inline-flex items-center gap-1 rounded-xl px-3.5 py-2 text-xs font-extrabold transition ${
                         learnedIds.has(wordleTarget.id)
                           ? 'bg-emerald-600 text-white'
@@ -572,45 +578,52 @@ export function WordPuzzleGame({
                     </button>
                     <button
                       type="button"
-                      onClick={() => startNewWordle(wordleTarget.id)}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={(e) => {
+                        e.currentTarget.blur();
+                        startNewWordle(wordleTarget.id);
+                      }}
                       className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-extrabold text-white hover:bg-indigo-700"
                     >
                       Từ tiếp theo <ArrowRight className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 </div>
+              ) : (
+                <div className="min-h-[148px] space-y-1.5 pt-1 select-none">
+                  {KEYBOARD_ROWS.map((row, rIdx) => (
+                    <div key={rIdx} className="flex justify-center gap-1">
+                      {row.map((key) => {
+                        const st = keyStatuses[key];
+                        const isAction = key === 'ENTER' || key === 'BACK';
+                        let cls =
+                          'bg-slate-100 text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700';
+                        if (st === 'correct') cls = 'bg-emerald-600 text-white';
+                        else if (st === 'present') cls = 'bg-amber-500 text-white';
+                        else if (st === 'absent') cls = 'bg-slate-400 text-white opacity-60 dark:bg-slate-700';
+                        if (key === 'ENTER') cls = 'bg-indigo-600 text-white hover:bg-indigo-700';
+
+                        return (
+                          <button
+                            key={key}
+                            type="button"
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={(e) => {
+                              e.currentTarget.blur();
+                              handleWordleKey(key);
+                            }}
+                            className={`flex h-11 items-center justify-center rounded-lg font-extrabold transition active:scale-95 ${
+                              isAction ? 'px-2.5 text-[11px] sm:px-3.5' : 'flex-1 max-w-[40px] text-xs sm:text-sm'
+                            } ${cls}`}
+                          >
+                            {key === 'BACK' ? <Delete className="h-4 w-4" /> : key}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ))}
+                </div>
               )}
-
-              {/* On-Screen QWERTY Keyboard (works great on iPhone X!) */}
-              <div className="space-y-1.5 pt-1 select-none">
-                {KEYBOARD_ROWS.map((row, rIdx) => (
-                  <div key={rIdx} className="flex justify-center gap-1">
-                    {row.map((key) => {
-                      const st = keyStatuses[key];
-                      const isAction = key === 'ENTER' || key === 'BACK';
-                      let cls =
-                        'bg-slate-100 text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700';
-                      if (st === 'correct') cls = 'bg-emerald-600 text-white';
-                      else if (st === 'present') cls = 'bg-amber-500 text-white';
-                      else if (st === 'absent') cls = 'bg-slate-400 text-white opacity-60 dark:bg-slate-700';
-                      if (key === 'ENTER') cls = 'bg-indigo-600 text-white hover:bg-indigo-700';
-
-                      return (
-                        <button
-                          key={key}
-                          type="button"
-                          onClick={() => handleWordleKey(key)}
-                          className={`flex h-11 items-center justify-center rounded-lg font-extrabold transition active:scale-95 ${
-                            isAction ? 'px-2.5 text-[11px] sm:px-3.5' : 'flex-1 max-w-[40px] text-xs sm:text-sm'
-                          } ${cls}`}
-                        >
-                          {key === 'BACK' ? <Delete className="h-4 w-4" /> : key}
-                        </button>
-                      );
-                    })}
-                  </div>
-                ))}
-              </div>
             </div>
           )}
         </div>
@@ -673,7 +686,11 @@ export function WordPuzzleGame({
                   <button
                     key={p.uid}
                     type="button"
-                    onClick={() => handleRemoveScrambleTile(p.uid)}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      handleRemoveScrambleTile(p.uid);
+                    }}
                     className={`rounded-xl px-3.5 py-2 text-base font-black shadow-xs transition active:scale-95 ${
                       scrambleStatus === 'won'
                         ? 'bg-emerald-600 text-white'
@@ -686,12 +703,6 @@ export function WordPuzzleGame({
               )}
             </div>
 
-            {scrambleStatus === 'wrong' && (
-              <p className="text-center text-xs font-bold text-rose-600 dark:text-rose-400">
-                Chưa đúng thứ tự rồi — chạm vào mảnh ở trên để gỡ ra xếp lại nhé!
-              </p>
-            )}
-
             {/* Scrambled Tile Bank */}
             <div className="flex flex-wrap justify-center gap-2">
               {scrambleBank.map((tile) => (
@@ -699,7 +710,11 @@ export function WordPuzzleGame({
                   key={tile.uid}
                   type="button"
                   disabled={tile.used}
-                  onClick={() => handlePickScrambleTile(tile.uid)}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={(e) => {
+                    e.currentTarget.blur();
+                    handlePickScrambleTile(tile.uid);
+                  }}
                   className={`rounded-xl border-2 px-4 py-2.5 text-base font-black transition active:scale-95 ${
                     tile.used
                       ? 'border-dashed border-slate-200 bg-slate-100 text-transparent dark:border-slate-800 dark:bg-slate-800/30'
@@ -711,32 +726,48 @@ export function WordPuzzleGame({
               ))}
             </div>
 
-            {scrambleStatus === 'won' && (
-              <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-xs font-black text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
-                  <Sparkles className="h-3.5 w-3.5" /> Chính xác: {scrambleTarget.word}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => onToggleLearned(scrambleTarget.id)}
-                  className={`inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-extrabold ${
-                    learnedIds.has(scrambleTarget.id)
-                      ? 'bg-emerald-600 text-white'
-                      : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200'
-                  }`}
-                >
-                  <Check className="h-3.5 w-3.5" />
-                  {learnedIds.has(scrambleTarget.id) ? 'Đã thuộc' : 'Thuộc'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => startNewScramble(scrambleTarget.id)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-1.5 text-xs font-extrabold text-white hover:bg-indigo-700"
-                >
-                  Từ tiếp theo <ArrowRight className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            )}
+            {/* Fixed-height Status / Next Footer (zero layout shift on win/wrong) */}
+            <div className="flex min-h-[48px] flex-wrap items-center justify-center gap-2">
+              {scrambleStatus === 'wrong' && (
+                <p className="text-center text-xs font-bold text-rose-600 dark:text-rose-400">
+                  Chưa đúng thứ tự rồi — chạm vào mảnh ở trên để gỡ ra xếp lại nhé!
+                </p>
+              )}
+              {scrambleStatus === 'won' && (
+                <>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-xs font-black text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+                    <Sparkles className="h-3.5 w-3.5" /> Chính xác: {scrambleTarget.word}
+                  </span>
+                  <button
+                    type="button"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      onToggleLearned(scrambleTarget.id);
+                    }}
+                    className={`inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-extrabold ${
+                      learnedIds.has(scrambleTarget.id)
+                        ? 'bg-emerald-600 text-white'
+                        : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                    }`}
+                  >
+                    <Check className="h-3.5 w-3.5" />
+                    {learnedIds.has(scrambleTarget.id) ? 'Đã thuộc' : 'Thuộc'}
+                  </button>
+                  <button
+                    type="button"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      startNewScramble(scrambleTarget.id);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-1.5 text-xs font-extrabold text-white hover:bg-indigo-700"
+                  >
+                    Từ tiếp theo <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                </>
+              )}
+            </div>
           </div>
         </div>
       )}

@@ -1555,7 +1555,7 @@ export function VocabGamesView({
   const lvl = getLevelInfo(rpgProfile.xp);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" style={{ overflowAnchor: 'none' }}>
       {/* Top Arcade Header */}
       <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs sm:p-4 dark:border-slate-800 dark:bg-slate-900">
         <div className="flex items-center justify-between gap-3">

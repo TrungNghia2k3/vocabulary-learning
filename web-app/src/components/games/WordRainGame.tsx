@@ -214,7 +214,7 @@ export function WordRainGame({
     lastSpawnRef.current = performance.now();
     setStatus('playing');
     if (controlMode === 'type') {
-      window.setTimeout(() => inputRef.current?.focus(), 60);
+      window.setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 60);
     }
   };
 
@@ -314,7 +314,17 @@ export function WordRainGame({
       scoreRef.current += pts;
       maxComboRef.current = Math.max(maxComboRef.current, nextCombo);
 
-      setFalling((prev) => prev.filter((x) => x.uid !== fw.uid));
+      setFalling((prev) => {
+        const remaining = prev.filter((x) => x.uid !== fw.uid);
+        if (remaining.length === 0) {
+          const immediate = spawnWord([]);
+          if (immediate) {
+            lastSpawnRef.current = performance.now();
+            return [immediate];
+          }
+        }
+        return remaining;
+      });
       setScore(scoreRef.current);
       setCombo(nextCombo);
       setMaxCombo(maxComboRef.current);
@@ -337,7 +347,7 @@ export function WordRainGame({
       );
       speakText(fw.item.word, accent, 1.05);
     },
-    [accent, combo, showToast]
+    [accent, combo, showToast, spawnWord]
   );
 
   const handleTapChoice = (choice: VocabItem) => {
@@ -407,7 +417,7 @@ export function WordRainGame({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" style={{ overflowAnchor: 'none' }}>
       {/* Control Mode Bar */}
       <div className="flex flex-col gap-2.5 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs sm:flex-row sm:items-center sm:justify-between dark:border-slate-800 dark:bg-slate-900">
         <div className="flex items-center gap-1.5">
@@ -489,8 +499,8 @@ export function WordRainGame({
       {/* PLAYING */}
       {status === 'playing' && (
         <div className="space-y-3">
-          {/* HUD */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+          {/* HUD (Fixed single-row height to prevent layout shifts) */}
+          <div className="flex min-h-[46px] flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white px-3.5 py-2 shadow-xs dark:border-slate-800 dark:bg-slate-900">
             <div className="flex items-center gap-2">
               <div className="flex items-center gap-0.5">
                 {Array.from({ length: 4 }).map((_, i) => (
@@ -508,11 +518,13 @@ export function WordRainGame({
               <span className="text-xs font-black text-slate-800 dark:text-white">
                 {score} điểm
               </span>
-              {combo >= 2 && (
-                <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-black text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-                  <Flame className="h-3 w-3 text-orange-500" /> x{combo}
-                </span>
-              )}
+              <span
+                className={`inline-flex items-center gap-0.5 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-black text-amber-800 transition-opacity dark:bg-amber-950 dark:text-amber-300 ${
+                  combo >= 2 ? 'opacity-100' : 'pointer-events-none opacity-0'
+                }`}
+              >
+                <Flame className="h-3 w-3 text-orange-500" /> x{Math.max(2, combo)}
+              </span>
             </div>
 
             <div className="flex items-center gap-1.5">
@@ -575,7 +587,9 @@ export function WordRainGame({
                 <button
                   key={fw.uid}
                   type="button"
-                  onClick={() => {
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={(e) => {
+                    e.currentTarget.blur();
                     setLockedUid(fw.uid);
                     playTileTap();
                   }}
@@ -623,15 +637,19 @@ export function WordRainGame({
                   </button>
                 )}
               </div>
-              <div className="grid grid-cols-2 gap-2">
-                {tapChoices.map((ch) => (
+              <div className="grid min-h-[124px] grid-cols-2 gap-2">
+                {tapChoices.map((ch, idx) => (
                   <button
-                    key={ch.id}
+                    key={idx}
                     type="button"
-                    onClick={() => handleTapChoice(ch)}
-                    className="rounded-xl border-2 border-slate-200 bg-slate-50 px-3 py-3 text-left text-xs font-extrabold text-slate-800 transition hover:border-sky-400 hover:bg-sky-50 active:scale-[0.98] sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-sky-500"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      handleTapChoice(ch);
+                    }}
+                    className="flex h-[58px] items-center rounded-xl border-2 border-slate-200 bg-slate-50 px-3 text-left text-xs font-extrabold text-slate-800 transition hover:border-sky-400 hover:bg-sky-50 active:scale-[0.98] sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-sky-500"
                   >
-                    {shortMeaning(ch.meaning)}
+                    <span className="line-clamp-2 leading-snug">{shortMeaning(ch.meaning)}</span>
                   </button>
                 ))}
               </div>
