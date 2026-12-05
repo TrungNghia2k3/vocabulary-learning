@@ -661,7 +661,7 @@ export function LyricsView({ songs, accent }: LyricsViewProps) {
                 className={`shrink-0 rounded-xl px-2.5 py-1 text-xs font-bold whitespace-nowrap transition ${
                   statusFilter === f.id
                     ? 'bg-slate-900 text-white shadow-xs dark:bg-white dark:text-slate-900'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
                 }`}
               >
                 {f.label}
@@ -675,7 +675,7 @@ export function LyricsView({ songs, accent }: LyricsViewProps) {
                   setArtistFilter('ALL');
                   setStatusFilter('ALL');
                 }}
-                className="shrink-0 rounded-xl bg-rose-50 px-2.5 py-1 text-[11px] font-bold whitespace-nowrap text-rose-600 hover:bg-rose-100 dark:bg-rose-950/50 dark:text-rose-400"
+                className="shrink-0 rounded-xl bg-rose-50 px-2.5 py-1 text-[11px] font-bold whitespace-nowrap text-rose-600 hover:bg-rose-100 dark:hover:bg-rose-900/60 dark:bg-rose-950/50 dark:text-rose-400"
               >
                 Xóa lọc
               </button>
@@ -696,7 +696,7 @@ export function LyricsView({ songs, accent }: LyricsViewProps) {
                   className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap transition ${
                     albumFilter === 'ALL'
                       ? 'bg-fuchsia-600 text-white shadow-xs'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
                   }`}
                 >
                   Tất cả
@@ -708,7 +708,7 @@ export function LyricsView({ songs, accent }: LyricsViewProps) {
                     className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap transition ${
                       albumFilter === alb
                         ? 'bg-fuchsia-600 text-white shadow-xs'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
                     }`}
                   >
                     {alb} ({count})
@@ -727,7 +727,7 @@ export function LyricsView({ songs, accent }: LyricsViewProps) {
                   className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap transition ${
                     artistFilter === 'ALL'
                       ? 'bg-indigo-600 text-white shadow-xs'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
                   }`}
                 >
                   Tất cả
@@ -739,7 +739,7 @@ export function LyricsView({ songs, accent }: LyricsViewProps) {
                     className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap transition ${
                       artistFilter === art
                         ? 'bg-indigo-600 text-white shadow-xs'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
                     }`}
                   >
                     {art} ({count})
@@ -755,7 +755,7 @@ export function LyricsView({ songs, accent }: LyricsViewProps) {
           <button
             type="button"
             onClick={() => setPickerOpen((o) => !o)}
-            className="flex w-full min-w-0 items-center gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50/70 px-2.5 py-1.5 text-left transition hover:border-fuchsia-400 hover:bg-fuchsia-50/30 sm:flex-1 dark:border-slate-700/80 dark:bg-slate-800/50 dark:hover:border-fuchsia-600"
+            className="flex w-full min-w-0 items-center gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50/70 px-2.5 py-1.5 text-left transition hover:border-fuchsia-400 hover:bg-fuchsia-50/30 dark:hover:bg-fuchsia-950/60 sm:flex-1 dark:border-slate-700/80 dark:bg-slate-800/50 dark:hover:border-fuchsia-600"
           >
             {activeSong.videoId ? (
               <img
@@ -807,7 +807,7 @@ export function LyricsView({ songs, accent }: LyricsViewProps) {
               onClick={goPrev}
               disabled={playQueue.length <= 1}
               title="Bài trước"
-              className="order-1 inline-flex h-9 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 sm:w-9 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              className="order-1 inline-flex h-9 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 sm:w-9 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -833,7 +833,7 @@ export function LyricsView({ songs, accent }: LyricsViewProps) {
               onClick={goNext}
               disabled={playQueue.length <= 1}
               title="Bài tiếp theo"
-              className="order-3 inline-flex h-9 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 sm:order-2 sm:w-9 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              className="order-3 inline-flex h-9 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 sm:order-2 sm:w-9 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -979,7 +979,7 @@ export function LyricsView({ songs, accent }: LyricsViewProps) {
                       onClick={goPrev}
                       disabled={playQueue.length <= 1}
                       title="Bài trước"
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                     >
                       <SkipBack className="h-4 w-4" />
                     </button>
@@ -1003,7 +1003,7 @@ export function LyricsView({ songs, accent }: LyricsViewProps) {
                       onClick={goNext}
                       disabled={playQueue.length <= 1}
                       title="Bài tiếp theo"
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                     >
                       <SkipForward className="h-4 w-4" />
                     </button>
@@ -1042,7 +1042,7 @@ export function LyricsView({ songs, accent }: LyricsViewProps) {
                       className={`inline-flex items-center gap-1 rounded-md px-2 py-1 font-bold transition ${
                         queueScope === 'playlist'
                           ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                          : 'text-slate-600 hover:text-slate-900 dark:text-slate-300'
+                          : 'text-slate-600 hover:text-slate-900 dark:hover:text-white dark:text-slate-300'
                       }`}
                     >
                       <ListMusic className="h-3 w-3" />
@@ -1054,7 +1054,7 @@ export function LyricsView({ songs, accent }: LyricsViewProps) {
                       className={`inline-flex items-center gap-1 rounded-md px-2 py-1 font-bold transition ${
                         queueScope === 'library'
                           ? 'bg-fuchsia-600 text-white'
-                          : 'text-slate-600 hover:text-slate-900 dark:text-slate-300'
+                          : 'text-slate-600 hover:text-slate-900 dark:hover:text-white dark:text-slate-300'
                       }`}
                     >
                       <Library className="h-3 w-3" />
@@ -1100,7 +1100,7 @@ export function LyricsView({ songs, accent }: LyricsViewProps) {
                         selectSong(nextSongPreview.id, true);
                       }
                     }}
-                    className="flex w-full items-center gap-2 rounded-xl border border-slate-200/80 bg-white px-2.5 py-1.5 text-left transition hover:border-fuchsia-300 hover:bg-fuchsia-50/40 dark:border-slate-700/80 dark:bg-slate-800/70 dark:hover:border-fuchsia-700"
+                    className="flex w-full items-center gap-2 rounded-xl border border-slate-200/80 bg-white px-2.5 py-1.5 text-left transition hover:border-fuchsia-300 hover:bg-fuchsia-50/40 dark:hover:bg-fuchsia-950/60 dark:border-slate-700/80 dark:bg-slate-800/70 dark:hover:border-fuchsia-700"
                   >
                     {nextSongPreview.videoId && (
                       <img
@@ -1142,7 +1142,7 @@ export function LyricsView({ songs, accent }: LyricsViewProps) {
                   <button
                     type="button"
                     onClick={() => setWidePlayer((w) => !w)}
-                    className="hidden items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 lg:inline-flex dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                    className="hidden items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 lg:inline-flex dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                     title={widePlayer ? 'Thu gọn về cột trái' : 'Phóng to video ra toàn chiều ngang'}
                   >
                     {widePlayer ? (
@@ -1160,7 +1160,7 @@ export function LyricsView({ songs, accent }: LyricsViewProps) {
                       href={activeSong.youtubeUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-rose-50 px-2.5 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100 dark:bg-rose-950/60 dark:text-rose-300"
+                      className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-rose-50 px-2.5 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100 dark:hover:bg-rose-900/60 dark:bg-rose-950/60 dark:text-rose-300"
                     >
                       <ExternalLink className="h-3.5 w-3.5" /> YT Music
                     </a>

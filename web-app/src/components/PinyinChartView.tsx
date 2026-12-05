@@ -337,7 +337,7 @@ export function PinyinChartView() {
                 className={`rounded-xl px-2.5 py-1 text-xs font-bold transition ${
                   audioRate === opt.rate
                     ? 'bg-rose-600 text-white shadow-xs'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
                 }`}
               >
                 {opt.label}
@@ -366,7 +366,7 @@ export function PinyinChartView() {
                 className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold whitespace-nowrap transition ${
                   active
                     ? 'bg-rose-600 text-white shadow-xs'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -552,7 +552,7 @@ export function PinyinChartView() {
                     className={`rounded-xl border px-2.5 py-1 text-xs font-extrabold transition ${
                       defaultTone === t
                         ? TONE_ACTIVE_COLORS[t]
-                        : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                        : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
                     }`}
                   >
                     {TONE_GUIDE[t - 1].mark} (Thanh {t})
@@ -593,7 +593,7 @@ export function PinyinChartView() {
                   className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap transition ${
                     initialGroup === g.id
                       ? 'bg-rose-600 text-white shadow-xs'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
                   }`}
                 >
                   {g.shortLabel}
@@ -611,7 +611,7 @@ export function PinyinChartView() {
                   className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap transition ${
                     finalGroup === fg.id
                       ? 'bg-amber-500 text-white shadow-2xs'
-                      : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300'
+                      : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300'
                   }`}
                 >
                   {fg.label}
@@ -643,7 +643,7 @@ export function PinyinChartView() {
                         className={`rounded-xl border px-2 py-2.5 text-center text-sm font-extrabold transition ${
                           isSel
                             ? 'border-rose-500 bg-rose-600 text-white shadow-xs'
-                            : 'border-slate-200 bg-slate-50 text-slate-800 hover:border-rose-300 hover:bg-rose-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100'
+                            : 'border-slate-200 bg-slate-50 text-slate-800 hover:border-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100'
                         }`}
                       >
                         {marked}
@@ -791,7 +791,7 @@ export function PinyinChartView() {
                           className={`rounded-xl border p-2.5 text-left transition ${
                             active
                               ? 'border-rose-500 bg-rose-600 text-white shadow-xs'
-                              : 'border-slate-200 bg-slate-50/70 hover:border-rose-300 hover:bg-rose-50/60 dark:border-slate-700 dark:bg-slate-800/70'
+                              : 'border-slate-200 bg-slate-50/70 hover:border-rose-300 hover:bg-rose-50/60 dark:hover:bg-rose-950/60 dark:border-slate-700 dark:bg-slate-800/70'
                           }`}
                         >
                           <div className="flex items-center justify-between">
@@ -1189,7 +1189,7 @@ export function PinyinChartView() {
                 const isChosen = quizPicked === opt.value;
                 const isCorrect = opt.value === quizQ.correctValue;
                 let cls =
-                  'border-slate-200 bg-slate-50 text-slate-900 hover:border-rose-400 hover:bg-rose-50/50 dark:border-slate-700 dark:bg-slate-800 dark:text-white';
+                  'border-slate-200 bg-slate-50 text-slate-900 hover:border-rose-400 hover:bg-rose-50/50 dark:hover:bg-rose-950/60 dark:border-slate-700 dark:bg-slate-800 dark:text-white';
                 if (quizPicked !== null) {
                   if (isCorrect) {
                     cls =
@@ -1248,7 +1248,7 @@ export function PinyinChartView() {
                   <button
                     type="button"
                     onClick={() => handlePlayAll4Tones(quizQ.syllable)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                   >
                     <RotateCcw className="h-3.5 w-3.5" /> Nghe so sánh cả 4 thanh
                   </button>

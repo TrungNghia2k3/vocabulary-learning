@@ -87,14 +87,14 @@ export function SpellingView({ items, accent, onMarkLearned }: SpellingViewProps
             <button
               type="button"
               onClick={() => speakText(item.word, accent)}
-              className="inline-flex items-center gap-1 rounded-xl bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-600 hover:bg-indigo-100 dark:bg-indigo-950 dark:text-indigo-300"
+              className="inline-flex items-center gap-1 rounded-xl bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-600 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 dark:bg-indigo-950 dark:text-indigo-300"
             >
               <Volume2 className="h-4 w-4" /> Nghe phát âm
             </button>
             <button
               type="button"
               onClick={() => setShowHint((h) => !h)}
-              className="inline-flex items-center gap-1 rounded-xl bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-700 hover:bg-amber-100 dark:bg-amber-950 dark:text-amber-300"
+              className="inline-flex items-center gap-1 rounded-xl bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-700 hover:bg-amber-100 dark:hover:bg-amber-900/60 dark:bg-amber-950 dark:text-amber-300"
             >
               <Eye className="h-4 w-4" /> Gợi ý
             </button>

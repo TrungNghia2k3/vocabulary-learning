@@ -748,7 +748,7 @@ export function IeltsTask2View({ prompts, formats, accent }: IeltsTask2ViewProps
               className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold whitespace-nowrap transition ${
                 topMode === 'prompts'
                   ? 'bg-white text-indigo-700 shadow-xs dark:bg-slate-900 dark:text-indigo-300'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300'
+                  : 'text-slate-600 hover:text-slate-900 dark:hover:text-white dark:text-slate-300'
               }`}
             >
               <BookOpen className="h-3.5 w-3.5 shrink-0" />
@@ -762,7 +762,7 @@ export function IeltsTask2View({ prompts, formats, accent }: IeltsTask2ViewProps
               className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold whitespace-nowrap transition ${
                 topMode === 'formats'
                   ? 'bg-white text-indigo-700 shadow-xs dark:bg-slate-900 dark:text-indigo-300'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300'
+                  : 'text-slate-600 hover:text-slate-900 dark:hover:text-white dark:text-slate-300'
               }`}
             >
               <LayoutTemplate className="h-3.5 w-3.5 shrink-0" />
@@ -784,7 +784,7 @@ export function IeltsTask2View({ prompts, formats, accent }: IeltsTask2ViewProps
                   className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap transition ${
                     promptTypeFilter === 'ALL'
                       ? 'bg-indigo-600 text-white shadow-xs'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
                   }`}
                 >
                   Tất cả ({prompts.length})
@@ -796,7 +796,7 @@ export function IeltsTask2View({ prompts, formats, accent }: IeltsTask2ViewProps
                     className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap transition ${
                       promptTypeFilter === qt
                         ? 'bg-indigo-600 text-white shadow-xs'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
                     }`}
                   >
                     {qt} ({count})
@@ -815,7 +815,7 @@ export function IeltsTask2View({ prompts, formats, accent }: IeltsTask2ViewProps
                   className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap transition ${
                     promptThemeFilter === 'ALL'
                       ? 'bg-teal-600 text-white shadow-xs'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
                   }`}
                 >
                   Tất cả
@@ -827,7 +827,7 @@ export function IeltsTask2View({ prompts, formats, accent }: IeltsTask2ViewProps
                     className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap transition ${
                       promptThemeFilter === th
                         ? 'bg-teal-600 text-white shadow-xs'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
                     }`}
                   >
                     {th.replace(/^Topic\s*\d+:\s*/i, '')} ({count})
@@ -841,7 +841,7 @@ export function IeltsTask2View({ prompts, formats, accent }: IeltsTask2ViewProps
               <button
                 type="button"
                 onClick={() => setPickerOpen((o) => !o)}
-                className="group flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2 text-left transition hover:border-indigo-400 hover:bg-indigo-50/40 sm:flex-1 dark:border-slate-700/80 dark:bg-slate-800/50 dark:hover:border-indigo-600"
+                className="group flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2 text-left transition hover:border-indigo-400 hover:bg-indigo-50/40 dark:hover:bg-indigo-950/60 sm:flex-1 dark:border-slate-700/80 dark:bg-slate-800/50 dark:hover:border-indigo-600"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5 overflow-hidden">
@@ -891,7 +891,7 @@ export function IeltsTask2View({ prompts, formats, accent }: IeltsTask2ViewProps
                   onClick={goPrevPrompt}
                   disabled={visiblePrompts.length <= 1}
                   title="Đề trước"
-                  className="order-1 inline-flex h-9 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 sm:w-9 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  className="order-1 inline-flex h-9 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 sm:w-9 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
@@ -917,7 +917,7 @@ export function IeltsTask2View({ prompts, formats, accent }: IeltsTask2ViewProps
                   onClick={goNextPrompt}
                   disabled={visiblePrompts.length <= 1}
                   title="Đề tiếp theo"
-                  className="order-3 inline-flex h-9 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 sm:order-2 sm:w-9 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  className="order-3 inline-flex h-9 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 sm:order-2 sm:w-9 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
@@ -973,7 +973,7 @@ export function IeltsTask2View({ prompts, formats, accent }: IeltsTask2ViewProps
                           className={`flex flex-col rounded-xl border p-2.5 text-left transition ${
                             active
                               ? 'border-indigo-500 bg-indigo-50/80 ring-2 ring-indigo-500/20 dark:border-indigo-400 dark:bg-indigo-950/50'
-                              : 'border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50/30 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-indigo-700'
+                              : 'border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50/30 dark:hover:bg-indigo-950/60 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-indigo-700'
                           }`}
                         >
                           <div className="flex flex-wrap items-center justify-between gap-1.5">
@@ -1035,7 +1035,7 @@ export function IeltsTask2View({ prompts, formats, accent }: IeltsTask2ViewProps
                   className={`rounded-full px-3 py-1 text-xs font-bold transition ${
                     formatTypeFilter === 'ALL'
                       ? 'bg-indigo-600 text-white shadow-xs'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
                   }`}
                 >
                   Tất cả ({formats.length})
@@ -1047,7 +1047,7 @@ export function IeltsTask2View({ prompts, formats, accent }: IeltsTask2ViewProps
                     className={`rounded-full px-3 py-1 text-xs font-bold transition ${
                       formatTypeFilter === qt
                         ? 'bg-indigo-600 text-white shadow-xs'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
                     }`}
                   >
                     {qt} ({count})
@@ -1092,7 +1092,7 @@ export function IeltsTask2View({ prompts, formats, accent }: IeltsTask2ViewProps
                 </div>
                 <button
                   onClick={() => setTypingFormatIdInLibrary(null)}
-                  className="inline-flex items-center gap-1 rounded-xl bg-white px-3 py-1.5 text-xs font-bold text-slate-700 shadow-xs hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-200"
+                  className="inline-flex items-center gap-1 rounded-xl bg-white px-3 py-1.5 text-xs font-bold text-slate-700 shadow-xs hover:bg-slate-50 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-200"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" /> Quay lại danh sách khung
                 </button>
@@ -1138,7 +1138,7 @@ export function IeltsTask2View({ prompts, formats, accent }: IeltsTask2ViewProps
                       <div className="flex flex-wrap items-center gap-2">
                         <button
                           onClick={() => copyWithFeedback(`fmt-all-${fmt.id}`, fullFmtText)}
-                          className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                          className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                         >
                           {copiedKey === `fmt-all-${fmt.id}` ? (
                             <>
@@ -1202,7 +1202,7 @@ export function IeltsTask2View({ prompts, formats, accent }: IeltsTask2ViewProps
                                   <button
                                     onClick={() => copyWithFeedback(copyId, sec.text)}
                                     title="Sao chép đoạn khung"
-                                    className="rounded-lg p-1.5 text-slate-400 hover:bg-white/80 hover:text-slate-700 dark:hover:bg-slate-800"
+                                    className="rounded-lg p-1.5 text-slate-400 hover:bg-white/80 hover:text-slate-700 dark:hover:text-white dark:hover:bg-slate-800"
                                   >
                                     {copiedKey === copyId ? (
                                       <Check className="h-3.5 w-3.5 text-emerald-600" />
@@ -1266,7 +1266,7 @@ export function IeltsTask2View({ prompts, formats, accent }: IeltsTask2ViewProps
               </div>
               <button
                 onClick={() => speakText(activePrompt.prompt, accent, 0.92)}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-xs font-bold text-indigo-600 shadow-xs hover:bg-indigo-50 dark:bg-slate-800 dark:text-indigo-300"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-xs font-bold text-indigo-600 shadow-xs hover:bg-indigo-50 dark:hover:bg-indigo-950/60 dark:bg-slate-800 dark:text-indigo-300"
               >
                 <Volume2 className="h-4 w-4" /> Đọc đề bài
               </button>
@@ -1430,7 +1430,7 @@ export function IeltsTask2View({ prompts, formats, accent }: IeltsTask2ViewProps
                           <button
                             onClick={() => copyWithFeedback(ex.id, ex.phrase)}
                             title="Sao chép cụm từ"
-                            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800"
+                            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:text-white dark:hover:bg-slate-800"
                           >
                             {copiedKey === ex.id ? (
                               <Check className="h-4 w-4 text-emerald-600" />
@@ -1465,7 +1465,7 @@ export function IeltsTask2View({ prompts, formats, accent }: IeltsTask2ViewProps
                         className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
                           idx === safeSampleEssayIdx
                             ? 'bg-emerald-600 text-white shadow-xs'
-                            : 'bg-white text-slate-700 hover:bg-emerald-100/70 dark:bg-slate-900 dark:text-slate-200'
+                            : 'bg-white text-slate-700 hover:bg-emerald-100/70 dark:hover:bg-emerald-900/60 dark:bg-slate-900 dark:text-slate-200'
                         }`}
                       >
                         {ev.label} ({countWords(ev.sections.map((s) => s.text).join(' '))} từ)
@@ -1499,7 +1499,7 @@ export function IeltsTask2View({ prompts, formats, accent }: IeltsTask2ViewProps
                         1.0
                       )
                     }
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold text-indigo-600 hover:bg-indigo-50 dark:border-slate-700 dark:text-indigo-300"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 dark:border-slate-700 dark:text-indigo-300"
                   >
                     {speakingKey === 't2-sample-full' ? (
                       <>
@@ -1515,7 +1515,7 @@ export function IeltsTask2View({ prompts, formats, accent }: IeltsTask2ViewProps
                     onClick={() =>
                       copyWithFeedback('sample-full', fullSampleText.replace(/[[\]]/g, ''))
                     }
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 dark:border-slate-700 dark:text-slate-200"
                   >
                     {copiedKey === 'sample-full' ? (
                       <>
@@ -1575,7 +1575,7 @@ export function IeltsTask2View({ prompts, formats, accent }: IeltsTask2ViewProps
                           </button>
                           <button
                             onClick={() => copyWithFeedback(copyId, sec.text.replace(/[[\]]/g, ''))}
-                            className="rounded-lg p-1.5 text-slate-400 hover:bg-white/80 hover:text-slate-700 dark:hover:bg-slate-800"
+                            className="rounded-lg p-1.5 text-slate-400 hover:bg-white/80 hover:text-slate-700 dark:hover:text-white dark:hover:bg-slate-800"
                             title="Sao chép đoạn"
                           >
                             {copiedKey === copyId ? (
@@ -1611,7 +1611,7 @@ export function IeltsTask2View({ prompts, formats, accent }: IeltsTask2ViewProps
                       className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
                         promptTypingSource === 'sample'
                           ? 'bg-emerald-600 text-white shadow-xs'
-                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
                       }`}
                     >
                       Bài mẫu 4 phần của đề này
@@ -1640,7 +1640,7 @@ export function IeltsTask2View({ prompts, formats, accent }: IeltsTask2ViewProps
                       className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
                         promptTypingSource === 'format' || activePrompt.sampleSections.length === 0
                           ? 'bg-indigo-600 text-white shadow-xs'
-                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
                       }`}
                     >
                       Khung bài mẫu (Format)
@@ -1727,7 +1727,7 @@ export function IeltsTask2View({ prompts, formats, accent }: IeltsTask2ViewProps
                       </h3>
                       <button
                         onClick={() => setHideSampleInWriter((v) => !v)}
-                        className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
+                        className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300"
                       >
                         {hideSampleInWriter ? (
                           <>
@@ -1821,7 +1821,7 @@ export function IeltsTask2View({ prompts, formats, accent }: IeltsTask2ViewProps
                               <button
                                 type="button"
                                 onClick={() => insertPhraseIntoActive(ex.phrase)}
-                                className="inline-flex shrink-0 items-center gap-0.5 rounded-lg bg-indigo-50 px-2 py-1 text-[11px] font-bold text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950 dark:text-indigo-300"
+                                className="inline-flex shrink-0 items-center gap-0.5 rounded-lg bg-indigo-50 px-2 py-1 text-[11px] font-bold text-indigo-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 dark:bg-indigo-950 dark:text-indigo-300"
                               >
                                 <Plus className="h-3 w-3" /> Chèn
                               </button>
@@ -1862,7 +1862,7 @@ export function IeltsTask2View({ prompts, formats, accent }: IeltsTask2ViewProps
                   <div className="flex flex-wrap gap-2">
                     <button
                       onClick={() => copyWithFeedback('essay-full', combinedEssayText)}
-                      className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
+                      className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 dark:border-slate-700 dark:text-slate-200"
                     >
                       {copiedKey === 'essay-full' ? (
                         <>
@@ -1879,7 +1879,7 @@ export function IeltsTask2View({ prompts, formats, accent }: IeltsTask2ViewProps
                         setDrafts({});
                         localStorage.removeItem(`vocabStudio:task2Draft:${activePrompt.id}`);
                       }}
-                      className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-50 dark:border-slate-700"
+                      className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 dark:border-slate-700"
                     >
                       <RotateCcw className="h-3.5 w-3.5" /> Xóa nháp
                     </button>
@@ -1908,7 +1908,7 @@ export function IeltsTask2View({ prompts, formats, accent }: IeltsTask2ViewProps
                         <button
                           type="button"
                           onClick={() => setShowFormatHints((v) => !v)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-bold text-amber-800 hover:bg-amber-50 dark:border-amber-800 dark:bg-slate-900 dark:text-amber-200"
+                          className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-bold text-amber-800 hover:bg-amber-50 dark:hover:bg-amber-950/60 dark:border-amber-800 dark:bg-slate-900 dark:text-amber-200"
                         >
                           {showFormatHints ? (
                             <>

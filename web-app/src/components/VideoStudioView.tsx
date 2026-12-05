@@ -1578,7 +1578,7 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
               className={`hidden shrink-0 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold whitespace-nowrap sm:inline-flex ${
                 savedDrawerOpen
                   ? 'border-rose-500 bg-rose-600 text-white shadow-xs'
-                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
               }`}
             >
               <BookMarked className="h-3.5 w-3.5" />
@@ -1617,8 +1617,8 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
                             ? 'bg-emerald-600 text-white shadow-xs'
                             : 'bg-rose-600 text-white shadow-xs'
                           : g.key === 'saved'
-                            ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300'
-                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                            ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 dark:bg-emerald-950/60 dark:text-emerald-300'
+                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
                       }`}
                     >
                       {g.key === 'saved' ? `${g.label} (${savedSheetVideos.length})` : g.label}
@@ -1636,7 +1636,7 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
                     className={`shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-bold whitespace-nowrap transition ${
                       channelKey === activeGenreKey
                         ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                        : 'bg-slate-50 text-slate-600 hover:bg-slate-200 dark:bg-slate-800/80 dark:text-slate-300'
+                        : 'bg-slate-50 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800/80 dark:text-slate-300'
                     }`}
                   >
                     Tất cả {activeGenreLabel}
@@ -1649,7 +1649,7 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
                       className={`shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-bold whitespace-nowrap transition ${
                         channelKey === ch.key
                           ? 'bg-rose-100 text-rose-700 ring-1 ring-rose-300 dark:bg-rose-950/70 dark:text-rose-300 dark:ring-rose-700'
-                          : 'bg-slate-50 text-slate-600 hover:bg-slate-200 dark:bg-slate-800/80 dark:text-slate-300'
+                          : 'bg-slate-50 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800/80 dark:text-slate-300'
                       }`}
                     >
                       {ch.label}
@@ -1673,7 +1673,7 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
                   type="button"
                   onClick={() => loadFeed(channelKey)}
                   disabled={feedLoading}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                   title="Làm mới danh sách video"
                 >
                   <RefreshCw className={`h-3.5 w-3.5 ${feedLoading ? 'animate-spin' : ''}`} />
@@ -1703,7 +1703,7 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
                 type="button"
                 onClick={() => void pullSavedWordsFromSheet()}
                 disabled={pullingSheetWords}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-white px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-50 disabled:opacity-50 dark:border-rose-800 dark:bg-slate-800 dark:text-rose-300"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-white px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/60 disabled:opacity-50 dark:border-rose-800 dark:bg-slate-800 dark:text-rose-300"
                 title="Tải mới nhất từ tab Video Vocab trên Google Sheets để đồng bộ giữa điện thoại & máy tính"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${pullingSheetWords ? 'animate-spin' : ''}`} />
@@ -1765,7 +1765,7 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
                         className={`rounded-lg px-1.5 py-0.5 text-[10px] font-bold transition ${
                           isFam
                             ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
-                            : 'bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-950/60 dark:text-amber-300'
+                            : 'bg-amber-50 text-amber-700 hover:bg-amber-100 dark:hover:bg-amber-900/60 dark:bg-amber-950/60 dark:text-amber-300'
                         }`}
                         title={
                           isFam
@@ -1830,7 +1830,7 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
               pendingUrlVideoRef.current = null;
               setRestoringFromUrl(false);
             }}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+            className="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Về danh sách video
           </button>
@@ -1899,7 +1899,7 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
                       <Clock className="h-3 w-3" />
                       <span>{formatRelativeTime(vid.publishedAt)}</span>
                     </div>
-                    <h3 className="mt-1.5 line-clamp-2 text-sm font-extrabold leading-snug text-slate-900 group-hover:text-rose-700 dark:text-white dark:group-hover:text-rose-300">
+                    <h3 className="mt-1.5 line-clamp-2 text-sm font-extrabold leading-snug text-slate-900 group-hover:text-rose-700 dark:hover:text-rose-300 dark:text-white dark:group-hover:text-rose-300">
                       {vid.title}
                     </h3>
                     {vid.description && (
@@ -1933,7 +1933,7 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
                   setLookup(null);
                   setPhraseAnchor(null);
                 }}
-                className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Danh sách video</span>
@@ -1958,8 +1958,8 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
                 onClick={() => setTheaterMode((t) => !t)}
                 className={`hidden items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition lg:inline-flex ${
                   theaterMode
-                    ? 'border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-300'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                    ? 'border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:hover:bg-rose-900/60 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-300'
+                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
                 }`}
                 title={
                   theaterMode
@@ -1996,7 +1996,7 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
                 href={activeVideo.url}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
               >
                 <span className="hidden sm:inline">Mở YouTube</span>
                 <ExternalLink className="h-3.5 w-3.5" />
@@ -2069,7 +2069,7 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
                     className={`inline-flex shrink-0 items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold whitespace-nowrap transition ${
                       loopActiveCue
                         ? 'bg-rose-600 text-white shadow-xs'
-                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200'
+                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-200'
                     }`}
                     title="Tự lặp đi lặp lại đúng câu đang phát để luyện Shadowing"
                   >
@@ -2084,8 +2084,8 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
                       wordWiseMode === 'show'
                         ? 'bg-amber-500 text-white shadow-xs hover:bg-amber-600'
                         : wordWiseMode === 'blur'
-                          ? 'bg-amber-100 text-amber-900 ring-1 ring-amber-400 hover:bg-amber-200 dark:bg-amber-950/70 dark:text-amber-200'
-                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200'
+                          ? 'bg-amber-100 text-amber-900 ring-1 ring-amber-400 hover:bg-amber-200 dark:hover:bg-amber-900/60 dark:bg-amber-950/70 dark:text-amber-200'
+                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-200'
                     }`}
                     title="Chuyển 3 nấc Word Wise cho các từ/cụm trong Sổ từ YouTube: Hiện nghĩa nhỏ → Làm mờ tự nhớ → Tắt"
                   >
@@ -2108,7 +2108,7 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
                     className={`inline-flex shrink-0 items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold whitespace-nowrap transition ${
                       bilingualMode
                         ? 'bg-indigo-600 text-white shadow-xs'
-                        : 'bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 dark:bg-slate-800 dark:text-slate-200'
+                        : 'bg-slate-100 text-slate-700 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-700 dark:hover:text-indigo-300 dark:bg-slate-800 dark:text-slate-200'
                     }`}
                     title="Bật/tắt phụ đề song ngữ Anh - Việt cho câu đang phát (tự lưu cache cho những lần nghe lại)"
                   >
@@ -2122,7 +2122,7 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
                     className={`inline-flex shrink-0 items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold whitespace-nowrap transition ${
                       blurSubs
                         ? 'bg-slate-900 text-white shadow-xs dark:bg-amber-500 dark:text-slate-950'
-                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200'
+                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-200'
                     }`}
                     title="Làm mờ phụ đề để luyện nghe không nhìn chữ (di chuột/chạm để xem lại)"
                   >
@@ -2163,7 +2163,7 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
                         className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold transition ${
                           bilingualMode
                             ? 'bg-indigo-600 text-white'
-                            : 'border border-slate-200 bg-slate-50 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                            : 'border border-slate-200 bg-slate-50 text-slate-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-700 dark:hover:text-indigo-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
                         }`}
                         title="Bật/tắt dịch tiếng Việt cho câu đang phát"
                       >
@@ -2174,7 +2174,7 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
                         type="button"
                         disabled={activeCueIdx <= 0}
                         onClick={() => seekToCue(activeCueIdx - 1)}
-                        className="rounded-lg border border-slate-200 p-1 text-slate-600 hover:bg-slate-50 disabled:opacity-35 dark:border-slate-700 dark:text-slate-300"
+                        className="rounded-lg border border-slate-200 p-1 text-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-35 dark:border-slate-700 dark:text-slate-300"
                         title="Câu trước"
                       >
                         <ChevronLeft className="h-3.5 w-3.5" />
@@ -2182,7 +2182,7 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
                       <button
                         type="button"
                         onClick={() => seekToCue(activeCueIdx)}
-                        className="rounded-lg border border-slate-200 p-1 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300"
+                        className="rounded-lg border border-slate-200 p-1 text-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800 dark:border-slate-700 dark:text-slate-300"
                         title="Nghe lại câu này"
                       >
                         <RotateCcw className="h-3.5 w-3.5" />
@@ -2191,7 +2191,7 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
                         type="button"
                         disabled={activeCueIdx >= cues.length - 1}
                         onClick={() => seekToCue(activeCueIdx + 1)}
-                        className="rounded-lg border border-slate-200 p-1 text-slate-600 hover:bg-slate-50 disabled:opacity-35 dark:border-slate-700 dark:text-slate-300"
+                        className="rounded-lg border border-slate-200 p-1 text-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-35 dark:border-slate-700 dark:text-slate-300"
                         title="Câu tiếp theo"
                       >
                         <ChevronRight className="h-3.5 w-3.5" />
@@ -2287,7 +2287,7 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
                     className={`inline-flex shrink-0 items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold transition ${
                       phraseMode
                         ? 'bg-violet-600 text-white shadow-xs'
-                        : 'bg-slate-100 text-slate-700 hover:bg-violet-50 hover:text-violet-700 dark:bg-slate-800 dark:text-slate-200'
+                        : 'bg-slate-100 text-slate-700 hover:bg-violet-50 dark:hover:bg-violet-950/60 hover:text-violet-700 dark:hover:text-violet-300 dark:bg-slate-800 dark:text-slate-200'
                     }`}
                   >
                     <TextSelect className="h-3.5 w-3.5" />
@@ -2341,7 +2341,7 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
                     className={`inline-flex shrink-0 items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold ${
                       pasteBoxOpen
                         ? 'bg-amber-500 text-white'
-                        : 'bg-slate-100 text-slate-600 hover:bg-amber-50 hover:text-amber-700 dark:bg-slate-800 dark:text-slate-300'
+                        : 'bg-slate-100 text-slate-600 hover:bg-amber-50 dark:hover:bg-amber-950/60 hover:text-amber-700 dark:hover:text-amber-300 dark:bg-slate-800 dark:text-slate-300'
                     }`}
                     title="Dán nhanh Transcript từ YouTube (Show transcript) hoặc SRT"
                   >
@@ -2357,7 +2357,7 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
                       className={`inline-flex shrink-0 items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold transition disabled:opacity-60 ${
                         transcriptSyncState.status === 'saved'
                           ? 'bg-emerald-600 text-white'
-                          : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300'
+                          : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 dark:bg-emerald-950/60 dark:text-emerald-300'
                       }`}
                       title="Lưu phụ đề này lên tab Video Transcripts trên Google Sheets để điện thoại mở thấy ngay"
                     >
@@ -2405,7 +2405,7 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
                       <button
                         type="button"
                         onClick={() => setPasteBoxOpen(false)}
-                        className="rounded-lg px-2.5 py-1 text-xs font-bold text-slate-500 hover:bg-white/60"
+                        className="rounded-lg px-2.5 py-1 text-xs font-bold text-slate-500 hover:bg-white/60 dark:text-slate-300 dark:hover:bg-slate-800"
                       >
                         Đóng
                       </button>
@@ -2544,7 +2544,7 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
                             className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-extrabold transition ${
                               isActive
                                 ? 'bg-rose-600 text-white'
-                                : 'bg-white text-slate-600 shadow-2xs hover:bg-rose-100 hover:text-rose-700 dark:bg-slate-800 dark:text-slate-300'
+                                : 'bg-white text-slate-600 shadow-2xs hover:bg-rose-100 dark:hover:bg-rose-900/60 hover:text-rose-700 dark:hover:text-rose-300 dark:bg-slate-800 dark:text-slate-300'
                             }`}
                             title="Bấm để nhảy video tới đúng giây này"
                           >
@@ -2556,7 +2556,7 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
                             type="button"
                             onClick={() => handleTranslateCue(idx, c.text)}
                             disabled={translatingCueIdx === idx}
-                            className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-0.5 text-[10px] font-bold text-slate-500 shadow-2xs hover:text-indigo-700 disabled:opacity-50 dark:bg-slate-800 dark:text-slate-300"
+                            className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-0.5 text-[10px] font-bold text-slate-500 shadow-2xs hover:text-indigo-700 dark:hover:text-indigo-300 disabled:opacity-50 dark:bg-slate-800 dark:text-slate-300"
                           >
                             {translatingCueIdx === idx ? (
                               <Loader2 className="h-3 w-3 animate-spin" />

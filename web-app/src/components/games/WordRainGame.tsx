@@ -429,7 +429,7 @@ export function WordRainGame({
             className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold transition disabled:opacity-60 ${
               controlMode === 'tap'
                 ? 'bg-sky-600 text-white shadow-2xs'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
             }`}
           >
             <MousePointerClick className="h-3.5 w-3.5" /> Chạm nghĩa (iPhone / Nhanh)
@@ -441,7 +441,7 @@ export function WordRainGame({
             className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold transition disabled:opacity-60 ${
               controlMode === 'type'
                 ? 'bg-sky-600 text-white shadow-2xs'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
             }`}
           >
             <Keyboard className="h-3.5 w-3.5" /> Gõ bắn nổ (Laptop)
@@ -532,7 +532,7 @@ export function WordRainGame({
                 type="button"
                 disabled={freezeLeft <= 0}
                 onClick={handleUseFreeze}
-                className="inline-flex items-center gap-1 rounded-lg bg-cyan-50 px-2.5 py-1 text-xs font-extrabold text-cyan-700 ring-1 ring-cyan-200 transition hover:bg-cyan-100 disabled:opacity-40 dark:bg-cyan-950/50 dark:text-cyan-300 dark:ring-cyan-900"
+                className="inline-flex items-center gap-1 rounded-lg bg-cyan-50 px-2.5 py-1 text-xs font-extrabold text-cyan-700 ring-1 ring-cyan-200 transition hover:bg-cyan-100 dark:hover:bg-cyan-900/60 disabled:opacity-40 dark:bg-cyan-950/50 dark:text-cyan-300 dark:ring-cyan-900"
               >
                 <Snowflake className="h-3.5 w-3.5" /> ({freezeLeft})
               </button>
@@ -540,14 +540,14 @@ export function WordRainGame({
                 type="button"
                 disabled={bombLeft <= 0}
                 onClick={handleUseBomb}
-                className="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-2.5 py-1 text-xs font-extrabold text-rose-700 ring-1 ring-rose-200 transition hover:bg-rose-100 disabled:opacity-40 dark:bg-rose-950/50 dark:text-rose-300 dark:ring-rose-900"
+                className="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-2.5 py-1 text-xs font-extrabold text-rose-700 ring-1 ring-rose-200 transition hover:bg-rose-100 dark:hover:bg-rose-900/60 disabled:opacity-40 dark:bg-rose-950/50 dark:text-rose-300 dark:ring-rose-900"
               >
                 <Bomb className="h-3.5 w-3.5" /> ({bombLeft})
               </button>
               <button
                 type="button"
                 onClick={() => endGame()}
-                className="rounded-lg bg-slate-100 px-2 py-1 text-[11px] font-bold text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
+                className="rounded-lg bg-slate-100 px-2 py-1 text-[11px] font-bold text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300"
               >
                 Dừng
               </button>
@@ -647,7 +647,7 @@ export function WordRainGame({
                       e.currentTarget.blur();
                       handleTapChoice(ch);
                     }}
-                    className="flex h-[58px] items-center rounded-xl border-2 border-slate-200 bg-slate-50 px-3 text-left text-xs font-extrabold text-slate-800 transition hover:border-sky-400 hover:bg-sky-50 active:scale-[0.98] sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-sky-500"
+                    className="flex h-[58px] items-center rounded-xl border-2 border-slate-200 bg-slate-50 px-3 text-left text-xs font-extrabold text-slate-800 transition hover:border-sky-400 hover:bg-sky-50 dark:hover:bg-sky-950/60 active:scale-[0.98] sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-sky-500"
                   >
                     <span className="line-clamp-2 leading-snug">{shortMeaning(ch.meaning)}</span>
                   </button>

@@ -602,7 +602,7 @@ export function EssayTypingPractice({
                 className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
                   memoryLevel === lvl.id
                     ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
                 }`}
               >
                 {lvl.label}
@@ -617,7 +617,7 @@ export function EssayTypingPractice({
                 onClick={toggleMuteSound}
                 className={`inline-flex items-center gap-1 px-2 py-1 text-[11px] font-bold transition ${
                   soundProfile !== 'off'
-                    ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300'
+                    ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 dark:bg-emerald-950/60 dark:text-emerald-300'
                     : 'text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
                 }`}
                 title={soundProfile === 'off' ? 'Bật lại tiếng gõ phím' : 'Tắt nhanh tiếng gõ phím'}
@@ -705,7 +705,7 @@ export function EssayTypingPractice({
             )}
             <button
               onClick={() => resetAll()}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
             >
               <RotateCcw className="h-3.5 w-3.5" /> Luyện gõ lại từ đầu
             </button>
@@ -778,7 +778,7 @@ export function EssayTypingPractice({
                     if (mobileFocusActive) focusInputSafely();
                     keepFocusRef.current = false;
                   }}
-                  className="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2 py-1 text-[11px] font-bold text-amber-800 hover:bg-amber-100 sm:px-2.5 sm:text-xs dark:bg-amber-950/60 dark:text-amber-200"
+                  className="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2 py-1 text-[11px] font-bold text-amber-800 hover:bg-amber-100 dark:hover:bg-amber-900/60 sm:px-2.5 sm:text-xs dark:bg-amber-950/60 dark:text-amber-200"
                 >
                   {peekHidden ? (
                     <>
@@ -802,7 +802,7 @@ export function EssayTypingPractice({
                   if (mobileFocusActive) focusInputSafely();
                   keepFocusRef.current = false;
                 }}
-                className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2 py-1 text-[11px] font-bold text-indigo-700 hover:bg-indigo-100 sm:px-2.5 sm:text-xs dark:bg-indigo-950 dark:text-indigo-300"
+                className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2 py-1 text-[11px] font-bold text-indigo-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 sm:px-2.5 sm:text-xs dark:bg-indigo-950 dark:text-indigo-300"
                 title="Nghe câu này"
               >
                 <Volume2 className="h-3.5 w-3.5" />
@@ -1032,7 +1032,7 @@ export function EssayTypingPractice({
                   onTouchStart={keepKeyboardOnPress}
                   onClick={() => advanceToSentence(Math.max(0, safeIdx - 1))}
                   disabled={safeIdx === 0}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-40 sm:px-2.5 dark:border-slate-700 dark:text-slate-300"
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 font-semibold text-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 sm:px-2.5 dark:border-slate-700 dark:text-slate-300"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" />
                   {!mobileFocusActive && <span>Trước</span>}
@@ -1046,7 +1046,7 @@ export function EssayTypingPractice({
                     if (mobileFocusActive) focusInputSafely();
                     keepFocusRef.current = false;
                   }}
-                  className="rounded-lg border border-slate-200 px-2 py-1 font-semibold text-slate-500 hover:bg-slate-50 sm:px-2.5 dark:border-slate-700"
+                  className="rounded-lg border border-slate-200 px-2 py-1 font-semibold text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 sm:px-2.5 dark:border-slate-700"
                 >
                   {mobileFocusActive ? 'Xóa' : 'Xóa ô gõ'}
                 </button>
@@ -1055,7 +1055,7 @@ export function EssayTypingPractice({
                   onMouseDown={keepKeyboardOnPress}
                   onTouchStart={keepKeyboardOnPress}
                   onClick={() => advanceToSentence((safeIdx + 1) % sentences.length)}
-                  className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2 py-1 font-bold text-slate-700 hover:bg-slate-200 sm:px-2.5 dark:bg-slate-800 dark:text-slate-200"
+                  className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2 py-1 font-bold text-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 sm:px-2.5 dark:bg-slate-800 dark:text-slate-200"
                 >
                   <SkipForward className="h-3.5 w-3.5" />
                   {!mobileFocusActive && <span>Câu tiếp</span>}

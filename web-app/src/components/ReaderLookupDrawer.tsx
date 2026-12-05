@@ -105,8 +105,8 @@ export function ReaderLookupDrawer({
   const isBlue = accentTone === 'blue';
   const primaryBtnBg = isBlue ? 'bg-blue-600 hover:bg-blue-700' : 'bg-teal-600 hover:bg-teal-700';
   const audioPillCls = isBlue
-    ? 'bg-blue-50 text-blue-700 hover:bg-blue-100 dark:bg-blue-950 dark:text-blue-300'
-    : 'bg-teal-50 text-teal-700 hover:bg-teal-100 dark:bg-teal-950 dark:text-teal-300';
+    ? 'bg-blue-50 text-blue-700 hover:bg-blue-100 dark:hover:bg-blue-900/60 dark:bg-blue-950 dark:text-blue-300'
+    : 'bg-teal-50 text-teal-700 hover:bg-teal-100 dark:hover:bg-teal-900/60 dark:bg-teal-950 dark:text-teal-300';
 
   const handleCopyMeaning = async () => {
     const text = editedMeaning.trim();
@@ -180,7 +180,7 @@ export function ReaderLookupDrawer({
                   <button
                     type="button"
                     onClick={onPickRangeEnd}
-                    className="inline-flex items-center gap-1 rounded-lg border border-violet-200 bg-violet-50 px-2 py-1 text-[11px] font-bold text-violet-700 transition hover:bg-violet-100 dark:border-violet-800 dark:bg-violet-950/60 dark:text-violet-300"
+                    className="inline-flex items-center gap-1 rounded-lg border border-violet-200 bg-violet-50 px-2 py-1 text-[11px] font-bold text-violet-700 transition hover:bg-violet-100 dark:hover:bg-violet-900/60 dark:border-violet-800 dark:bg-violet-950/60 dark:text-violet-300"
                     title="Chạm vào 1 từ khác trong đoạn để chọn trọn cụm/câu từ đây đến từ đó"
                   >
                     <TextSelect className="h-3 w-3" /> Chọn từ cuối
@@ -192,7 +192,7 @@ export function ReaderLookupDrawer({
                       type="button"
                       disabled={!canExpandLeft}
                       onClick={() => onExpandRange?.('left')}
-                      className="inline-flex items-center gap-0.5 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-bold text-slate-700 hover:border-violet-400 hover:bg-violet-50 hover:text-violet-700 disabled:opacity-35 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                      className="inline-flex items-center gap-0.5 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-bold text-slate-700 hover:border-violet-400 hover:bg-violet-50 dark:hover:bg-violet-950/60 hover:text-violet-700 dark:hover:text-violet-300 disabled:opacity-35 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                     >
                       <ChevronLeft className="h-3 w-3" /> Trái
                     </button>
@@ -200,7 +200,7 @@ export function ReaderLookupDrawer({
                       type="button"
                       disabled={!canExpandRight}
                       onClick={() => onExpandRange?.('right')}
-                      className="inline-flex items-center gap-0.5 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-bold text-slate-700 hover:border-violet-400 hover:bg-violet-50 hover:text-violet-700 disabled:opacity-35 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                      className="inline-flex items-center gap-0.5 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-bold text-slate-700 hover:border-violet-400 hover:bg-violet-50 dark:hover:bg-violet-950/60 hover:text-violet-700 dark:hover:text-violet-300 disabled:opacity-35 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                     >
                       Phải <ChevronRight className="h-3 w-3" />
                     </button>
@@ -221,7 +221,7 @@ export function ReaderLookupDrawer({
             type="button"
             onClick={onClose}
             aria-label="Đóng bảng tra từ"
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800"
+            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:text-white dark:hover:bg-slate-800"
           >
             <X className="h-4 w-4" />
           </button>
@@ -314,8 +314,8 @@ export function ReaderLookupDrawer({
                     onClick={onToggleFamiliar}
                     className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11px] font-bold transition ${
                       isFamiliar
-                        ? 'border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300'
-                        : 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300'
+                        ? 'border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300'
+                        : 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:hover:bg-amber-900/60 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300'
                     }`}
                     title={
                       isFamiliar
@@ -335,7 +335,7 @@ export function ReaderLookupDrawer({
                       onClose();
                       onOpenSheetSetup();
                     }}
-                    className="rounded-xl border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-[11px] font-bold text-amber-800 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300"
+                    className="rounded-xl border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-[11px] font-bold text-amber-800 hover:bg-amber-100 dark:hover:bg-amber-900/60 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300"
                   >
                     Bật lưu thẳng Sheet
                   </button>

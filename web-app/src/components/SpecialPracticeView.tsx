@@ -227,7 +227,7 @@ export function SpecialPracticeView({
               className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
                 selectedColTopic === 'ALL'
                   ? 'border-indigo-500 bg-indigo-600 text-white shadow-xs'
-                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
               }`}
             >
               Tất cả ({collocations.length})
@@ -245,7 +245,7 @@ export function SpecialPracticeView({
                 className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
                   selectedColTopic === t.name
                     ? 'border-indigo-500 bg-indigo-600 text-white shadow-xs'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
                 }`}
               >
                 {t.name} ({t.count})
@@ -266,7 +266,7 @@ export function SpecialPracticeView({
                 className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
                   selectedColSubtopic === 'ALL'
                     ? 'bg-violet-600 text-white'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
                 }`}
               >
                 Tất cả nhóm con
@@ -283,7 +283,7 @@ export function SpecialPracticeView({
                   className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
                     selectedColSubtopic === st.name
                       ? 'bg-violet-600 text-white'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
                   }`}
                 >
                   {st.name} ({st.count})

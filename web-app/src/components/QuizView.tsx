@@ -396,7 +396,7 @@ export function QuizView({
             {q.audioText && (
               <button
                 onClick={() => speakText(q.audioText!, accent)}
-                className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 hover:bg-indigo-100 dark:bg-indigo-950 dark:text-indigo-300"
+                className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 dark:bg-indigo-950 dark:text-indigo-300"
                 title="Phát âm"
               >
                 <Volume2 className="h-5 w-5" />
@@ -405,7 +405,7 @@ export function QuizView({
             {q.hint && (
               <button
                 onClick={() => setShowHint((h) => !h)}
-                className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600 hover:bg-amber-100 dark:bg-amber-950 dark:text-amber-300"
+                className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600 hover:bg-amber-100 dark:hover:bg-amber-900/60 dark:bg-amber-950 dark:text-amber-300"
                 title="Xem gợi ý"
               >
                 <Lightbulb className="h-5 w-5" />
@@ -436,7 +436,7 @@ export function QuizView({
             const isPicked = selected === opt;
             const isCorrect = opt === q.answer;
             let style =
-              'border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 dark:border-slate-700 dark:bg-slate-800/60 dark:hover:border-indigo-500';
+              'border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 dark:hover:bg-indigo-950/60 dark:border-slate-700 dark:bg-slate-800/60 dark:hover:border-indigo-500';
             if (selected !== null) {
               if (isCorrect) {
                 style =

@@ -530,7 +530,7 @@ export function InteractiveParagraph({
               type="button"
               onClick={() => speakText(quickPeek.vocab.word, accent, 0.95)}
               aria-label="Nghe phát âm"
-              className="rounded-lg bg-emerald-50 p-1.5 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/70 dark:text-emerald-300"
+              className="rounded-lg bg-emerald-50 p-1.5 text-emerald-700 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 dark:bg-emerald-950/70 dark:text-emerald-300"
             >
               <Volume2 className="h-3.5 w-3.5" />
             </button>
@@ -538,7 +538,7 @@ export function InteractiveParagraph({
               type="button"
               onClick={() => setQuickPeek(null)}
               aria-label="Đóng"
-              className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800"
+              className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:text-white dark:hover:bg-slate-800"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -563,7 +563,7 @@ export function InteractiveParagraph({
                 paragraphWords,
               });
             }}
-            className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2 py-1 text-[11px] font-bold text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300"
+            className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2 py-1 text-[11px] font-bold text-indigo-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 dark:bg-indigo-950/60 dark:text-indigo-300"
           >
             <Languages className="h-3 w-3" /> Dịch cả câu
           </button>
@@ -580,7 +580,7 @@ export function InteractiveParagraph({
                 paragraphWords,
               });
             }}
-            className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200"
+            className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-200"
           >
             <ExternalLink className="h-3 w-3" /> Tra chi tiết
           </button>

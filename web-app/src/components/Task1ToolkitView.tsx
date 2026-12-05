@@ -451,7 +451,7 @@ export function Task1ToolkitView({ accent }: Task1ToolkitViewProps) {
               className={`group flex flex-col justify-between rounded-2xl border p-3 text-left transition ${
                 isActive
                   ? `${c.border} bg-white shadow-sm ring-2 ${c.ring} dark:bg-slate-900`
-                  : 'border-slate-200 bg-white/80 hover:border-slate-300 hover:bg-white dark:border-slate-800 dark:bg-slate-900/60 dark:hover:border-slate-700'
+                  : 'border-slate-200 bg-white/80 hover:border-slate-300 hover:bg-white dark:hover:bg-slate-800 dark:border-slate-800 dark:bg-slate-900/60 dark:hover:border-slate-700'
               }`}
             >
               <div className="flex items-start justify-between gap-2">
@@ -559,7 +559,7 @@ export function Task1ToolkitView({ accent }: Task1ToolkitViewProps) {
                   className={`rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
                     vocabMasterFilter === f.id
                       ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
                   }`}
                 >
                   {f.label}
@@ -632,7 +632,7 @@ export function Task1ToolkitView({ accent }: Task1ToolkitViewProps) {
                                 className={`rounded-lg p-1.5 transition ${
                                   speakingId === termAudioKey
                                     ? 'bg-indigo-600 text-white'
-                                    : 'bg-white text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 dark:bg-slate-900 dark:text-slate-300'
+                                    : 'bg-white text-slate-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-600 dark:bg-slate-900 dark:text-slate-300'
                                 }`}
                               >
                                 <Volume2 className="h-3.5 w-3.5" />
@@ -644,7 +644,7 @@ export function Task1ToolkitView({ accent }: Task1ToolkitViewProps) {
                                 className={`inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold transition ${
                                   isMastered
                                     ? 'bg-emerald-600 text-white'
-                                    : 'bg-white text-slate-500 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-400'
+                                    : 'bg-white text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 dark:bg-slate-900 dark:text-slate-400'
                                 }`}
                               >
                                 <Check className="h-3 w-3" />
@@ -701,7 +701,7 @@ export function Task1ToolkitView({ accent }: Task1ToolkitViewProps) {
                 className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold transition ${
                   templatePartFilter === 'ALL'
                     ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
                 }`}
               >
                 Tất cả ({activeGuide.templates.length})
@@ -714,7 +714,7 @@ export function Task1ToolkitView({ accent }: Task1ToolkitViewProps) {
                   className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap transition ${
                     templatePartFilter === part
                       ? theme.pillActive
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
                   }`}
                 >
                   {part}
@@ -728,7 +728,7 @@ export function Task1ToolkitView({ accent }: Task1ToolkitViewProps) {
               className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
                 templateTypingMode
                   ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:border-indigo-900 dark:bg-indigo-950/50 dark:text-indigo-300'
+                  : 'border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 dark:border-indigo-900 dark:bg-indigo-950/50 dark:text-indigo-300'
               }`}
             >
               <Keyboard className="h-3.5 w-3.5" />
@@ -781,7 +781,7 @@ export function Task1ToolkitView({ accent }: Task1ToolkitViewProps) {
                           className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold transition ${
                             speakingId === audioKey
                               ? 'bg-indigo-600 text-white'
-                              : 'bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 dark:bg-slate-800 dark:text-slate-200'
+                              : 'bg-slate-100 text-slate-700 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-700 dark:hover:text-indigo-300 dark:bg-slate-800 dark:text-slate-200'
                           }`}
                         >
                           <Volume2 className="h-3.5 w-3.5" /> Nghe mẫu
@@ -789,7 +789,7 @@ export function Task1ToolkitView({ accent }: Task1ToolkitViewProps) {
                         <button
                           type="button"
                           onClick={() => handleCopy(tpl.id, tpl.formula)}
-                          className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200"
+                          className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-200"
                         >
                           {copiedId === tpl.id ? (
                             <>
@@ -807,7 +807,7 @@ export function Task1ToolkitView({ accent }: Task1ToolkitViewProps) {
                           className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold transition ${
                             isMastered
                               ? 'bg-emerald-600 text-white'
-                              : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                              : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
                           }`}
                         >
                           <Check className="h-3.5 w-3.5" /> {isMastered ? 'Đã thuộc' : 'Thuộc'}
@@ -995,7 +995,7 @@ export function Task1ToolkitView({ accent }: Task1ToolkitViewProps) {
                     className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition ${
                       active
                         ? theme.pillActive
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" />
@@ -1059,7 +1059,7 @@ export function Task1ToolkitView({ accent }: Task1ToolkitViewProps) {
                       setMcqIdx(0);
                       setMcqSelected(null);
                     }}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-[11px] text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300"
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-[11px] text-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800 dark:border-slate-700 dark:text-slate-300"
                     title="Xáo trộn thứ tự câu hỏi"
                   >
                     <Shuffle className="h-3 w-3" /> Trộn
@@ -1076,7 +1076,7 @@ export function Task1ToolkitView({ accent }: Task1ToolkitViewProps) {
                   const isPicked = mcqSelected === idx;
                   const isCorrect = idx === currentMcq.correctIndex;
                   let cls =
-                    'border-slate-200 bg-slate-50/70 text-slate-800 hover:border-indigo-400 hover:bg-indigo-50/40 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-100';
+                    'border-slate-200 bg-slate-50/70 text-slate-800 hover:border-indigo-400 hover:bg-indigo-50/40 dark:hover:bg-indigo-950/60 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-100';
                   if (mcqSelected !== null) {
                     if (isCorrect) {
                       cls =
@@ -1190,7 +1190,7 @@ export function Task1ToolkitView({ accent }: Task1ToolkitViewProps) {
                     <button
                       type="button"
                       onClick={() => setFillShowHint((h) => !h)}
-                      className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300"
+                      className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800 dark:border-slate-700 dark:text-slate-300"
                     >
                       {fillShowHint ? 'Ẩn gợi ý' : 'Gợi ý'}
                     </button>
@@ -1242,7 +1242,7 @@ export function Task1ToolkitView({ accent }: Task1ToolkitViewProps) {
                           `${currentFill.beforeBlank}${currentFill.displayAnswer}${currentFill.afterBlank}`
                         )
                       }
-                      className="inline-flex items-center gap-1 rounded-lg bg-white/80 px-2.5 py-1 text-[11px] font-bold text-slate-800 hover:bg-white dark:bg-slate-900 dark:text-slate-100"
+                      className="inline-flex items-center gap-1 rounded-lg bg-white/80 px-2.5 py-1 text-[11px] font-bold text-slate-800 hover:bg-white dark:hover:bg-slate-800 dark:bg-slate-900 dark:text-slate-100"
                     >
                       <Volume2 className="h-3.5 w-3.5" /> Nghe cả câu
                     </button>
@@ -1322,7 +1322,7 @@ export function Task1ToolkitView({ accent }: Task1ToolkitViewProps) {
                       setRewriteInput('');
                       setRewriteChecked(false);
                     }}
-                    className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300"
+                    className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800 dark:border-slate-700 dark:text-slate-300"
                   >
                     <RotateCcw className="h-3.5 w-3.5" /> Xóa
                   </button>
@@ -1353,7 +1353,7 @@ export function Task1ToolkitView({ accent }: Task1ToolkitViewProps) {
                     <button
                       type="button"
                       onClick={() => handleSpeak(`rw-${currentRewrite.id}`, currentRewrite.modelAnswer)}
-                      className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-slate-800 shadow-2xs hover:bg-emerald-100 dark:bg-slate-900 dark:text-slate-100"
+                      className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-slate-800 shadow-2xs hover:bg-emerald-100 dark:hover:bg-emerald-900/60 dark:bg-slate-900 dark:text-slate-100"
                     >
                       <Volume2 className="h-3.5 w-3.5" /> Nghe câu mẫu
                     </button>
@@ -1450,7 +1450,7 @@ export function Task1ToolkitView({ accent }: Task1ToolkitViewProps) {
                               e.stopPropagation();
                               handleSpeak(`fc-${currentCard.id}`, currentCard.example);
                             }}
-                            className="shrink-0 rounded-lg bg-indigo-100 p-2 text-indigo-700 hover:bg-indigo-200 dark:bg-indigo-950 dark:text-indigo-300"
+                            className="shrink-0 rounded-lg bg-indigo-100 p-2 text-indigo-700 hover:bg-indigo-200 dark:hover:bg-indigo-900/60 dark:bg-indigo-950 dark:text-indigo-300"
                             title="Nghe câu ví dụ"
                           >
                             <Volume2 className="h-4 w-4" />
@@ -1480,7 +1480,7 @@ export function Task1ToolkitView({ accent }: Task1ToolkitViewProps) {
                         setFcFlipped(false);
                         setFcIdx((i) => (i + 1) % Math.max(1, flashcardPool.length));
                       }}
-                      className="flex-1 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-extrabold text-amber-800 hover:bg-amber-100 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-300"
+                      className="flex-1 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-extrabold text-amber-800 hover:bg-amber-100 dark:hover:bg-amber-900/60 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-300"
                     >
                       Chưa nhớ rõ · Ôn tiếp
                     </button>

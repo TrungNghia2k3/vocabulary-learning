@@ -299,7 +299,7 @@ export function Dashboard({
                 className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
                   selectedTopic === 'ALL'
                     ? 'border-indigo-500 bg-indigo-600 text-white shadow-xs'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
                 }`}
               >
                 Tất cả chủ đề
@@ -311,7 +311,7 @@ export function Dashboard({
                   className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
                     selectedTopic === t.name
                       ? 'border-indigo-500 bg-indigo-600 text-white shadow-xs'
-                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
                   }`}
                 >
                   <span>{t.name}</span>
@@ -451,7 +451,7 @@ function DeckChip({
       className={`flex flex-col rounded-xl border p-3 text-left transition ${
         active
           ? 'border-indigo-500 bg-indigo-50/70 ring-2 ring-indigo-500/20 dark:border-indigo-400 dark:bg-indigo-950/40'
-          : 'border-slate-200 bg-slate-50/50 hover:border-slate-300 hover:bg-slate-100/70 dark:border-slate-800 dark:bg-slate-800/40 dark:hover:border-slate-700'
+          : 'border-slate-200 bg-slate-50/50 hover:border-slate-300 hover:bg-slate-100/70 dark:hover:bg-slate-700 dark:border-slate-800 dark:bg-slate-800/40 dark:hover:border-slate-700'
       }`}
     >
       <div className="flex w-full items-center justify-between gap-2">

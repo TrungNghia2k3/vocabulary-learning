@@ -1398,7 +1398,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                 className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition ${
                   savedDrawerOpen
                     ? 'border-teal-500 bg-teal-600 text-white'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
                 }`}
               >
                 <BookMarked className="h-3.5 w-3.5" />
@@ -1418,7 +1418,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                 className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                   studioMode === 'live'
                     ? 'bg-white text-teal-700 shadow-xs dark:bg-slate-900 dark:text-teal-300'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-300'
+                    : 'text-slate-600 hover:text-slate-900 dark:hover:text-white dark:text-slate-300'
                 }`}
               >
                 <Globe className="h-3.5 w-3.5" />
@@ -1433,7 +1433,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                 className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                   studioMode === 'deep'
                     ? 'bg-white text-indigo-700 shadow-xs dark:bg-slate-900 dark:text-indigo-300'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-300'
+                    : 'text-slate-600 hover:text-slate-900 dark:hover:text-white dark:text-slate-300'
                 }`}
               >
                 <Sparkles className="h-3.5 w-3.5" />
@@ -1446,8 +1446,8 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
               onClick={() => setSheetSetupOpen((o) => !o)}
               className={`hidden shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition sm:inline-flex ${
                 isSheetConnected
-                  ? 'border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300'
-                  : 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300'
+                  ? 'border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300'
+                  : 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:hover:bg-amber-900/60 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300'
               }`}
             >
               {isSheetConnected ? (
@@ -1469,7 +1469,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
               className={`hidden shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition sm:inline-flex ${
                 savedDrawerOpen
                   ? 'border-teal-500 bg-teal-600 text-white shadow-xs'
-                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
               }`}
             >
               <BookMarked className="h-3.5 w-3.5" />
@@ -1497,7 +1497,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                           : 'border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:border-emerald-800/80 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-950'
                         : active
                           ? 'bg-teal-600 text-white shadow-xs'
-                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
                     }`}
                   >
                     {isSavedChip && <Cloud className="h-3.5 w-3.5" />}
@@ -1538,7 +1538,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                   type="button"
                   onClick={() => loadLiveFeed(liveCategory)}
                   disabled={liveLoading}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                   title="Làm mới bảng tin"
                 >
                   <RefreshCw className={`h-3.5 w-3.5 ${liveLoading ? 'animate-spin' : ''}`} />
@@ -1560,7 +1560,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                   className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap transition ${
                     deepCategory === 'ALL'
                       ? 'bg-indigo-600 text-white shadow-xs'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
                   }`}
                 >
                   Tất cả ({articles.length})
@@ -1573,7 +1573,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                     className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap transition ${
                       deepCategory === cat
                         ? 'bg-indigo-600 text-white shadow-xs'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
                     }`}
                   >
                     {cat} ({count})
@@ -1603,7 +1603,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                   type="button"
                   onClick={goPrevDeep}
                   disabled={filteredDeepArticles.length <= 1}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                   title="Bài trước"
                 >
                   <ChevronLeft className="h-4 w-4" />
@@ -1611,7 +1611,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                 <button
                   type="button"
                   onClick={() => setDeepPickerOpen((o) => !o)}
-                  className="inline-flex h-8 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  className="inline-flex h-8 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                 >
                   <LayoutGrid className="h-3.5 w-3.5" />
                   <span>Danh sách bài</span>
@@ -1625,7 +1625,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                   type="button"
                   onClick={goNextDeep}
                   disabled={filteredDeepArticles.length <= 1}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                   title="Bài tiếp theo"
                 >
                   <ChevronRight className="h-4 w-4" />
@@ -1658,7 +1658,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                       className={`rounded-xl border p-2.5 text-left transition ${
                         art.id === activeDeep.id
                           ? 'border-indigo-500 bg-indigo-50/70 dark:border-indigo-400 dark:bg-indigo-950/40'
-                          : 'border-slate-200 bg-slate-50/50 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-800/40'
+                          : 'border-slate-200 bg-slate-50/50 hover:bg-slate-100 dark:hover:bg-slate-700 dark:border-slate-800 dark:bg-slate-800/40'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2 text-[10px] font-bold">
@@ -1806,7 +1806,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                       saveWebhookConfig('', '');
                       setSheetTestState({ status: 'idle' });
                     }}
-                    className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300"
+                    className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800 dark:border-slate-700 dark:text-slate-300"
                   >
                     Ngắt kết nối
                   </button>
@@ -1851,7 +1851,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                 type="button"
                 onClick={() => void pullSavedWordsFromSheet()}
                 disabled={pullingSheetWords}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-teal-200 bg-white px-3 py-1.5 text-xs font-bold text-teal-700 hover:bg-teal-50 disabled:opacity-50 dark:border-teal-800 dark:bg-slate-800 dark:text-teal-300"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-teal-200 bg-white px-3 py-1.5 text-xs font-bold text-teal-700 hover:bg-teal-50 dark:hover:bg-teal-950/60 disabled:opacity-50 dark:border-teal-800 dark:bg-slate-800 dark:text-teal-300"
                 title="Tải mới nhất từ tab News Vocab trên Google Sheets để đồng bộ giữa điện thoại & máy tính"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${pullingSheetWords ? 'animate-spin' : ''}`} />
@@ -1957,7 +1957,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                           className={`rounded-lg px-1.5 py-0.5 text-[10px] font-bold transition ${
                             isFam
                               ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
-                              : 'bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-950/60 dark:text-amber-300'
+                              : 'bg-amber-50 text-amber-700 hover:bg-amber-100 dark:hover:bg-amber-900/60 dark:bg-amber-950/60 dark:text-amber-300'
                           }`}
                           title={
                             isFam
@@ -2119,7 +2119,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                         <span>{formatRelativeTime(item.publishedAt)}</span>
                       </div>
                     )}
-                    <h3 className="mt-1.5 line-clamp-2 text-sm font-extrabold leading-snug text-slate-900 group-hover:text-teal-700 dark:text-white dark:group-hover:text-teal-300">
+                    <h3 className="mt-1.5 line-clamp-2 text-sm font-extrabold leading-snug text-slate-900 group-hover:text-teal-700 dark:hover:text-teal-300 dark:text-white dark:group-hover:text-teal-300">
                       {item.title}
                     </h3>
                     {item.summary && (
@@ -2169,7 +2169,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                   setSelectedLive(null);
                   setLookup(null);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
               >
                 <ArrowLeft className="h-3.5 w-3.5" /> Danh sách tin
               </button>
@@ -2232,7 +2232,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                 <button
                   type="button"
                   onClick={() => handleCopyText('article-url', selectedLive.url)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 dark:bg-indigo-950/60 dark:text-indigo-300"
                   title="Chép đường link bài báo"
                 >
                   {copiedKey === 'article-url' ? (
@@ -2249,7 +2249,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                   href={selectedLive.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                  className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
                 >
                   <ExternalLink className="h-3.5 w-3.5" /> Bài gốc
                 </a>
@@ -2306,8 +2306,8 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                     wordWiseMode === 'show'
                       ? 'bg-amber-500 text-white shadow-xs hover:bg-amber-600'
                       : wordWiseMode === 'blur'
-                        ? 'bg-amber-100 text-amber-900 ring-1 ring-amber-400 hover:bg-amber-200 dark:bg-amber-950/70 dark:text-amber-200'
-                        : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300'
+                        ? 'bg-amber-100 text-amber-900 ring-1 ring-amber-400 hover:bg-amber-200 dark:hover:bg-amber-900/60 dark:bg-amber-950/70 dark:text-amber-200'
+                        : 'bg-white text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 dark:bg-slate-900 dark:text-slate-300'
                   }`}
                   title="Chuyển 3 nấc Word Wise cho các từ/cụm trong Sổ từ báo chí: Hiện nghĩa nhỏ → Làm mờ tự nhớ → Tắt"
                 >
@@ -2329,7 +2329,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                   className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold transition ${
                     bilingualMode
                       ? 'bg-indigo-600 text-white shadow-xs'
-                      : 'bg-white text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 dark:bg-slate-900 dark:text-slate-200'
+                      : 'bg-white text-slate-700 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-700 dark:hover:text-indigo-300 dark:bg-slate-900 dark:text-slate-200'
                   }`}
                   title="Tự động dịch toàn bộ bài báo sang tiếng Việt để đọc song ngữ Anh - Việt"
                 >
@@ -2343,7 +2343,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                       onClick={() =>
                         setBilingualLayout((l) => (l === 'side-by-side' ? 'stacked' : 'side-by-side'))
                       }
-                      className="hidden items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-700 hover:bg-indigo-100 md:inline-flex dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300"
+                      className="hidden items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 md:inline-flex dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300"
                       title="Đổi bố cục Song ngữ 2 cột hoặc Dưới từng đoạn"
                     >
                       {bilingualLayout === 'side-by-side' ? (
@@ -2362,7 +2362,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                       className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold transition ${
                         blurVi
                           ? 'bg-amber-500 text-white shadow-xs'
-                          : 'bg-white text-slate-600 hover:bg-amber-50 hover:text-amber-700 dark:bg-slate-900 dark:text-slate-300'
+                          : 'bg-white text-slate-600 hover:bg-amber-50 dark:hover:bg-amber-950/60 hover:text-amber-700 dark:hover:text-amber-300 dark:bg-slate-900 dark:text-slate-300'
                       }`}
                       title="Làm mờ bản dịch tiếng Việt — chạm hoặc di chuột vào đoạn để xem nghĩa"
                     >
@@ -2380,7 +2380,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                   className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold transition ${
                     phraseMode
                       ? 'bg-violet-600 text-white shadow-xs'
-                      : 'bg-white text-slate-700 hover:bg-violet-50 hover:text-violet-700 dark:bg-slate-900 dark:text-slate-200'
+                      : 'bg-white text-slate-700 hover:bg-violet-50 dark:hover:bg-violet-950/60 hover:text-violet-700 dark:hover:text-violet-300 dark:bg-slate-900 dark:text-slate-200'
                   }`}
                   title="Bật để chạm từ đầu → chạm từ cuối gom cả cụm từ"
                 >
@@ -2552,7 +2552,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                                 type="button"
                                 onClick={() => handleTranslateParagraph(idx, para, true)}
                                 disabled={translatingIdx === idx}
-                                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-rose-700 shadow-2xs hover:bg-rose-50 dark:bg-slate-800 dark:text-rose-200"
+                                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-rose-700 shadow-2xs hover:bg-rose-50 dark:hover:bg-rose-950/60 dark:bg-slate-800 dark:text-rose-200"
                               >
                                 <RefreshCw className={`h-3 w-3 ${translatingIdx === idx ? 'animate-spin' : ''}`} />
                                 Thử dịch lại
@@ -2600,7 +2600,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                           <button
                             type="button"
                             onClick={() => handleSpeak(pKey, para)}
-                            className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-slate-600 shadow-2xs hover:text-teal-700 dark:bg-slate-800 dark:text-slate-300"
+                            className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-slate-600 shadow-2xs hover:text-teal-700 dark:hover:text-teal-300 dark:bg-slate-800 dark:text-slate-300"
                           >
                             {speakingKey === pKey ? (
                               <>
@@ -2617,7 +2617,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                               type="button"
                               onClick={() => handleTranslateParagraph(idx, para)}
                               disabled={translatingIdx === idx}
-                              className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-slate-600 shadow-2xs hover:text-indigo-700 disabled:opacity-50 dark:bg-slate-800 dark:text-slate-300"
+                              className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-slate-600 shadow-2xs hover:text-indigo-700 dark:hover:text-indigo-300 disabled:opacity-50 dark:bg-slate-800 dark:text-slate-300"
                             >
                               {translatingIdx === idx ? (
                                 <Loader2 className="h-3 w-3 animate-spin" />
@@ -2743,7 +2743,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                     className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold whitespace-nowrap transition ${
                       deepTab === t.id
                         ? 'bg-indigo-600 text-white shadow-xs'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" />
@@ -2766,7 +2766,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                       wordWiseMode === 'show'
                         ? 'bg-amber-500 text-white shadow-xs hover:bg-amber-600'
                         : wordWiseMode === 'blur'
-                          ? 'bg-amber-100 text-amber-900 ring-1 ring-amber-400 hover:bg-amber-200 dark:bg-amber-950/70 dark:text-amber-200'
+                          ? 'bg-amber-100 text-amber-900 ring-1 ring-amber-400 hover:bg-amber-200 dark:hover:bg-amber-900/60 dark:bg-amber-950/70 dark:text-amber-200'
                           : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
                     }`}
                     title="Chuyển 3 nấc Word Wise cho các từ/cụm trong Sổ từ báo chí"
@@ -2931,7 +2931,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                     <button
                       type="button"
                       onClick={() => handleSpeak(pKey, p.en)}
-                      className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-indigo-100 hover:text-indigo-700 dark:bg-slate-800 dark:text-slate-200"
+                      className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 hover:text-indigo-700 dark:hover:text-indigo-300 dark:bg-slate-800 dark:text-slate-200"
                     >
                       {speakingKey === pKey ? (
                         <>
@@ -2990,7 +2990,7 @@ export function NewsView({ articles, allVocab, accent }: NewsViewProps) {
                     <button
                       type="button"
                       onClick={() => speakText(v.word, accent, 0.9)}
-                      className="rounded-xl bg-indigo-50 p-2 text-indigo-600 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300"
+                      className="rounded-xl bg-indigo-50 p-2 text-indigo-600 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 dark:bg-indigo-950/60 dark:text-indigo-300"
                       title="Nghe phát âm"
                     >
                       <Volume2 className="h-4 w-4" />

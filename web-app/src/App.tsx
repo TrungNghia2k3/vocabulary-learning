@@ -577,7 +577,7 @@ export default function App() {
                 className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition ${
                   selectedTopic === 'ALL'
                     ? 'bg-indigo-600 text-white'
-                    : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300'
+                    : 'bg-white text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
                 }`}
               >
                 Tất cả ({deckVocab.length})
@@ -589,7 +589,7 @@ export default function App() {
                   className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition ${
                     selectedTopic === t.name
                       ? 'bg-indigo-600 text-white'
-                      : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300'
+                      : 'bg-white text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
                   }`}
                 >
                   {t.name} ({t.count})

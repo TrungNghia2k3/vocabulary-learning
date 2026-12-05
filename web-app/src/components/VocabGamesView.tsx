@@ -435,7 +435,7 @@ function WordMatchBlitz({
               className={`rounded-lg px-2.5 py-1 text-xs font-bold transition disabled:opacity-40 ${
                 pairCount === cnt
                   ? 'bg-indigo-600 text-white shadow-2xs'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
               }`}
             >
               {cnt} cặp
@@ -538,7 +538,7 @@ function WordMatchBlitz({
                 type="button"
                 onClick={() => startRound()}
                 title="Đổi ván mới"
-                className="rounded-lg bg-slate-100 p-1.5 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
+                className="rounded-lg bg-slate-100 p-1.5 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
               </button>
@@ -594,8 +594,8 @@ function WordMatchBlitz({
                         : isSelected
                           ? 'scale-[1.03] border-indigo-500 bg-indigo-50 text-indigo-950 shadow-md ring-4 ring-indigo-500/20 dark:border-indigo-400 dark:bg-indigo-950/60 dark:text-white'
                           : tile.side === 'en'
-                            ? 'border-indigo-100 bg-white text-slate-900 shadow-2xs hover:border-indigo-300 hover:bg-indigo-50/40 dark:border-slate-800 dark:bg-slate-900 dark:text-white dark:hover:border-indigo-700'
-                            : 'border-emerald-100 bg-emerald-50/35 text-slate-800 shadow-2xs hover:border-emerald-300 hover:bg-emerald-50/80 dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-100 dark:hover:border-emerald-700'
+                            ? 'border-indigo-100 bg-white text-slate-900 shadow-2xs hover:border-indigo-300 hover:bg-indigo-50/40 dark:hover:bg-indigo-950/60 dark:border-slate-800 dark:bg-slate-900 dark:text-white dark:hover:border-indigo-700'
+                            : 'border-emerald-100 bg-emerald-50/35 text-slate-800 shadow-2xs hover:border-emerald-300 hover:bg-emerald-50/80 dark:hover:bg-emerald-950/60 dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-100 dark:hover:border-emerald-700'
                   }`}
                 >
                   <span
@@ -670,7 +670,7 @@ function WordMatchBlitz({
               <button
                 type="button"
                 onClick={() => startRound(roundItems)}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-xs font-extrabold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-900 dark:bg-indigo-950/60 dark:text-indigo-300"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-xs font-extrabold text-indigo-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 dark:border-indigo-900 dark:bg-indigo-950/60 dark:text-indigo-300"
               >
                 <RefreshCw className="h-4 w-4" /> Chơi lại đúng bộ này (Phá kỷ lục!)
               </button>
@@ -730,7 +730,7 @@ function WordMatchBlitz({
                         className={`inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold transition ${
                           isLearned
                             ? 'bg-emerald-600 text-white'
-                            : 'bg-white text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 dark:bg-slate-900 dark:text-slate-300'
+                            : 'bg-white text-slate-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 hover:text-emerald-700 dark:hover:text-emerald-300 dark:bg-slate-900 dark:text-slate-300'
                         }`}
                       >
                         <Check className="h-3 w-3" /> {isLearned ? 'Đã thuộc' : 'Thuộc'}
@@ -1240,7 +1240,7 @@ function VocabDungeonRpg({
                   type="button"
                   disabled={usedFiftyFifty || selectedOpt !== null}
                   onClick={handleUseFiftyFifty}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-700 transition hover:bg-indigo-50 hover:text-indigo-700 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-700 transition hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-700 dark:hover:text-indigo-300 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                 >
                   <Shield className="h-3.5 w-3.5" /> 50/50
                 </button>
@@ -1248,7 +1248,7 @@ function VocabDungeonRpg({
                   type="button"
                   disabled={usedHint || selectedOpt !== null}
                   onClick={handleUseHint}
-                  className="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-800 transition hover:bg-amber-100 disabled:opacity-40 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300"
+                  className="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-800 transition hover:bg-amber-100 dark:hover:bg-amber-900/60 disabled:opacity-40 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300"
                 >
                   <Lightbulb className="h-3.5 w-3.5" /> Gợi ý
                 </button>
@@ -1266,7 +1266,7 @@ function VocabDungeonRpg({
                     <button
                       type="button"
                       onClick={() => speakText(question.target.word, accent)}
-                      className="rounded-xl bg-indigo-50 p-2 text-indigo-600 hover:bg-indigo-100 dark:bg-indigo-950 dark:text-indigo-300"
+                      className="rounded-xl bg-indigo-50 p-2 text-indigo-600 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 dark:bg-indigo-950 dark:text-indigo-300"
                     >
                       <Volume2 className="h-5 w-5" />
                     </button>
@@ -1341,7 +1341,7 @@ function VocabDungeonRpg({
                 const label = question.kind === 'vi-to-en' ? opt.word : shortMeaning(opt.meaning);
 
                 let cls =
-                  'border-slate-200 bg-slate-50/70 text-slate-900 hover:border-violet-400 hover:bg-violet-50/40 dark:border-slate-700 dark:bg-slate-800/60 dark:text-white';
+                  'border-slate-200 bg-slate-50/70 text-slate-900 hover:border-violet-400 hover:bg-violet-50/40 dark:hover:bg-violet-950/60 dark:border-slate-700 dark:bg-slate-800/60 dark:text-white';
                 if (selectedOpt !== null) {
                   if (isCorrect) {
                     cls =
@@ -1407,7 +1407,7 @@ function VocabDungeonRpg({
               <button
                 type="button"
                 onClick={() => startBattle(stageIdx)}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-extrabold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-extrabold text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
               >
                 <RotateCcw className="h-4 w-4" />{' '}
                 {phase === 'win' ? 'Đánh lại ải này' : '🔥 Thử lại phục thù!'}
@@ -1451,7 +1451,7 @@ function VocabDungeonRpg({
                     <button
                       type="button"
                       onClick={() => speakText(w.word, accent)}
-                      className="rounded-lg bg-amber-100 p-1.5 text-amber-800 hover:bg-amber-200 dark:bg-amber-900 dark:text-amber-200"
+                      className="rounded-lg bg-amber-100 p-1.5 text-amber-800 hover:bg-amber-200 dark:hover:bg-amber-900/60 dark:bg-amber-900 dark:text-amber-200"
                     >
                       <Volume2 className="h-3.5 w-3.5" />
                     </button>
@@ -1478,7 +1478,7 @@ function VocabDungeonRpg({
                       className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition ${
                         isLearned
                           ? 'border-emerald-500 bg-emerald-600 text-white'
-                          : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-400 hover:bg-emerald-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                          : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
                       }`}
                     >
                       <Check className="h-3 w-3" />

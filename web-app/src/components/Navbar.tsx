@@ -162,7 +162,7 @@ export function Navbar({
               className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
                 activeProfile.isCloud
                   ? 'border-indigo-200 bg-indigo-50/80 text-indigo-800 hover:bg-indigo-100/80 dark:border-indigo-800/80 dark:bg-indigo-950/50 dark:text-indigo-200 dark:hover:bg-indigo-950'
-                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
               }`}
             >
               {activeProfile.isCloud ? (
@@ -203,7 +203,7 @@ export function Navbar({
                       className={`rounded-lg py-1 text-xs font-bold transition ${
                         accent === 'en-GB'
                           ? 'bg-white text-indigo-700 shadow-2xs dark:bg-slate-800 dark:text-indigo-300'
-                          : 'text-slate-600 hover:text-slate-900 dark:text-slate-400'
+                          : 'text-slate-600 hover:text-slate-900 dark:hover:text-white dark:text-slate-400'
                       }`}
                     >
                       🇬🇧 Phiên âm Anh (UK)
@@ -214,7 +214,7 @@ export function Navbar({
                       className={`rounded-lg py-1 text-xs font-bold transition ${
                         accent === 'en-US'
                           ? 'bg-white text-indigo-700 shadow-2xs dark:bg-slate-800 dark:text-indigo-300'
-                          : 'text-slate-600 hover:text-slate-900 dark:text-slate-400'
+                          : 'text-slate-600 hover:text-slate-900 dark:hover:text-white dark:text-slate-400'
                       }`}
                     >
                       🇺🇸 Phiên âm Mỹ (US)
@@ -282,7 +282,7 @@ export function Navbar({
                           className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold transition ${
                             isPreviewing
                               ? 'bg-indigo-600 text-white shadow-2xs'
-                              : 'border border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:text-indigo-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                              : 'border border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:text-indigo-700 dark:hover:text-indigo-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
                           }`}
                           title="Nghe thử giọng này"
                         >

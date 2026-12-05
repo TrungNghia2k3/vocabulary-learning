@@ -776,7 +776,7 @@ export function IeltsSpeakingView({ items, accent }: IeltsSpeakingViewProps) {
                 className={`rounded-full px-3 py-1 text-xs font-bold transition ${
                   filter === f.id
                     ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
                 }`}
               >
                 {f.label}
@@ -818,7 +818,7 @@ export function IeltsSpeakingView({ items, accent }: IeltsSpeakingViewProps) {
                   className={`flex w-full flex-col rounded-xl border p-2.5 text-left transition ${
                     active
                       ? 'border-indigo-500 bg-indigo-50/80 ring-2 ring-indigo-500/15 dark:border-indigo-400 dark:bg-indigo-950/40'
-                      : 'border-slate-200/80 bg-slate-50/40 hover:border-slate-300 hover:bg-slate-100/70 dark:border-slate-800 dark:bg-slate-800/30'
+                      : 'border-slate-200/80 bg-slate-50/40 hover:border-slate-300 hover:bg-slate-100/70 dark:hover:bg-slate-700 dark:border-slate-800 dark:bg-slate-800/30'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -883,7 +883,7 @@ export function IeltsSpeakingView({ items, accent }: IeltsSpeakingViewProps) {
                     stopAllPlayback();
                     speakText(activeItem.question, accent, rate);
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-xs font-bold text-indigo-600 shadow-xs hover:bg-indigo-50 dark:bg-slate-800 dark:text-indigo-300"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-xs font-bold text-indigo-600 shadow-xs hover:bg-indigo-50 dark:hover:bg-indigo-950/60 dark:bg-slate-800 dark:text-indigo-300"
                 >
                   <Volume2 className="h-4 w-4" /> Nghe câu hỏi
                 </button>
@@ -892,7 +892,7 @@ export function IeltsSpeakingView({ items, accent }: IeltsSpeakingViewProps) {
                   className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold shadow-xs transition ${
                     isMastered
                       ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                      : 'bg-white text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 dark:bg-slate-800 dark:text-slate-300'
+                      : 'bg-white text-slate-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 hover:text-emerald-700 dark:hover:text-emerald-300 dark:bg-slate-800 dark:text-slate-300'
                   }`}
                 >
                   <CheckCircle2 className="h-4 w-4" />
@@ -986,7 +986,7 @@ export function IeltsSpeakingView({ items, accent }: IeltsSpeakingViewProps) {
                 ) : (
                   <button
                     onClick={() => startAutoShadowing(0, true)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                   >
                     <Play className="h-3.5 w-3.5" /> Nghe liền mạch cả bài
                   </button>
@@ -995,7 +995,7 @@ export function IeltsSpeakingView({ items, accent }: IeltsSpeakingViewProps) {
                 {playbackMode !== 'idle' && (
                   <button
                     onClick={stopAllPlayback}
-                    className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-2.5 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300"
+                    className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-2.5 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 dark:hover:bg-rose-900/60 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300"
                   >
                     <Square className="h-3 w-3" /> Dừng
                   </button>
@@ -1004,7 +1004,7 @@ export function IeltsSpeakingView({ items, accent }: IeltsSpeakingViewProps) {
 
               <button
                 onClick={() => copyWithFeedback('full-answer', activeItem.answer)}
-                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300"
+                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800 dark:border-slate-700 dark:text-slate-300"
               >
                 {copiedKey === 'full-answer' ? (
                   <>
@@ -1030,7 +1030,7 @@ export function IeltsSpeakingView({ items, accent }: IeltsSpeakingViewProps) {
                     className={`rounded-lg px-2 py-1 text-[11px] font-bold transition ${
                       rate === r
                         ? 'bg-indigo-600 text-white'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
                     }`}
                   >
                     {r}x
@@ -1048,7 +1048,7 @@ export function IeltsSpeakingView({ items, accent }: IeltsSpeakingViewProps) {
                     className={`rounded-lg px-2 py-1 text-[11px] font-bold transition ${
                       pauseSeconds === sec
                         ? 'bg-amber-500 text-white'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
                     }`}
                   >
                     {sec}s
@@ -1074,7 +1074,7 @@ export function IeltsSpeakingView({ items, accent }: IeltsSpeakingViewProps) {
                       className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold transition ${
                         scriptMode === m.id
                           ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
                       }`}
                     >
                       <Icon className="h-3 w-3" /> {m.label}
@@ -1121,7 +1121,7 @@ export function IeltsSpeakingView({ items, accent }: IeltsSpeakingViewProps) {
                   className={`group cursor-pointer rounded-2xl border p-3.5 transition ${
                     isSelected
                       ? 'border-indigo-500 bg-indigo-50/70 shadow-xs ring-2 ring-indigo-500/15 dark:border-indigo-400 dark:bg-indigo-950/35'
-                      : 'border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50/70 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-800'
+                      : 'border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50/70 dark:hover:bg-slate-800 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-800'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -1132,7 +1132,7 @@ export function IeltsSpeakingView({ items, accent }: IeltsSpeakingViewProps) {
                             ? 'animate-pulse bg-indigo-600 text-white'
                             : isSelected
                               ? 'bg-indigo-600 text-white'
-                              : 'bg-slate-100 text-slate-500 group-hover:bg-indigo-100 group-hover:text-indigo-700 dark:bg-slate-800 dark:text-slate-400'
+                              : 'bg-slate-100 text-slate-500 group-hover:bg-indigo-100 dark:hover:bg-indigo-900/60 group-hover:text-indigo-700 dark:hover:text-indigo-300 dark:bg-slate-800 dark:text-slate-400'
                         }`}
                       >
                         {idx + 1}
@@ -1184,7 +1184,7 @@ export function IeltsSpeakingView({ items, accent }: IeltsSpeakingViewProps) {
                         className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold transition ${
                           isPlayingThis
                             ? 'bg-indigo-600 text-white'
-                            : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950 dark:text-indigo-300'
+                            : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 dark:bg-indigo-950 dark:text-indigo-300'
                         }`}
                       >
                         <Volume2 className="h-3.5 w-3.5" />
@@ -1204,7 +1204,7 @@ export function IeltsSpeakingView({ items, accent }: IeltsSpeakingViewProps) {
                         className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold transition ${
                           isLoopingThis
                             ? 'bg-amber-500 text-white hover:bg-amber-600'
-                            : 'bg-slate-100 text-slate-600 hover:bg-amber-100 hover:text-amber-800 dark:bg-slate-800 dark:text-slate-300'
+                            : 'bg-slate-100 text-slate-600 hover:bg-amber-100 dark:hover:bg-amber-900/60 hover:text-amber-800 dark:hover:text-amber-300 dark:bg-slate-800 dark:text-slate-300'
                         }`}
                       >
                         {isLoopingThis ? (
@@ -1226,7 +1226,7 @@ export function IeltsSpeakingView({ items, accent }: IeltsSpeakingViewProps) {
                           startSttCheck('sentence');
                         }}
                         title="Nói câu này để kiểm tra độ khớp từng từ"
-                        className="rounded-xl bg-slate-100 p-1.5 text-slate-600 hover:bg-emerald-100 hover:text-emerald-700 dark:bg-slate-800 dark:text-slate-300"
+                        className="rounded-xl bg-slate-100 p-1.5 text-slate-600 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 hover:text-emerald-700 dark:hover:text-emerald-300 dark:bg-slate-800 dark:text-slate-300"
                       >
                         <Mic className="h-3.5 w-3.5" />
                       </button>
@@ -1281,7 +1281,7 @@ export function IeltsSpeakingView({ items, accent }: IeltsSpeakingViewProps) {
                       URL.revokeObjectURL(recordingUrl);
                       setRecordingUrl(null);
                     }}
-                    className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-semibold text-slate-500 hover:bg-slate-50 dark:border-slate-700"
+                    className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-semibold text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 dark:border-slate-700"
                   >
                     <Trash2 className="h-3.5 w-3.5" /> Xóa bản thu
                   </button>
@@ -1342,7 +1342,7 @@ export function IeltsSpeakingView({ items, accent }: IeltsSpeakingViewProps) {
                     </button>
                     <button
                       onClick={() => startSttCheck('full')}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-100 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300"
                     >
                       <Mic className="h-3.5 w-3.5" /> Nói cả bài
                     </button>
@@ -1359,7 +1359,7 @@ export function IeltsSpeakingView({ items, accent }: IeltsSpeakingViewProps) {
                 {sttTranscript && !isListeningStt && (
                   <button
                     onClick={() => setSttTranscript('')}
-                    className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-semibold text-slate-500 hover:bg-slate-50 dark:border-slate-700"
+                    className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-semibold text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 dark:border-slate-700"
                   >
                     <RotateCcw className="h-3.5 w-3.5" /> Xóa
                   </button>
@@ -1415,7 +1415,7 @@ export function IeltsSpeakingView({ items, accent }: IeltsSpeakingViewProps) {
                     activeIdxInVisible > 0 ? activeIdxInVisible - 1 : visibleItems.length - 1;
                   setSelectedId(visibleItems[prevIdx].id);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
               >
                 <ChevronLeft className="h-4 w-4" /> Câu hỏi trước
               </button>

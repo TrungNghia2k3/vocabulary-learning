@@ -400,7 +400,7 @@ export function StoryWeaverGame({
           title="Chạm để nghe phát âm"
           className="group mx-0.5 inline align-baseline"
         >
-          <ruby className="rounded-md bg-amber-100/90 px-1.5 py-0.5 font-black text-amber-950 underline decoration-amber-400 decoration-2 underline-offset-2 transition hover:bg-amber-200 dark:bg-amber-950/80 dark:text-amber-200">
+          <ruby className="rounded-md bg-amber-100/90 px-1.5 py-0.5 font-black text-amber-950 underline decoration-amber-400 decoration-2 underline-offset-2 transition hover:bg-amber-200 dark:hover:bg-amber-900/60 dark:bg-amber-950/80 dark:text-amber-200">
             {matched}
             {glossStage !== 'off' && (
               <rt
@@ -441,7 +441,7 @@ export function StoryWeaverGame({
             className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-xs font-extrabold whitespace-nowrap transition ${
               genreFilter === 'all'
                 ? 'bg-slate-900 text-white shadow-2xs dark:bg-white dark:text-slate-900'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
             }`}
           >
             📚 Tất cả ({STORY_TEMPLATES.length})
@@ -460,7 +460,7 @@ export function StoryWeaverGame({
               className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap transition ${
                 genreFilter === g.id
                   ? 'bg-amber-500 text-white shadow-2xs'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
               }`}
             >
               <span>{g.emoji}</span>
@@ -475,7 +475,7 @@ export function StoryWeaverGame({
           <button
             type="button"
             onClick={() => setPickerOpen((o) => !o)}
-            className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-left transition hover:border-amber-400 hover:bg-amber-50/40 dark:border-slate-700 dark:bg-slate-800/50"
+            className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-left transition hover:border-amber-400 hover:bg-amber-50/40 dark:hover:bg-amber-950/60 dark:border-slate-700 dark:bg-slate-800/50"
           >
             <span className="text-xl">{activeStory.emoji}</span>
             <div className="min-w-0 flex-1">
@@ -507,7 +507,7 @@ export function StoryWeaverGame({
             <button
               type="button"
               onClick={handlePrevStory}
-              className="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+              className="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
               title="Truyện trước"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -515,7 +515,7 @@ export function StoryWeaverGame({
             <button
               type="button"
               onClick={handleNextStory}
-              className="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+              className="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
               title="Truyện tiếp theo"
             >
               <ChevronRight className="h-4 w-4" />
@@ -530,7 +530,7 @@ export function StoryWeaverGame({
             <button
               type="button"
               onClick={() => setPickerOpen((o) => !o)}
-              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-xs font-extrabold text-slate-700 hover:bg-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-xs font-extrabold text-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
             >
               <Library className="h-3.5 w-3.5" /> Kho 300 ({totalReadStories} ✓)
             </button>
@@ -595,7 +595,7 @@ export function StoryWeaverGame({
                       className={`flex items-start gap-2.5 rounded-xl border p-2.5 text-left transition ${
                         isSel
                           ? 'border-amber-500 bg-amber-50/80 ring-2 ring-amber-500/20 dark:border-amber-400 dark:bg-amber-950/40'
-                          : 'border-slate-200 bg-white hover:border-amber-300 hover:bg-amber-50/30 dark:border-slate-800 dark:bg-slate-900'
+                          : 'border-slate-200 bg-white hover:border-amber-300 hover:bg-amber-50/30 dark:hover:bg-amber-950/60 dark:border-slate-800 dark:bg-slate-900'
                       }`}
                     >
                       <span className="mt-0.5 text-lg">{st.emoji}</span>
@@ -663,7 +663,7 @@ export function StoryWeaverGame({
             <button
               type="button"
               onClick={() => setWordSeed((s) => s + 1)}
-              className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 font-bold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-900 dark:bg-indigo-950/60 dark:text-indigo-300"
+              className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 font-bold text-indigo-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 dark:border-indigo-900 dark:bg-indigo-950/60 dark:text-indigo-300"
             >
               <RefreshCw className="h-3 w-3" /> Đổi từ cài
             </button>
@@ -750,7 +750,7 @@ export function StoryWeaverGame({
               <button
                 type="button"
                 onClick={handleMarkRepeatRead}
-                className="inline-flex items-center gap-1 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-extrabold text-emerald-700 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
+                className="inline-flex items-center gap-1 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-extrabold text-emerald-700 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
               >
                 <Sparkles className="h-3.5 w-3.5" /> Đọc xong lần #{activeReadCount + 1} (+15 XP)
               </button>
@@ -787,7 +787,7 @@ export function StoryWeaverGame({
                     className={`rounded-xl border-2 px-3 py-1.5 text-xs font-extrabold transition active:scale-95 ${
                       alreadyUsed
                         ? 'border-emerald-200 bg-emerald-50 text-emerald-600 line-through opacity-50 dark:border-emerald-900 dark:bg-emerald-950/30'
-                        : 'border-indigo-200 bg-white text-slate-900 shadow-2xs hover:border-indigo-500 hover:bg-indigo-50 dark:border-indigo-800 dark:bg-slate-900 dark:text-white'
+                        : 'border-indigo-200 bg-white text-slate-900 shadow-2xs hover:border-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 dark:border-indigo-800 dark:bg-slate-900 dark:text-white'
                     }`}
                   >
                     {w.word}
@@ -942,7 +942,7 @@ export function StoryWeaverGame({
                       className={`inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold transition ${
                         isLearned
                           ? 'bg-emerald-600 text-white'
-                          : 'bg-white text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 dark:bg-slate-900 dark:text-slate-300'
+                          : 'bg-white text-slate-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 hover:text-emerald-700 dark:hover:text-emerald-300 dark:bg-slate-900 dark:text-slate-300'
                       }`}
                     >
                       <Check className="h-3 w-3" /> {isLearned ? 'Đã thuộc' : 'Thuộc'}
