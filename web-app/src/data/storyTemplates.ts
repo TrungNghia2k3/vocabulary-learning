@@ -16,6 +16,8 @@ import { BATCH6_BRIDGES, BATCH6_STORIES } from './stories/batch6_verb1';
 import { BATCH7_BRIDGES, BATCH7_STORIES } from './stories/batch7_verb2';
 import { BATCH8_BRIDGES, BATCH8_STORIES } from './stories/batch8_adj1';
 import { BATCH9_BRIDGES, BATCH9_STORIES } from './stories/batch9_adj2';
+import { BATCH10_BRIDGES, BATCH10_STORIES } from './stories/batch10_ci_new1';
+import { BATCH11_BRIDGES, BATCH11_STORIES } from './stories/batch11_ci_new2';
 
 export { STORY_TOPICS };
 export type { StoryBridge, StoryDeckId, StoryTemplate, StoryTopicId, StoryTopicMeta };
@@ -30,6 +32,8 @@ const BRIDGES_BY_TOPIC: Record<StoryTopicId, StoryBridge[]> = {
   ...BATCH7_BRIDGES,
   ...BATCH8_BRIDGES,
   ...BATCH9_BRIDGES,
+  ...BATCH10_BRIDGES,
+  ...BATCH11_BRIDGES,
 };
 
 const ALL_RAW_STORIES: RawStoryEntry[] = [
@@ -42,6 +46,8 @@ const ALL_RAW_STORIES: RawStoryEntry[] = [
   ...BATCH7_STORIES,
   ...BATCH8_STORIES,
   ...BATCH9_STORIES,
+  ...BATCH10_STORIES,
+  ...BATCH11_STORIES,
 ];
 
 const DECK_BY_TOPIC = new Map<StoryTopicId, StoryDeckId>(

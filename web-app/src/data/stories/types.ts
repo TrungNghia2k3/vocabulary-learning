@@ -16,6 +16,12 @@ export type StoryTopicId =
   | 'Electric / Mechanic'
   | 'Nature / Weather & Environment'
   | 'Emotions / Personality & Relationships'
+  | 'Home & Daily Living'
+  | 'Clothing & Appearance'
+  | 'Food & Drinks'
+  | 'Transport & Public Places'
+  | 'Health, Body & Medical'
+  | 'Office, Study & Personal Finance'
   // Verb (10)
   | 'Daily Actions & Routine'
   | 'Communication & Speaking'
@@ -185,6 +191,54 @@ export const STORY_TOPICS: StoryTopicMeta[] = [
     labelVi: 'Cảm xúc & Mối quan hệ',
     shortLabel: 'Emotions & Life',
     description: 'Tâm sự, tính cách, bạn bè, gia đình & người cố vấn',
+  },
+  {
+    id: 'Home & Daily Living',
+    deck: 'Comprehensible Input',
+    emoji: '🏡',
+    labelVi: 'Không gian sống & Sinh hoạt',
+    shortLabel: 'Home & Living',
+    description: 'Phòng khách, sân vườn, dọn dẹp, giặt giũ & sửa chữa nhà',
+  },
+  {
+    id: 'Clothing & Appearance',
+    deck: 'Comprehensible Input',
+    emoji: '👗',
+    labelVi: 'Trang phục & Ngoại hình',
+    shortLabel: 'Clothing',
+    description: 'Quần áo, giày dép, phụ kiện, chất liệu vải & họa tiết',
+  },
+  {
+    id: 'Food & Drinks',
+    deck: 'Comprehensible Input',
+    emoji: '🥗',
+    labelVi: 'Ẩm thực & Thực phẩm',
+    shortLabel: 'Food & Drinks',
+    description: 'Rau củ quả, thịt hải sản, đồ uống, tráng miệng & động từ nấu nướng',
+  },
+  {
+    id: 'Transport & Public Places',
+    deck: 'Comprehensible Input',
+    emoji: '✈️',
+    labelVi: 'Di chuyển & Địa điểm công cộng',
+    shortLabel: 'Transport & Places',
+    description: 'Phương tiện, bộ phận xe, sân bay, du lịch & địa điểm công cộng',
+  },
+  {
+    id: 'Health, Body & Medical',
+    deck: 'Comprehensible Input',
+    emoji: '🩺',
+    labelVi: 'Sức khỏe, Cơ thể & Y tế',
+    shortLabel: 'Health & Medical',
+    description: 'Bộ phận cơ thể, triệu chứng bệnh, chấn thương & dụng cụ y tế',
+  },
+  {
+    id: 'Office, Study & Personal Finance',
+    deck: 'Comprehensible Input',
+    emoji: '💳',
+    labelVi: 'Văn phòng, Học tập & Tài chính',
+    shortLabel: 'Office & Finance',
+    description: 'Văn phòng phẩm, ngân hàng, tiền tệ, trường học & học tập',
   },
 
   // ---- VERB (10) ----
