@@ -741,7 +741,7 @@ export function IeltsTask1View({ items, examples, accent }: IeltsTask1ViewProps)
                   value={pickerSearch}
                   onChange={(e) => setPickerSearch(e.target.value)}
                   placeholder="Tìm nhanh đề bài theo tiêu đề hoặc dạng biểu đồ..."
-                  className="w-full rounded-xl border border-slate-200 bg-white py-1.5 pr-8 pl-8 text-xs outline-none focus:border-emerald-500 dark:border-slate-700 dark:bg-slate-900"
+                  className="w-full rounded-xl border border-slate-200 bg-white py-1.5 pr-8 pl-8 text-xs outline-none focus:border-emerald-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400"
                 />
                 {pickerSearch && (
                   <button
@@ -902,7 +902,7 @@ export function IeltsTask1View({ items, examples, accent }: IeltsTask1ViewProps)
                   value={exampleSearch}
                   onChange={(e) => setExampleSearch(e.target.value)}
                   placeholder="Tìm mẫu câu Example..."
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pr-3 pl-9 text-xs outline-none focus:border-indigo-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pr-3 pl-9 text-xs outline-none focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
                 />
               </div>
             </div>
@@ -1469,7 +1469,7 @@ export function IeltsTask1View({ items, examples, accent }: IeltsTask1ViewProps)
                         value={drafts[part] || ''}
                         onChange={(e) => updateDraft(part, e.target.value)}
                         placeholder={`Viết phần ${part} dựa trên hình ảnh đề bài...`}
-                        className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm leading-relaxed outline-none focus:border-indigo-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:focus:border-indigo-400"
+                        className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm leading-relaxed outline-none focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-indigo-400"
                       />
 
                       {isRevealed && modelSection && (

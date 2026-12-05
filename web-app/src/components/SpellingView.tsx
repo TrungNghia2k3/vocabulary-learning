@@ -134,7 +134,7 @@ export function SpellingView({ items, accent, onMarkLearned }: SpellingViewProps
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Nhập từ tiếng Anh rồi nhấn Enter..."
-            className="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-center text-lg font-semibold outline-none focus:border-indigo-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800"
+            className="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-center text-lg font-semibold outline-none focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
           />
 
           {checked !== 'idle' && (

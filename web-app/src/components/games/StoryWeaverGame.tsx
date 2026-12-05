@@ -548,7 +548,7 @@ export function StoryWeaverGame({
                   value={pickerSearch}
                   onChange={(e) => setPickerSearch(e.target.value)}
                   placeholder="Tìm theo tên truyện (Anh/Việt) hoặc số thứ tự (#1..#300)..."
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-3 pl-9 text-base outline-none focus:border-amber-500 focus:bg-white sm:text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-3 pl-9 text-base outline-none focus:border-amber-500 focus:bg-white dark:focus:bg-slate-900 sm:text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                 />
               </div>
               <div className="flex items-center gap-1">

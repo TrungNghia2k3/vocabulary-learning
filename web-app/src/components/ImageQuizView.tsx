@@ -680,7 +680,7 @@ export function ImageQuizView({
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Gõ từ tiếng Anh bạn đoán rồi nhấn Enter..."
-                className="w-full rounded-2xl border-2 border-slate-200 bg-slate-50 px-4 py-3.5 text-center text-lg font-bold outline-none transition focus:border-indigo-500 focus:bg-white disabled:opacity-75 dark:border-slate-700 dark:bg-slate-800 dark:focus:border-indigo-400"
+                className="w-full rounded-2xl border-2 border-slate-200 bg-slate-50 px-4 py-3.5 text-center text-lg font-bold outline-none transition focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 disabled:opacity-75 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-indigo-400"
               />
 
               {status === 'idle' ? (

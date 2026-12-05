@@ -935,7 +935,7 @@ export function IeltsTask2View({ prompts, formats, accent }: IeltsTask2ViewProps
                       value={pickerSearch}
                       onChange={(e) => setPickerSearch(e.target.value)}
                       placeholder="Tìm đề Task 2 theo chủ đề hoặc dạng đề..."
-                      className="w-full rounded-xl border border-slate-200 bg-white py-1.5 pr-8 pl-8 text-xs outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-900"
+                      className="w-full rounded-xl border border-slate-200 bg-white py-1.5 pr-8 pl-8 text-xs outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400"
                     />
                     {pickerSearch && (
                       <button
@@ -1062,7 +1062,7 @@ export function IeltsTask2View({ prompts, formats, accent }: IeltsTask2ViewProps
                   value={formatSearch}
                   onChange={(e) => setFormatSearch(e.target.value)}
                   placeholder="Tìm mẫu câu, từ nối trong khung..."
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pr-3 pl-8 text-xs outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-800"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pr-3 pl-8 text-xs outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
                 />
               </div>
             </div>
@@ -1347,7 +1347,7 @@ export function IeltsTask2View({ prompts, formats, accent }: IeltsTask2ViewProps
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Tìm cụm từ tiếng Anh hoặc nghĩa tiếng Việt trong đề này..."
-                    className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pr-4 pl-10 text-sm outline-none focus:border-indigo-500 dark:border-slate-800 dark:bg-slate-900"
+                    className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pr-4 pl-10 text-sm outline-none focus:border-indigo-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400"
                   />
                 </div>
 
@@ -1786,7 +1786,7 @@ export function IeltsTask2View({ prompts, formats, accent }: IeltsTask2ViewProps
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder="Lọc cụm từ nhanh..."
-                        className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pr-3 pl-8 text-xs outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-800"
+                        className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pr-3 pl-8 text-xs outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
                       />
                     </div>
 
@@ -2012,9 +2012,9 @@ export function IeltsTask2View({ prompts, formats, accent }: IeltsTask2ViewProps
                         onFocus={() => setActiveField(part.id)}
                         onChange={(e) => updateDraft(part.id, e.target.value)}
                         placeholder={part.hint}
-                        className={`w-full rounded-xl border p-3 text-sm leading-relaxed outline-none transition ${
+                        className={`w-full rounded-xl border p-3 text-sm leading-relaxed text-slate-900 outline-none transition dark:text-slate-100 dark:placeholder:text-slate-400 ${
                           isFocused
-                            ? 'border-indigo-500 bg-white ring-2 ring-indigo-500/15 dark:border-indigo-400 dark:bg-slate-800'
+                            ? 'border-indigo-500 bg-white ring-2 ring-indigo-500/15 dark:border-indigo-400 dark:bg-slate-900'
                             : 'border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/70'
                         }`}
                       />

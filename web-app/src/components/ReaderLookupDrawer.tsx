@@ -249,7 +249,7 @@ export function ReaderLookupDrawer({
                   value={editedMeaning}
                   onChange={(e) => setEditedMeaning(e.target.value)}
                   placeholder="Nhập hoặc chỉnh sửa bản dịch tiếng Việt..."
-                  className="mt-1 w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[16px] leading-relaxed font-semibold text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  className="mt-1 w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[16px] leading-relaxed font-semibold text-slate-900 focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                 />
               ) : (
                 <input
@@ -257,7 +257,7 @@ export function ReaderLookupDrawer({
                   value={editedMeaning}
                   onChange={(e) => setEditedMeaning(e.target.value)}
                   placeholder="Nhập hoặc chỉnh sửa nghĩa tiếng Việt..."
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-[16px] font-bold text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-[16px] font-bold text-slate-900 focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                 />
               )}
             </div>

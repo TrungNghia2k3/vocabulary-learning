@@ -791,7 +791,7 @@ export function IeltsSpeakingView({ items, accent }: IeltsSpeakingViewProps) {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Tìm câu hỏi hoặc từ trong bài nói..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pr-3 pl-8 text-xs outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-800"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pr-3 pl-8 text-xs outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
             />
           </div>
         </div>

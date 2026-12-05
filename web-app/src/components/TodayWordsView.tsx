@@ -172,7 +172,7 @@ export function TodayWordsView({
                   max={validItems.length}
                   value={startIdx}
                   onChange={(e) => setStartIdx(Number(e.target.value))}
-                  className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                  className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
                 />
               </div>
               <div>
@@ -183,7 +183,7 @@ export function TodayWordsView({
                   max={validItems.length}
                   value={endIdx}
                   onChange={(e) => setEndIdx(Number(e.target.value))}
-                  className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                  className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
                 />
               </div>
             </div>
@@ -400,7 +400,7 @@ export function TodayWordsView({
               value={writeInput}
               onChange={(e) => setWriteInput(e.target.value)}
               placeholder="Gõ lại từ tiếng Anh..."
-              className="w-full rounded-xl border border-slate-300 px-4 py-3 text-center text-base font-semibold outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-800"
+              className="w-full rounded-xl border border-slate-300 px-4 py-3 text-center text-base font-semibold outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
             />
             {writeResult !== 'idle' && (
               <div

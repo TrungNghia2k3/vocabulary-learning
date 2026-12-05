@@ -93,7 +93,7 @@ export function BrowseView({
               setPage(1);
             }}
             placeholder="Tìm từ tiếng Anh, nghĩa tiếng Việt, đồng nghĩa, ví dụ..."
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-3 pl-9 text-sm outline-none focus:border-indigo-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:focus:border-indigo-400"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-3 pl-9 text-sm outline-none focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-indigo-400"
           />
         </div>
 
@@ -103,7 +103,7 @@ export function BrowseView({
             onSelectDeck(e.target.value);
             setPage(1);
           }}
-          className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium outline-none dark:border-slate-700 dark:bg-slate-800"
+          className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
         >
           <option value="ALL">Tất cả bộ từ ({decks.reduce((s, d) => s + (d.kind === 'vocab' ? d.count : 0), 0)})</option>
           {decks
@@ -121,7 +121,7 @@ export function BrowseView({
             setStatusFilter(e.target.value as typeof statusFilter);
             setPage(1);
           }}
-          className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium outline-none dark:border-slate-700 dark:bg-slate-800"
+          className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
         >
           <option value="all">Tất cả trạng thái</option>
           <option value="unlearned">Chưa học</option>

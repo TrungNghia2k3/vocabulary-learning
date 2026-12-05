@@ -851,7 +851,7 @@ export function LyricsView({ songs, accent }: LyricsViewProps) {
                   value={pickerSearch}
                   onChange={(e) => setPickerSearch(e.target.value)}
                   placeholder="Tìm bài hát theo tên, ca sĩ hoặc thể loại..."
-                  className="w-full rounded-xl border border-slate-200 bg-white py-1.5 pr-8 pl-8 text-xs outline-none focus:border-fuchsia-500 dark:border-slate-700 dark:bg-slate-900"
+                  className="w-full rounded-xl border border-slate-200 bg-white py-1.5 pr-8 pl-8 text-xs outline-none focus:border-fuchsia-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400"
                 />
                 {pickerSearch && (
                   <button
@@ -1249,7 +1249,7 @@ export function LyricsView({ songs, accent }: LyricsViewProps) {
                         value={lyricSearch}
                         onChange={(e) => setLyricSearch(e.target.value)}
                         placeholder="Tìm câu lời, nghĩa hoặc slang trong bài..."
-                        className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pr-3 pl-8 text-xs outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-800"
+                        className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pr-3 pl-8 text-xs outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
                       />
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5">

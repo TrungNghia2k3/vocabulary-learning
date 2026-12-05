@@ -6,6 +6,33 @@
   body {
     font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
   }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  /* Guarantee readable contrast on all text inputs, textareas, and selects in Dark Mode */
+  .dark input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='hidden']),
+  .dark textarea,
+  .dark select {
+    color: #f1f5f9;
+    caret-color: #818cf8;
+  }
+
+  .dark input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='hidden'])::placeholder,
+  .dark textarea::placeholder {
+    color: #94a3b8;
+  }
+
+  .dark input:-webkit-autofill,
+  .dark input:-webkit-autofill:hover,
+  .dark input:-webkit-autofill:focus,
+  .dark textarea:-webkit-autofill,
+  .dark select:-webkit-autofill {
+    -webkit-text-fill-color: #f1f5f9;
+    -webkit-box-shadow: 0 0 0px 1000px #0f172a inset;
+    transition: background-color 5000s ease-in-out 0s;
+  }
 }
 
 .perspective-1000 {

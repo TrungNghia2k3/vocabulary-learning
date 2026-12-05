@@ -663,7 +663,7 @@ export function WordRainGame({
                   value={typeInput}
                   onChange={(e) => handleTypeChange(e.target.value)}
                   placeholder="Gõ từ tiếng Anh khớp bất kỳ đám mây nào để bắn nổ ngay..."
-                  className="flex-1 rounded-xl border-2 border-sky-300 bg-slate-50 px-3.5 py-2.5 text-base font-bold text-slate-900 outline-none focus:border-sky-500 focus:bg-white dark:border-sky-800 dark:bg-slate-800 dark:text-white"
+                  className="flex-1 rounded-xl border-2 border-sky-300 bg-slate-50 px-3.5 py-2.5 text-base font-bold text-slate-900 outline-none focus:border-sky-500 focus:bg-white dark:focus:bg-slate-900 dark:border-sky-800 dark:bg-slate-800 dark:text-white"
                   autoComplete="off"
                   autoCorrect="off"
                   spellCheck={false}

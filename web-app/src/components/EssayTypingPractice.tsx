@@ -993,7 +993,7 @@ export function EssayTypingPractice({
                   ? 'Gõ lại câu mẫu phía trên...'
                   : 'Gõ lại chính xác câu mẫu phía trên (đã tắt dán Copy/Paste để luyện nhớ thật)...'
               }
-              className={`w-full resize-none rounded-xl border font-mono text-[16px] leading-snug outline-none transition sm:text-sm sm:leading-relaxed ${
+              className={`w-full resize-none rounded-xl border font-mono text-[16px] leading-snug text-slate-900 outline-none transition sm:text-sm sm:leading-relaxed dark:text-slate-100 dark:placeholder:text-slate-400 ${
                 mobileFocusActive ? 'px-3 py-2' : 'p-3.5'
               } ${
                 justPassed || isExactMatch
