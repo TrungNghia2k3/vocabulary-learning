@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowUp,
   CheckCircle2,
   Circle,
   ExternalLink,
@@ -10,7 +11,10 @@ import {
 } from 'lucide-react';
 import type { Accent, DeckInfo, VocabItem } from '../types';
 import { speakText } from '../utils/speech';
-import { getUrlIntParam, getUrlParam, syncUrlParams } from '../utils/urlParams';
+import { getUrlParam, syncUrlParams } from '../utils/urlParams';
+
+const INITIAL_BATCH = 30;
+const LOAD_MORE_BATCH = 30;
 
 interface BrowseViewProps {
   items: VocabItem[];
@@ -36,26 +40,31 @@ export function BrowseView({
     const f = getUrlParam('filter');
     return f === 'learned' || f === 'unlearned' || f === 'with-image' ? f : 'all';
   });
-  const [page, setPage] = useState(() => Math.max(1, getUrlIntParam('page') || 1));
+  const [visibleCount, setVisibleCount] = useState(INITIAL_BATCH);
+  const [showScrollTop, setShowScrollTop] = useState(false);
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
   const [activeItem, setActiveItem] = useState<VocabItem | null>(() => {
     const wordParam = getUrlParam('word');
     if (!wordParam) return null;
     const lower = wordParam.toLowerCase();
     return items.find((it) => it.id === wordParam || it.word.toLowerCase() === lower) || null;
   });
-  const pageSize = 24;
 
   useEffect(() => {
     syncUrlParams(
       {
         q: query.trim() || null,
         filter: statusFilter !== 'all' ? statusFilter : null,
-        page: page > 1 ? page : null,
+        page: null,
         word: activeItem ? activeItem.word : null,
       },
       { preserveKeys: ['deck', 'topic'] }
     );
-  }, [query, statusFilter, page, activeItem]);
+  }, [query, statusFilter, activeItem]);
+
+  useEffect(() => {
+    setVisibleCount(INITIAL_BATCH);
+  }, [items, query, statusFilter, selectedDeck]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -75,9 +84,33 @@ export function BrowseView({
     });
   }, [items, query, statusFilter, learnedIds]);
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
-  const safePage = Math.min(page, totalPages);
-  const paged = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
+  const visibleItems = filtered.slice(0, visibleCount);
+  const hasMore = visibleCount < filtered.length;
+
+  useEffect(() => {
+    if (!hasMore) return;
+    const el = sentinelRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisibleCount((prev) => Math.min(filtered.length, prev + LOAD_MORE_BATCH));
+        }
+      },
+      { rootMargin: '450px 0px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasMore, filtered.length]);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setShowScrollTop(window.scrollY > 500);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   return (
     <div className="space-y-5">
@@ -90,7 +123,6 @@ export function BrowseView({
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
-              setPage(1);
             }}
             placeholder="Tìm từ tiếng Anh, nghĩa tiếng Việt, đồng nghĩa, ví dụ..."
             className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-3 pl-9 text-sm outline-none focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-indigo-400"
@@ -101,7 +133,6 @@ export function BrowseView({
           value={selectedDeck}
           onChange={(e) => {
             onSelectDeck(e.target.value);
-            setPage(1);
           }}
           className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
         >
@@ -119,7 +150,6 @@ export function BrowseView({
           value={statusFilter}
           onChange={(e) => {
             setStatusFilter(e.target.value as typeof statusFilter);
-            setPage(1);
           }}
           className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
         >
@@ -132,39 +162,24 @@ export function BrowseView({
 
       <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
         <span>
-          Hiển thị <strong>{paged.length}</strong> / {filtered.length} từ
+          Đang hiển thị <strong>{visibleItems.length}</strong> / {filtered.length} từ
         </span>
-        {totalPages > 1 && (
-          <div className="flex items-center gap-2">
-            <button
-              disabled={safePage <= 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="rounded-lg border border-slate-200 px-2.5 py-1 disabled:opacity-40 dark:border-slate-700"
-            >
-              Trước
-            </button>
-            <span>
-              Trang {safePage} / {totalPages}
-            </span>
-            <button
-              disabled={safePage >= totalPages}
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="rounded-lg border border-slate-200 px-2.5 py-1 disabled:opacity-40 dark:border-slate-700"
-            >
-              Sau
-            </button>
-          </div>
+        {hasMore && (
+          <span className="text-[11px] text-slate-400 dark:text-slate-500">
+            Cuộn xuống để tự động tải thêm
+          </span>
         )}
       </div>
 
       {/* Cards Grid */}
-      {paged.length === 0 ? (
+      {visibleItems.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 py-14 text-center text-sm text-slate-500 dark:border-slate-700">
           Không tìm thấy từ vựng phù hợp với bộ lọc hiện tại.
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {paged.map((item) => {
+        <>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {visibleItems.map((item) => {
             const learned = learnedIds.has(item.id);
             const phonetic = accent === 'en-US' ? item.phoneticUs || item.phoneticUk : item.phoneticUk || item.phoneticUs;
             return (
@@ -259,8 +274,41 @@ export function BrowseView({
                 </div>
               </div>
             );
-          })}
-        </div>
+            })}
+          </div>
+
+          {hasMore ? (
+            <div ref={sentinelRef} className="flex flex-col items-center gap-2 py-4">
+              <button
+                type="button"
+                onClick={() =>
+                  setVisibleCount((prev) => Math.min(filtered.length, prev + LOAD_MORE_BATCH))
+                }
+                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 shadow-xs transition hover:bg-slate-50 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-indigo-300"
+              >
+                Tải thêm ({filtered.length - visibleItems.length} từ còn lại)
+              </button>
+            </div>
+          ) : (
+            filtered.length > INITIAL_BATCH && (
+              <p className="py-3 text-center text-xs text-slate-400 dark:text-slate-500">
+                Đã hiển thị toàn bộ {filtered.length} từ
+              </p>
+            )
+          )}
+        </>
+      )}
+
+      {showScrollTop && (
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          title="Về đầu trang"
+          className="fixed right-5 bottom-5 z-30 inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/95 px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-lg backdrop-blur-xs transition hover:-translate-y-0.5 hover:bg-indigo-50 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-900/95 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-indigo-300"
+        >
+          <ArrowUp className="h-4 w-4" />
+          Đầu trang
+        </button>
       )}
 
       {/* Word Detail Modal */}
