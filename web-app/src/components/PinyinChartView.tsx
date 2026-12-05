@@ -37,6 +37,7 @@ import {
   stopMandarinAudio,
 } from '../utils/mandarinAudio';
 import { getUrlParam, syncUrlParams } from '../utils/urlParams';
+import { HorizontalScrollStrip } from './HorizontalScrollStrip';
 
 type PinyinSubTab = 'chart' | 'parts' | 'tones' | 'quiz';
 type QuizKind = 'tone' | 'syllable';
@@ -584,7 +585,7 @@ export function PinyinChartView() {
             </div>
 
             {/* Filter Row 1: Initial Groups */}
-            <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            <HorizontalScrollStrip allowExpand={false} className="pb-0.5">
               {INITIAL_GROUPS.map((g) => (
                 <button
                   key={g.id}
@@ -599,10 +600,10 @@ export function PinyinChartView() {
                   {g.shortLabel}
                 </button>
               ))}
-            </div>
+            </HorizontalScrollStrip>
 
             {/* Filter Row 2: Final Groups (great for mobile narrow screens!) */}
-            <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            <HorizontalScrollStrip allowExpand={false} className="pb-0.5">
               {FINAL_GROUP_TABS.map((fg) => (
                 <button
                   key={fg.id}
@@ -617,7 +618,7 @@ export function PinyinChartView() {
                   {fg.label}
                 </button>
               ))}
-            </div>
+            </HorizontalScrollStrip>
           </div>
 
           {/* Search Quick Results Grid OR Full Matrix */}

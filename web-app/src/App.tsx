@@ -44,6 +44,7 @@ import { NewsView } from './components/NewsView';
 import { BookStudioView } from './components/BookStudioView';
 import { VideoStudioView } from './components/VideoStudioView';
 import { PinyinChartView } from './components/PinyinChartView';
+import { HorizontalScrollStrip } from './components/HorizontalScrollStrip';
 import type { Accent, AppMode } from './types';
 import {
   getStudyStreak,
@@ -600,63 +601,74 @@ export default function App() {
       {/* 3-Deck Study Bar + Topic Filter Ribbon across all "Từ vựng" study modes */}
       {mode !== 'dashboard' && DECK_AWARE_MODES.has(mode) && (
         <div className="border-b border-slate-200/60 bg-indigo-50/40 dark:border-slate-800 dark:bg-indigo-950/20">
-          <div className="no-scrollbar mx-auto flex max-w-7xl items-center gap-1.5 overflow-x-auto px-4 pt-2 pb-1.5 sm:px-6">
-            <span className="shrink-0 text-xs font-bold text-slate-500 dark:text-slate-400">
-              Bộ từ:
-            </span>
-            <button
-              onClick={() => handleSelectDeck('ALL')}
-              className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold transition ${
-                effectiveSelectedDeck === 'ALL'
-                  ? 'bg-slate-900 text-white shadow-2xs dark:bg-white dark:text-slate-900'
-                  : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
-              }`}
+          <div className="mx-auto max-w-7xl px-4 pt-2 pb-1.5 sm:px-6">
+            <HorizontalScrollStrip
+              allowExpand={false}
+              prefix={
+                <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                  Bộ từ:
+                </span>
+              }
             >
-              Tất cả ({studyVocab.length})
-            </button>
-            {studyDecks.map((d) => (
               <button
-                key={d.name}
-                onClick={() => handleSelectDeck(d.name)}
-                className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold transition ${
-                  effectiveSelectedDeck === d.name
-                    ? 'bg-indigo-600 text-white shadow-2xs'
+                onClick={() => handleSelectDeck('ALL')}
+                className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap transition ${
+                  effectiveSelectedDeck === 'ALL'
+                    ? 'bg-slate-900 text-white shadow-2xs dark:bg-white dark:text-slate-900'
                     : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
                 }`}
               >
-                {d.name} ({d.count})
+                Tất cả ({studyVocab.length})
               </button>
-            ))}
+              {studyDecks.map((d) => (
+                <button
+                  key={d.name}
+                  onClick={() => handleSelectDeck(d.name)}
+                  className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap transition ${
+                    effectiveSelectedDeck === d.name
+                      ? 'bg-indigo-600 text-white shadow-2xs'
+                      : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+                  }`}
+                >
+                  {d.name} ({d.count})
+                </button>
+              ))}
+            </HorizontalScrollStrip>
           </div>
 
           {effectiveSelectedDeck !== 'ALL' && availableTopics.length > 1 && (
-            <div className="no-scrollbar mx-auto flex max-w-7xl items-center gap-1.5 overflow-x-auto border-t border-indigo-100/80 px-4 pt-1.5 pb-2 sm:px-6 dark:border-slate-800/80">
-              <span className="shrink-0 text-xs font-bold text-slate-500 dark:text-slate-400">
-                Chủ đề:
-              </span>
-              <button
-                onClick={() => setSelectedTopic('ALL')}
-                className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition ${
-                  selectedTopic === 'ALL'
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
-                }`}
+            <div className="mx-auto max-w-7xl border-t border-indigo-100/80 px-4 pt-1.5 pb-2 sm:px-6 dark:border-slate-800/80">
+              <HorizontalScrollStrip
+                prefix={
+                  <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                    Chủ đề:
+                  </span>
+                }
               >
-                Tất cả ({deckVocab.length})
-              </button>
-              {availableTopics.map((t) => (
                 <button
-                  key={t.name}
-                  onClick={() => setSelectedTopic(t.name)}
-                  className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition ${
-                    selectedTopic === t.name
+                  onClick={() => setSelectedTopic('ALL')}
+                  className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap transition ${
+                    selectedTopic === 'ALL'
                       ? 'bg-indigo-600 text-white'
                       : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
                   }`}
                 >
-                  {t.name} ({t.count})
+                  Tất cả ({deckVocab.length})
                 </button>
-              ))}
+                {availableTopics.map((t) => (
+                  <button
+                    key={t.name}
+                    onClick={() => setSelectedTopic(t.name)}
+                    className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap transition ${
+                      selectedTopic === t.name
+                        ? 'bg-indigo-600 text-white'
+                        : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+                    }`}
+                  >
+                    {t.name} ({t.count})
+                  </button>
+                ))}
+              </HorizontalScrollStrip>
             </div>
           )}
         </div>

@@ -34,6 +34,7 @@ import {
   playTileTap,
   playVictoryFanfare,
 } from '../../utils/gameSfx';
+import { HorizontalScrollStrip } from '../HorizontalScrollStrip';
 
 interface StoryWeaverGameProps {
   items: VocabItem[];
@@ -593,7 +594,7 @@ export function StoryWeaverGame({
             </span>
           </div>
         ) : (
-          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1">
+          <HorizontalScrollStrip className="pb-1">
             <button
               type="button"
               onClick={() => setManualTopicFilter('all')}
@@ -625,7 +626,7 @@ export function StoryWeaverGame({
                 <span className="opacity-75">({STORY_TOPIC_COUNTS[t.id] || 0})</span>
               </button>
             ))}
-          </div>
+          </HorizontalScrollStrip>
         )}
 
         {/* Active Story Selector Bar */}
