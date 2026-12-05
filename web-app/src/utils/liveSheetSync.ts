@@ -202,10 +202,14 @@ export async function fetchLiveVideoVocab(): Promise<LiveVideoWordRow[] | null> 
  */
 export function mergeSyncedSavedWords<
   T extends { word: string; syncStatus?: 'synced' | 'syncing' | 'local' | 'error' }
->(localWords: T[], remoteWords: T[]): T[] {
+>(
+  localWords: T[],
+  remoteWords: T[],
+  keyFn: (item: T) => string = (item) => item.word.trim().toLowerCase()
+): T[] {
   const remoteMap = new Map<string, T>();
   for (const r of remoteWords) {
-    const k = r.word.trim().toLowerCase();
+    const k = keyFn(r);
     if (k && !remoteMap.has(k)) {
       remoteMap.set(k, r);
     }
@@ -214,7 +218,7 @@ export function mergeSyncedSavedWords<
   const unsyncedLocal: T[] = [];
   const seen = new Set<string>();
   for (const lw of localWords) {
-    const k = lw.word.trim().toLowerCase();
+    const k = keyFn(lw);
     if (!k) continue;
     if (!remoteMap.has(k) && lw.syncStatus !== 'synced') {
       unsyncedLocal.push(lw);
@@ -224,7 +228,7 @@ export function mergeSyncedSavedWords<
 
   const merged: T[] = [...unsyncedLocal];
   for (const r of remoteWords) {
-    const k = r.word.trim().toLowerCase();
+    const k = keyFn(r);
     if (!k || seen.has(k)) continue;
     seen.add(k);
     merged.push(r);

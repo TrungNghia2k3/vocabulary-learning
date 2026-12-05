@@ -342,43 +342,19 @@ function fingerprintParagraphs(paras: string[]): string {
   return (h >>> 0).toString(36);
 }
 
+function normalizeBookKey(raw?: string): string {
+  return String(raw || '')
+    .replace(/\.pdf$/i, '')
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_-]+/g, ' ');
+}
+
+function getBookWordKey(entry: { word: string; bookTitle?: string }): string {
+  return `${normalizeBookKey(entry.bookTitle)}::${entry.word.trim().toLowerCase()}`;
+}
+
 export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
-  // --- Personal Vocab Index from Google Sheets (words + phrases!) ---
-  const { vocabIndex, phraseVocabIndex } = useMemo(() => {
-    const words = new Map<string, VocabItem>();
-    const phrases = new Map<string, VocabItem>();
-    for (const item of allVocab) {
-      const cleaned = item.word
-        .replace(/\([^)]*\)/g, '')
-        .split(/[/,;]/)[0]
-        .trim()
-        .toLowerCase();
-      if (!cleaned) continue;
-      if (cleaned.includes(' ')) {
-        if (!phrases.has(cleaned)) phrases.set(cleaned, item);
-        continue;
-      }
-      if (cleaned.length < 4 || COMMON_STOPWORDS.has(cleaned)) continue;
-      if (!words.has(cleaned)) words.set(cleaned, item);
-    }
-    return { vocabIndex: words, phraseVocabIndex: phrases };
-  }, [allVocab]);
-
-  const findSheetMatch = useCallback(
-    (token: string): VocabItem | undefined => {
-      const lower = cleanPhraseText(token).toLowerCase();
-      if (!lower) return undefined;
-      if (lower.includes(' ')) return phraseVocabIndex.get(lower);
-      for (const candidate of getCandidateLemmas(lower)) {
-        if (candidate.length < 4 || COMMON_STOPWORDS.has(candidate)) continue;
-        const found = vocabIndex.get(candidate);
-        if (found) return found;
-      }
-      return undefined;
-    },
-    [vocabIndex, phraseVocabIndex]
-  );
-
   // --- Shared Apps Script Webhook (Google Drive + Sheets) ---
   const initialCfg = useMemo(() => loadSharedWebhookConfig(), []);
   const [webhookUrl, setWebhookUrl] = useState(initialCfg.url);
@@ -405,6 +381,50 @@ export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
 
   // --- Active Reader State ---
   const [activeBook, setActiveBook] = useState<CachedBookMeta | null>(null);
+
+  // --- Personal Vocab Index from Google Sheets (excludes Book Vocab entries belonging to other books) ---
+  const { vocabIndex, phraseVocabIndex } = useMemo(() => {
+    const words = new Map<string, VocabItem>();
+    const phrases = new Map<string, VocabItem>();
+    const activeBookKey = activeBook ? normalizeBookKey(activeBook.title) : '';
+    for (const item of allVocab) {
+      if (
+        item.deck === 'Book Vocab' &&
+        activeBookKey &&
+        normalizeBookKey(item.section) !== activeBookKey
+      ) {
+        continue;
+      }
+      const cleaned = item.word
+        .replace(/\([^)]*\)/g, '')
+        .split(/[/,;]/)[0]
+        .trim()
+        .toLowerCase();
+      if (!cleaned) continue;
+      if (cleaned.includes(' ')) {
+        if (!phrases.has(cleaned)) phrases.set(cleaned, item);
+        continue;
+      }
+      if (cleaned.length < 4 || COMMON_STOPWORDS.has(cleaned)) continue;
+      if (!words.has(cleaned)) words.set(cleaned, item);
+    }
+    return { vocabIndex: words, phraseVocabIndex: phrases };
+  }, [allVocab, activeBook]);
+
+  const findSheetMatch = useCallback(
+    (token: string): VocabItem | undefined => {
+      const lower = cleanPhraseText(token).toLowerCase();
+      if (!lower) return undefined;
+      if (lower.includes(' ')) return phraseVocabIndex.get(lower);
+      for (const candidate of getCandidateLemmas(lower)) {
+        if (candidate.length < 4 || COMMON_STOPWORDS.has(candidate)) continue;
+        const found = vocabIndex.get(candidate);
+        if (found) return found;
+      }
+      return undefined;
+    },
+    [vocabIndex, phraseVocabIndex]
+  );
   const [pdfDoc, setPdfDoc] = useState<PDFDocumentProxy | null>(null);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [totalPages, setTotalPages] = useState<number>(0);
@@ -486,9 +506,16 @@ export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
     setFamiliarWords(toggleFamiliarWord(word));
   };
 
+  // Strictly scope Sổ từ sách & Word Wise to the currently open book (when a book is open)
+  const activeBookSavedWords = useMemo(() => {
+    if (!activeBook) return savedWords;
+    const targetKey = normalizeBookKey(activeBook.title);
+    return savedWords.filter((sw) => normalizeBookKey(sw.bookTitle) === targetKey);
+  }, [savedWords, activeBook]);
+
   const wordWiseMatcher = useMemo(
-    () => buildWordWiseMatcher(savedWords, familiarWords),
-    [savedWords, familiarWords]
+    () => buildWordWiseMatcher(activeBookSavedWords, familiarWords),
+    [activeBookSavedWords, familiarWords]
   );
 
   const pullSavedWordsFromSheet = useCallback(async () => {
@@ -497,7 +524,7 @@ export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
       const remote = await fetchLiveBookVocab();
       if (!remote) return;
       setSavedWords((prev) => {
-        const merged = mergeSyncedSavedWords(prev, remote);
+        const merged = mergeSyncedSavedWords(prev, remote, getBookWordKey);
         persistSavedBookWords(merged);
         return merged;
       });
@@ -1384,10 +1411,11 @@ export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
       syncError: undefined,
     };
 
+    const entryKey = getBookWordKey(entry);
     setSavedWords((prev) => {
-      const exists = prev.some((w) => w.word.toLowerCase() === entry.word.toLowerCase());
+      const exists = prev.some((w) => getBookWordKey(w) === entryKey);
       const next = exists
-        ? prev.map((w) => (w.word.toLowerCase() === entry.word.toLowerCase() ? entry : w))
+        ? prev.map((w) => (getBookWordKey(w) === entryKey ? entry : w))
         : [entry, ...prev];
       persistSavedBookWords(next);
       return next;
@@ -1399,7 +1427,7 @@ export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
       await pushBookWordsToSheet([entry]);
       setSavedWords((prev) => {
         const next = prev.map((w) =>
-          w.word.toLowerCase() === entry.word.toLowerCase()
+          getBookWordKey(w) === entryKey
             ? { ...w, syncStatus: 'synced' as const, syncError: undefined }
             : w
         );
@@ -1411,7 +1439,7 @@ export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
       const msg = err instanceof Error ? err.message : 'Lỗi gửi lên Google Sheets';
       setSavedWords((prev) => {
         const next = prev.map((w) =>
-          w.word.toLowerCase() === entry.word.toLowerCase()
+          getBookWordKey(w) === entryKey
             ? { ...w, syncStatus: 'error' as const, syncError: msg }
             : w
         );
@@ -1422,15 +1450,15 @@ export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
   };
 
   const handleBatchSyncWords = async () => {
-    const unsynced = savedWords.filter((w) => w.syncStatus !== 'synced');
+    const unsynced = activeBookSavedWords.filter((w) => w.syncStatus !== 'synced');
     if (!unsynced.length || !isConnected) return;
     setBatchSyncing(true);
     try {
       await pushBookWordsToSheet(unsynced);
-      const set = new Set(unsynced.map((u) => u.word.toLowerCase()));
+      const set = new Set(unsynced.map((u) => getBookWordKey(u)));
       setSavedWords((prev) => {
         const next = prev.map((w) =>
-          set.has(w.word.toLowerCase())
+          set.has(getBookWordKey(w))
             ? { ...w, syncStatus: 'synced' as const, syncError: undefined }
             : w
         );
@@ -1449,9 +1477,10 @@ export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
     }
   };
 
-  const handleDeleteSavedWord = (word: string) => {
+  const handleDeleteSavedWord = (entry: SavedBookWord) => {
+    const targetKey = getBookWordKey(entry);
     setSavedWords((prev) => {
-      const next = prev.filter((w) => w.word !== word);
+      const next = prev.filter((w) => getBookWordKey(w) !== targetKey);
       persistSavedBookWords(next);
       return next;
     });
@@ -1512,9 +1541,9 @@ export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
     );
   }, [books, shelfSearch]);
 
-  const unsyncedWordCount = savedWords.filter((w) => w.syncStatus !== 'synced').length;
+  const unsyncedWordCount = activeBookSavedWords.filter((w) => w.syncStatus !== 'synced').length;
   const activeSavedEntry = lookup
-    ? savedWords.find((w) => w.word.toLowerCase() === lookup.cleaned.toLowerCase())
+    ? activeBookSavedWords.find((w) => w.word.toLowerCase() === lookup.cleaned.toLowerCase())
     : undefined;
 
   return (
@@ -1571,7 +1600,7 @@ export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
                 }`}
               >
                 <BookMarked className="h-3.5 w-3.5" />
-                <span>{savedWords.length}</span>
+                <span>{activeBookSavedWords.length}</span>
               </button>
             </div>
           </div>
@@ -1630,7 +1659,11 @@ export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
               }`}
             >
               <BookMarked className="h-3.5 w-3.5" />
-              <span>Sổ từ sách ({savedWords.length})</span>
+              <span>
+                {activeBook
+                  ? `Sổ từ cuốn này (${activeBookSavedWords.length})`
+                  : `Sổ từ sách (${savedWords.length})`}
+              </span>
             </button>
           </div>
         </div>
@@ -1769,10 +1802,14 @@ export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
             <div>
               <h3 className="flex items-center gap-1.5 text-sm font-extrabold text-blue-900 dark:text-blue-200">
                 <BookMarked className="h-4 w-4 text-blue-600" />
-                Sổ từ sách ({savedWords.length} từ)
+                {activeBook
+                  ? `Sổ từ sách: ${activeBook.title} (${activeBookSavedWords.length} từ)`
+                  : `Sổ từ sách — Tất cả (${savedWords.length} từ)`}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Tự động đồng bộ vào tab <code>Book Vocab</code> trên Google Sheets (nhóm theo tên từng cuốn sách).
+                {activeBook
+                  ? 'Chỉ hiển thị từ vựng thuộc riêng cuốn sách này trong tab Book Vocab (không trộn từ của sách khác).'
+                  : 'Tự động đồng bộ vào tab Book Vocab trên Google Sheets (mở từng cuốn sách để xem riêng sổ từ của cuốn đó).'}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -1811,18 +1848,28 @@ export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
             </div>
           </div>
 
-          {savedWords.length === 0 ? (
+          {activeBookSavedWords.length === 0 ? (
             <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-              Chưa có từ nào. Khi đọc sách, hãy chạm vào bất kỳ từ nào rồi bấm{' '}
-              <strong>Lưu thẳng Book Vocab</strong>.
+              {activeBook ? (
+                <>
+                  Cuốn <strong>“{activeBook.title}”</strong> chưa có từ nào trong sheet{' '}
+                  <code>Book Vocab</code>. Khi đọc sách, hãy chạm vào từ bất kỳ rồi bấm{' '}
+                  <strong>Lưu thẳng Book Vocab</strong>.
+                </>
+              ) : (
+                <>
+                  Chưa có từ nào. Khi đọc sách, hãy chạm vào bất kỳ từ nào rồi bấm{' '}
+                  <strong>Lưu thẳng Book Vocab</strong>.
+                </>
+              )}
             </p>
           ) : (
             <div className="mt-3 grid max-h-64 grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2 lg:grid-cols-3">
-              {savedWords.map((sw) => {
+              {activeBookSavedWords.map((sw) => {
                 const isFam = familiarWords.has(normalizeWordKey(sw.word));
                 return (
                 <div
-                  key={sw.word}
+                  key={getBookWordKey(sw)}
                   className="rounded-xl border border-blue-200/70 bg-white p-3 dark:border-slate-800 dark:bg-slate-900"
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -1865,7 +1912,7 @@ export function BookStudioView({ allVocab, accent }: BookStudioViewProps) {
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleDeleteSavedWord(sw.word)}
+                        onClick={() => handleDeleteSavedWord(sw)}
                         className="rounded-lg p-1 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
