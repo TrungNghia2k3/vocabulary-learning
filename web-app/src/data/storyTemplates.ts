@@ -2,6 +2,7 @@ import {
   STORY_TOPICS,
   type RawStoryEntry,
   type StoryBridge,
+  type StoryDeckId,
   type StoryTemplate,
   type StoryTopicId,
   type StoryTopicMeta,
@@ -11,9 +12,13 @@ import { BATCH2_BRIDGES, BATCH2_STORIES } from './stories/batch2';
 import { BATCH3_BRIDGES, BATCH3_STORIES } from './stories/batch3';
 import { BATCH4_BRIDGES, BATCH4_STORIES } from './stories/batch4';
 import { BATCH5_BRIDGES, BATCH5_STORIES } from './stories/batch5';
+import { BATCH6_BRIDGES, BATCH6_STORIES } from './stories/batch6_verb1';
+import { BATCH7_BRIDGES, BATCH7_STORIES } from './stories/batch7_verb2';
+import { BATCH8_BRIDGES, BATCH8_STORIES } from './stories/batch8_adj1';
+import { BATCH9_BRIDGES, BATCH9_STORIES } from './stories/batch9_adj2';
 
 export { STORY_TOPICS };
-export type { StoryBridge, StoryTemplate, StoryTopicId, StoryTopicMeta };
+export type { StoryBridge, StoryDeckId, StoryTemplate, StoryTopicId, StoryTopicMeta };
 
 const BRIDGES_BY_TOPIC: Record<StoryTopicId, StoryBridge[]> = {
   ...BATCH1_BRIDGES,
@@ -21,6 +26,10 @@ const BRIDGES_BY_TOPIC: Record<StoryTopicId, StoryBridge[]> = {
   ...BATCH3_BRIDGES,
   ...BATCH4_BRIDGES,
   ...BATCH5_BRIDGES,
+  ...BATCH6_BRIDGES,
+  ...BATCH7_BRIDGES,
+  ...BATCH8_BRIDGES,
+  ...BATCH9_BRIDGES,
 };
 
 const ALL_RAW_STORIES: RawStoryEntry[] = [
@@ -29,7 +38,15 @@ const ALL_RAW_STORIES: RawStoryEntry[] = [
   ...BATCH3_STORIES,
   ...BATCH4_STORIES,
   ...BATCH5_STORIES,
+  ...BATCH6_STORIES,
+  ...BATCH7_STORIES,
+  ...BATCH8_STORIES,
+  ...BATCH9_STORIES,
 ];
+
+const DECK_BY_TOPIC = new Map<StoryTopicId, StoryDeckId>(
+  STORY_TOPICS.map((t) => [t.id, t.deck])
+);
 
 function pickStoryBridges(topic: StoryTopicId, storyIndexWithinTopic: number): StoryBridge[] {
   const pool = BRIDGES_BY_TOPIC[topic] || [];
@@ -54,6 +71,7 @@ export const STORY_TEMPLATES: StoryTemplate[] = ALL_RAW_STORIES.map((raw, idx) =
     ...raw,
     id: `st-${String(num).padStart(3, '0')}`,
     number: num,
+    deck: DECK_BY_TOPIC.get(raw.topic) || 'Comprehensible Input',
     bridges: pickStoryBridges(raw.topic, tIdx),
   };
 });
@@ -71,7 +89,7 @@ const TOPIC_BY_LOWER = new Map<string, StoryTopicId>(
   STORY_TOPICS.map((t) => [t.id.trim().toLowerCase(), t.id])
 );
 
-/** Match an app topic / vocab item section name to one of the 14 Comprehensible Input story topics. */
+/** Match an app topic / vocab item section name to one of the 34 story topics across Comprehensible Input, Verb, and Adjective. */
 export function matchStoryTopic(rawTopic?: string | null): StoryTopicId | null {
   if (!rawTopic || rawTopic === 'ALL') return null;
   const trimmed = rawTopic.trim();

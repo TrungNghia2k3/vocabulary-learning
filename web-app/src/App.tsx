@@ -211,6 +211,12 @@ const DECK_AWARE_MODES = new Set<AppMode>([
   'spelling',
   'today',
 ]);
+const ALLOWED_VOCAB_STUDY_DECKS = new Set<string>([
+  'Comprehensible Input',
+  'Verb',
+  'Adjective',
+]);
+const ALLOWED_VOCAB_DECK_ORDER = ['Comprehensible Input', 'Verb', 'Adjective'] as const;
 const SESSION_DECK_KEY = 'vocab_studio_selected_deck';
 const SESSION_TOPIC_KEY = 'vocab_studio_selected_topic';
 
@@ -395,17 +401,56 @@ export default function App() {
   }, [darkMode]);
 
   const handleSelectDeck = (deck: string) => {
-    setSelectedDeck(deck);
+    const safeDeck = deck === 'ALL' || ALLOWED_VOCAB_STUDY_DECKS.has(deck) ? deck : 'ALL';
+    setSelectedDeck(safeDeck);
     setSelectedTopic('ALL');
   };
 
+  // Restrict the "Từ vựng" study area strictly to Comprehensible Input, Verb, and Adjective
+  const studyVocab = useMemo(
+    () => library.vocab.filter((v) => ALLOWED_VOCAB_STUDY_DECKS.has(v.deck)),
+    [library.vocab]
+  );
+
+  const studyDecks = useMemo(() => {
+    const filtered = library.decks.filter(
+      (d) => d.kind === 'vocab' && ALLOWED_VOCAB_STUDY_DECKS.has(d.name)
+    );
+    return filtered.sort(
+      (a, b) =>
+        ALLOWED_VOCAB_DECK_ORDER.indexOf(a.name as (typeof ALLOWED_VOCAB_DECK_ORDER)[number]) -
+        ALLOWED_VOCAB_DECK_ORDER.indexOf(b.name as (typeof ALLOWED_VOCAB_DECK_ORDER)[number])
+    );
+  }, [library.decks]);
+
+  const studyLibrary = useMemo(
+    () => ({
+      ...library,
+      vocab: studyVocab,
+      decks: [...studyDecks, ...library.decks.filter((d) => d.kind !== 'vocab')],
+    }),
+    [library, studyVocab, studyDecks]
+  );
+
+  const effectiveSelectedDeck =
+    selectedDeck === 'ALL' || ALLOWED_VOCAB_STUDY_DECKS.has(selectedDeck)
+      ? selectedDeck
+      : 'ALL';
+
+  useEffect(() => {
+    if (selectedDeck !== effectiveSelectedDeck) {
+      setSelectedDeck(effectiveSelectedDeck);
+      setSelectedTopic('ALL');
+    }
+  }, [selectedDeck, effectiveSelectedDeck]);
+
   const deckVocab = useMemo(() => {
-    if (selectedDeck === 'ALL') return library.vocab;
-    return library.vocab.filter((v) => v.deck === selectedDeck);
-  }, [library.vocab, selectedDeck]);
+    if (effectiveSelectedDeck === 'ALL') return studyVocab;
+    return studyVocab.filter((v) => v.deck === effectiveSelectedDeck);
+  }, [studyVocab, effectiveSelectedDeck]);
 
   const availableTopics = useMemo(() => {
-    if (selectedDeck === 'ALL') return [];
+    if (effectiveSelectedDeck === 'ALL') return [];
     const map = new Map<string, { count: number; learned: number }>();
     for (const v of deckVocab) {
       if (!v.section) continue;
@@ -419,11 +464,12 @@ export default function App() {
       count: info.count,
       learned: info.learned,
     }));
-  }, [deckVocab, selectedDeck, learnedIds]);
+  }, [deckVocab, effectiveSelectedDeck, learnedIds]);
 
   const activeVocab = useMemo(() => {
     if (selectedTopic === 'ALL') return deckVocab;
-    return deckVocab.filter((v) => v.section === selectedTopic);
+    const matched = deckVocab.filter((v) => v.section === selectedTopic);
+    return matched.length > 0 ? matched : deckVocab;
   }, [deckVocab, selectedTopic]);
 
   const handleAccentChange = (next: Accent) => {
@@ -468,11 +514,11 @@ export default function App() {
         darkMode={darkMode}
         onToggleDark={() => setDarkMode((d) => !d)}
         selectedDeck={
-          selectedDeck === 'ALL'
+          effectiveSelectedDeck === 'ALL'
             ? 'ALL'
             : selectedTopic === 'ALL'
-              ? selectedDeck
-              : `${selectedDeck} · ${selectedTopic}`
+              ? effectiveSelectedDeck
+              : `${effectiveSelectedDeck} · ${selectedTopic}`
         }
         streak={streak}
       />
@@ -551,33 +597,49 @@ export default function App() {
         )}
       </nav>
 
-      {/* Topic Filter Ribbon when viewing a multi-topic deck in any study mode */}
-      {mode !== 'dashboard' &&
-        ![
-          'prepositions',
-          'phrasal-verbs',
-          'idioms',
-          'collocations',
-          'ielts-task1',
-          'ielts-task2',
-          'ielts-speaking',
-          'lyrics',
-          'news',
-          'books',
-          'video',
-          'pinyin',
-        ].includes(mode) &&
-        selectedDeck !== 'ALL' &&
-        availableTopics.length > 1 && (
-          <div className="border-b border-slate-200/60 bg-indigo-50/40 dark:border-slate-800 dark:bg-indigo-950/20">
-            <div className="mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto px-4 py-2 sm:px-6">
-              <span className="shrink-0 text-xs font-bold text-slate-500">Chủ đề:</span>
+      {/* 3-Deck Study Bar + Topic Filter Ribbon across all "Từ vựng" study modes */}
+      {mode !== 'dashboard' && DECK_AWARE_MODES.has(mode) && (
+        <div className="border-b border-slate-200/60 bg-indigo-50/40 dark:border-slate-800 dark:bg-indigo-950/20">
+          <div className="no-scrollbar mx-auto flex max-w-7xl items-center gap-1.5 overflow-x-auto px-4 pt-2 pb-1.5 sm:px-6">
+            <span className="shrink-0 text-xs font-bold text-slate-500 dark:text-slate-400">
+              Bộ từ:
+            </span>
+            <button
+              onClick={() => handleSelectDeck('ALL')}
+              className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold transition ${
+                effectiveSelectedDeck === 'ALL'
+                  ? 'bg-slate-900 text-white shadow-2xs dark:bg-white dark:text-slate-900'
+                  : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+              }`}
+            >
+              Tất cả ({studyVocab.length})
+            </button>
+            {studyDecks.map((d) => (
+              <button
+                key={d.name}
+                onClick={() => handleSelectDeck(d.name)}
+                className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold transition ${
+                  effectiveSelectedDeck === d.name
+                    ? 'bg-indigo-600 text-white shadow-2xs'
+                    : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+                }`}
+              >
+                {d.name} ({d.count})
+              </button>
+            ))}
+          </div>
+
+          {effectiveSelectedDeck !== 'ALL' && availableTopics.length > 1 && (
+            <div className="no-scrollbar mx-auto flex max-w-7xl items-center gap-1.5 overflow-x-auto border-t border-indigo-100/80 px-4 pt-1.5 pb-2 sm:px-6 dark:border-slate-800/80">
+              <span className="shrink-0 text-xs font-bold text-slate-500 dark:text-slate-400">
+                Chủ đề:
+              </span>
               <button
                 onClick={() => setSelectedTopic('ALL')}
                 className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition ${
                   selectedTopic === 'ALL'
                     ? 'bg-indigo-600 text-white'
-                    : 'bg-white text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                    : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
                 }`}
               >
                 Tất cả ({deckVocab.length})
@@ -589,23 +651,24 @@ export default function App() {
                   className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition ${
                     selectedTopic === t.name
                       ? 'bg-indigo-600 text-white'
-                      : 'bg-white text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                      : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
                   }`}
                 >
                   {t.name} ({t.count})
                 </button>
               ))}
             </div>
-          </div>
-        )}
+          )}
+        </div>
+      )}
 
       {/* Main Content */}
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
         {mode === 'dashboard' && (
           <Dashboard
-            library={library}
+            library={studyLibrary}
             activeVocab={activeVocab}
-            selectedDeck={selectedDeck}
+            selectedDeck={effectiveSelectedDeck}
             onSelectDeck={handleSelectDeck}
             selectedTopic={selectedTopic}
             onSelectTopic={setSelectedTopic}
@@ -619,8 +682,8 @@ export default function App() {
         {mode === 'browse' && (
           <BrowseView
             items={activeVocab}
-            decks={library.decks}
-            selectedDeck={selectedDeck}
+            decks={studyDecks}
+            selectedDeck={effectiveSelectedDeck}
             onSelectDeck={handleSelectDeck}
             learnedIds={learnedIds}
             onToggleLearned={handleToggleLearned}
@@ -630,7 +693,7 @@ export default function App() {
 
         {mode === 'flashcard' && (
           <FlashcardView
-            key={`fc-${selectedDeck}-${selectedTopic}`}
+            key={`fc-${effectiveSelectedDeck}-${selectedTopic}`}
             items={activeVocab}
             learnedIds={learnedIds}
             onToggleLearned={handleToggleLearned}
@@ -640,27 +703,28 @@ export default function App() {
 
         {mode === 'games' && (
           <VocabGamesView
-            key={`games-${selectedDeck}-${selectedTopic}`}
+            key={`games-${effectiveSelectedDeck}-${selectedTopic}`}
             items={activeVocab}
             learnedIds={learnedIds}
             onToggleLearned={handleToggleLearned}
             accent={accent}
+            selectedDeck={effectiveSelectedDeck}
             selectedTopic={selectedTopic}
             deckLabel={
-              selectedDeck === 'ALL'
-                ? 'Tất cả bộ từ'
+              effectiveSelectedDeck === 'ALL'
+                ? 'Comprehensible Input · Verb · Adjective'
                 : selectedTopic !== 'ALL'
-                  ? `${selectedDeck} · ${selectedTopic}`
-                  : selectedDeck
+                  ? `${effectiveSelectedDeck} · ${selectedTopic}`
+                  : effectiveSelectedDeck
             }
           />
         )}
 
         {mode === 'image-quiz' && (
           <ImageQuizView
-            key={`imgquiz-${selectedDeck}-${selectedTopic}`}
+            key={`imgquiz-${effectiveSelectedDeck}-${selectedTopic}`}
             activeVocab={activeVocab}
-            allVocab={library.vocab}
+            allVocab={studyVocab}
             accent={accent}
             onScoreSaved={handleScoreSaved}
             onMarkLearned={handleMarkLearned}

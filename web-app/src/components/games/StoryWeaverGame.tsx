@@ -40,6 +40,7 @@ interface StoryWeaverGameProps {
   learnedIds: Set<string>;
   onToggleLearned: (id: string) => void;
   accent: Accent;
+  selectedDeck?: string;
   selectedTopic?: string;
   onEarnXp: (amount: number, combo: number) => void;
 }
@@ -90,7 +91,64 @@ function shuffle<T>(arr: T[]): T[] {
   return copy;
 }
 
-function buildNaturalSentenceForWord(item: VocabItem): { sentenceEn: string; matchedToken: string } {
+const ADJ_TOPIC_SENTENCE_TEMPLATES: Record<string, ((w: string) => string)[]> = {
+  'Sensory / Texture & Taste': [
+    (w) => `The moment we took our first bite, we both noticed how surprisingly ${w} it was.`,
+    (w) => `Running my hand across the surface, it felt unmistakably ${w} right away.`,
+    (w) => `Everyone around the table paused and agreed that the aroma and flavor were wonderfully ${w}.`,
+  ],
+  'Size / Shape & Quantity': [
+    (w) => `Standing right next to it, we could hardly believe how ${w} it actually looked in person.`,
+    (w) => `Once we pulled out the measuring tape, it turned out to be much more ${w} than the photo suggested.`,
+    (w) => `Comparing the two side by side, the difference felt strikingly ${w}.`,
+  ],
+  'Time / Speed & Frequency': [
+    (w) => `Checking the schedule on my phone, I realized how remarkably ${w} the whole event turned out to be.`,
+    (w) => `None of us expected the change to happen in such a ${w} way.`,
+    (w) => `Looking back at the calendar, that ${w} routine really kept our week moving.`,
+  ],
+  'Quality / Value & Condition': [
+    (w) => `After inspecting every small detail closely, we agreed the overall workmanship was truly ${w}.`,
+    (w) => `For that price, finding something this ${w} felt like a genuine win.`,
+    (w) => `Even after months of everyday use, the condition remained surprisingly ${w}.`,
+  ],
+  'Personality (Positive)': [
+    (w) => `Everyone on the team immediately admired how genuinely ${w} she is under pressure.`,
+    (w) => `It is rare to meet someone so consistently ${w} to strangers and friends alike.`,
+    (w) => `Working alongside such a ${w} partner made the whole week ten times easier.`,
+  ],
+  'Personality (Negative & Neutral)': [
+    (w) => `Even when we offered a calmer compromise, he remained noticeably ${w} about his choice.`,
+    (w) => `At first I thought they were just tired, though their tone came across a bit ${w}.`,
+    (w) => `Learning how to stay patient around someone that ${w} took a little practice.`,
+  ],
+  'Emotions & Feelings': [
+    (w) => `By the end of that long afternoon, I honestly felt deeply ${w} inside.`,
+    (w) => `You could tell from the look on her face that she was completely ${w} about the news.`,
+    (w) => `After hearing the final update, the whole room suddenly grew ${w}.`,
+  ],
+  'Appearance & Physical': [
+    (w) => `The second they walked through the doorway, everyone remarked on how ${w} the whole look was.`,
+    (w) => `Even in a crowded room, that ${w} style stood out effortlessly.`,
+    (w) => `Catching a glimpse in the mirror, I realized the outfit looked far more ${w} than expected.`,
+  ],
+  'Difficulty / Logic & Work': [
+    (w) => `Once we opened the project brief, we saw the problem was far more ${w} than anyone guessed.`,
+    (w) => `Breaking the task into smaller steps made the whole plan feel much more ${w}.`,
+    (w) => `Before signing off, our lead double-checked whether the solution was actually ${w}.`,
+  ],
+  'Environment / Weather & Places': [
+    (w) => `Stepping outside right after lunch, the air felt unmistakably ${w} within seconds.`,
+    (w) => `Walking along that quiet street, the entire neighborhood felt remarkably ${w}.`,
+    (w) => `The morning forecast warned us to dress for a ${w} afternoon.`,
+  ],
+};
+
+function buildNaturalSentenceForWord(
+  item: VocabItem,
+  topic: StoryTopicId,
+  beatIndex: number
+): { sentenceEn: string; matchedToken: string } {
   const rawWord = item.word.trim();
   // Strip parenthetical alias like "Cooking oil (Vegetable oil)" -> "Cooking oil"
   const primaryWord = rawWord.replace(/\s*\([^)]*\)\s*/g, ' ').trim() || rawWord;
@@ -108,6 +166,12 @@ function buildNaturalSentenceForWord(item: VocabItem): { sentenceEn: string; mat
     if (m && clean.length >= 14 && clean.length <= 230) {
       return { sentenceEn: clean, matchedToken: m[1] };
     }
+  }
+
+  const adjTemplates = ADJ_TOPIC_SENTENCE_TEMPLATES[topic];
+  if (adjTemplates && adjTemplates.length > 0) {
+    const fn = adjTemplates[beatIndex % adjTemplates.length];
+    return { sentenceEn: fn(primaryWord), matchedToken: primaryWord };
   }
 
   const pos = (item.partOfSpeech || '').toLowerCase();
@@ -140,10 +204,11 @@ export function StoryWeaverGame({
   learnedIds,
   onToggleLearned,
   accent,
+  selectedDeck,
   selectedTopic,
   onEarnXp,
 }: StoryWeaverGameProps) {
-  // Detect whether the user explicitly selected a Comprehensible Input topic (or all active items belong to 1 matching topic)
+  // Detect whether the user explicitly selected a topic (or all active items belong to 1 matching topic)
   const lockedTopic = useMemo<StoryTopicId | null>(() => {
     const direct = matchStoryTopic(selectedTopic);
     if (direct) return direct;
@@ -155,7 +220,7 @@ export function StoryWeaverGame({
     return distinctTopics.size === 1 ? Array.from(distinctTopics)[0] : null;
   }, [selectedTopic, items]);
 
-  // Topics actually present in current items (if viewing all of Comprehensible Input)
+  // Restrict available topics strictly to those present in current active deck/items!
   const availableItemTopics = useMemo(() => {
     const set = new Set<StoryTopicId>();
     for (const it of items) {
@@ -165,30 +230,39 @@ export function StoryWeaverGame({
     return set;
   }, [items]);
 
+  const deckScopedStories = useMemo(() => {
+    let list = STORY_TEMPLATES;
+    if (selectedDeck && selectedDeck !== 'ALL') {
+      list = list.filter((s) => s.deck === selectedDeck);
+    }
+    if (availableItemTopics.size > 0) {
+      const filtered = list.filter((s) => availableItemTopics.has(s.topic));
+      if (filtered.length > 0) return filtered;
+    }
+    return list;
+  }, [selectedDeck, availableItemTopics]);
+
   const [manualTopicFilter, setManualTopicFilter] = useState<'all' | StoryTopicId>(
     () => lockedTopic || 'all'
   );
 
-  // Sync filter whenever lockedTopic changes (e.g. user clicks Seasoning -> Kitchen Appliances in top ribbon)
+  // Sync filter whenever lockedTopic or selectedDeck changes
   useEffect(() => {
     if (lockedTopic) {
       setManualTopicFilter(lockedTopic);
     } else {
       setManualTopicFilter('all');
     }
-  }, [lockedTopic]);
+  }, [lockedTopic, selectedDeck]);
 
   const effectiveTopicFilter: 'all' | StoryTopicId = lockedTopic || manualTopicFilter;
 
   const storiesInTopic = useMemo(() => {
     if (effectiveTopicFilter === 'all') {
-      if (availableItemTopics.size > 0) {
-        return STORY_TEMPLATES.filter((s) => availableItemTopics.has(s.topic));
-      }
-      return STORY_TEMPLATES;
+      return deckScopedStories;
     }
-    return STORY_TEMPLATES.filter((s) => s.topic === effectiveTopicFilter);
-  }, [effectiveTopicFilter, availableItemTopics]);
+    return deckScopedStories.filter((s) => s.topic === effectiveTopicFilter);
+  }, [effectiveTopicFilter, deckScopedStories]);
 
   const [selectedStoryId, setSelectedStoryId] = useState<string>(
     () => storiesInTopic[0]?.id || STORY_TEMPLATES[0].id
@@ -281,7 +355,11 @@ export function StoryWeaverGame({
         vi: 'Và đúng ngay khoảnh khắc đó:',
       };
       const speaker = activeStory.speakers[idx % activeStory.speakers.length] || 'Alex';
-      const { sentenceEn, matchedToken } = buildNaturalSentenceForWord(item);
+      const { sentenceEn, matchedToken } = buildNaturalSentenceForWord(
+        item,
+        activeStory.topic,
+        idx
+      );
       return {
         id: `beat-${activeStory.id}-${wordSeed}-${idx}-${item.id}`,
         speaker,
@@ -525,7 +603,7 @@ export function StoryWeaverGame({
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
               }`}
             >
-              📚 Tất cả ({STORY_TEMPLATES.length})
+              📚 Tất cả ({deckScopedStories.length})
             </button>
             {topicsToShow.map((t) => (
               <button
@@ -533,7 +611,7 @@ export function StoryWeaverGame({
                 type="button"
                 onClick={() => {
                   setManualTopicFilter(t.id);
-                  const first = STORY_TEMPLATES.find((s) => s.topic === t.id);
+                  const first = deckScopedStories.find((s) => s.topic === t.id);
                   if (first) setSelectedStoryId(first.id);
                 }}
                 className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap transition ${
