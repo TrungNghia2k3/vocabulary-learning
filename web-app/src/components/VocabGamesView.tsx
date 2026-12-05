@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Award,
+  BookOpen,
   Check,
+  CloudRain,
   Crown,
   Flame,
   Gamepad2,
   Heart,
   Lightbulb,
   Play,
+  Puzzle,
   RefreshCw,
   RotateCcw,
   Shield,
@@ -34,6 +37,9 @@ import {
   playVictoryFanfare,
   setSfxMuted,
 } from '../utils/gameSfx';
+import { WordRainGame } from './games/WordRainGame';
+import { WordPuzzleGame } from './games/WordPuzzleGame';
+import { StoryWeaverGame } from './games/StoryWeaverGame';
 
 interface VocabGamesViewProps {
   items: VocabItem[];
@@ -43,7 +49,7 @@ interface VocabGamesViewProps {
   deckLabel: string;
 }
 
-type GameTab = 'match' | 'boss';
+type GameTab = 'match' | 'boss' | 'rain' | 'puzzle' | 'story';
 
 // ============================================================================
 // SHARED HELPERS & PERSISTENCE
@@ -1500,9 +1506,10 @@ export function VocabGamesView({
   accent,
   deckLabel,
 }: VocabGamesViewProps) {
-  const [activeGame, setActiveGame] = useState<GameTab>(() =>
-    getUrlParam('game') === 'boss' ? 'boss' : 'match'
-  );
+  const [activeGame, setActiveGame] = useState<GameTab>(() => {
+    const g = getUrlParam('game');
+    return g === 'boss' || g === 'rain' || g === 'puzzle' || g === 'story' ? g : 'match';
+  });
   const [sfxMuted, setMutedState] = useState<boolean>(() => isSfxMuted());
   const [rpgProfile, setRpgProfile] = useState<RpgProfile>(() => loadRpgProfile());
 
@@ -1551,69 +1558,115 @@ export function VocabGamesView({
     <div className="space-y-4">
       {/* Top Arcade Header */}
       <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs sm:p-4 dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 text-white shadow-sm">
               <Gamepad2 className="h-5 w-5" />
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-base font-black text-slate-900 dark:text-white">
-                  Khu Vui Chơi Từ Vựng
+                  Khu Vui Chơi Từ Vựng (5 Trò)
                 </h2>
                 <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-extrabold text-violet-700 dark:bg-violet-950 dark:text-violet-300">
                   Lv.{lvl.level} · {rpgProfile.xp} XP
                 </span>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Học lặp lại qua trò chơi tốc độ & nhập vai trên bộ <strong>{deckLabel}</strong> ({items.length} từ).
+              <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                Đang dùng bộ <strong>{deckLabel}</strong> ({items.length} từ)
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <div className="grid flex-1 grid-cols-2 rounded-xl bg-slate-100 p-1 sm:flex sm:flex-none dark:bg-slate-800">
-              <button
-                type="button"
-                onClick={() => setActiveGame('match')}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-extrabold whitespace-nowrap transition ${
-                  activeGame === 'match'
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-300'
-                }`}
-              >
-                <Zap className="h-3.5 w-3.5" /> Nối cặp tốc độ
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveGame('boss')}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-extrabold whitespace-nowrap transition ${
-                  activeGame === 'boss'
-                    ? 'bg-violet-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-300'
-                }`}
-              >
-                <Swords className="h-3.5 w-3.5" /> Đánh Boss RPG
-              </button>
-            </div>
+          <button
+            type="button"
+            onClick={toggleMute}
+            title={sfxMuted ? 'Bật âm thanh game (SFX)' : 'Tắt âm thanh game (SFX)'}
+            className={`shrink-0 rounded-xl border p-2 transition ${
+              sfxMuted
+                ? 'border-slate-200 bg-slate-100 text-slate-400 dark:border-slate-700 dark:bg-slate-800'
+                : 'border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-900 dark:bg-indigo-950/50 dark:text-indigo-300'
+            }`}
+          >
+            {sfxMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+          </button>
+        </div>
 
-            <button
-              type="button"
-              onClick={toggleMute}
-              title={sfxMuted ? 'Bật âm thanh game (SFX)' : 'Tắt âm thanh game (SFX)'}
-              className={`rounded-xl border p-2 transition ${
-                sfxMuted
-                  ? 'border-slate-200 bg-slate-100 text-slate-400 dark:border-slate-700 dark:bg-slate-800'
-                  : 'border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-900 dark:bg-indigo-950/50 dark:text-indigo-300'
-              }`}
-            >
-              {sfxMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-            </button>
-          </div>
+        {/* 5-Game Arcade Selector */}
+        <div className="no-scrollbar mt-3 flex items-center gap-1.5 overflow-x-auto border-t border-slate-100 pt-3 pb-0.5 sm:grid sm:grid-cols-5 sm:overflow-visible dark:border-slate-800">
+          {(
+            [
+              {
+                id: 'match',
+                label: 'Nối cặp',
+                sub: 'Tốc độ',
+                icon: Zap,
+                activeCls: 'bg-indigo-600 text-white shadow-xs',
+              },
+              {
+                id: 'boss',
+                label: 'Đánh Boss',
+                sub: 'Nhập vai RPG',
+                icon: Swords,
+                activeCls: 'bg-violet-600 text-white shadow-xs',
+              },
+              {
+                id: 'rain',
+                label: 'Mưa từ vựng',
+                sub: 'Phòng thủ',
+                icon: CloudRain,
+                activeCls: 'bg-sky-600 text-white shadow-xs',
+              },
+              {
+                id: 'puzzle',
+                label: 'Wordle & Ghép',
+                sub: 'Giải đố',
+                icon: Puzzle,
+                activeCls: 'bg-emerald-600 text-white shadow-xs',
+              },
+              {
+                id: 'story',
+                label: 'Truyện cài từ',
+                sub: 'Đọc & Điền',
+                icon: BookOpen,
+                activeCls: 'bg-amber-500 text-white shadow-xs',
+              },
+            ] as const
+          ).map((g) => {
+            const Icon = g.icon;
+            const active = activeGame === g.id;
+            return (
+              <button
+                key={g.id}
+                type="button"
+                onClick={() => {
+                  stopSpeaking();
+                  setActiveGame(g.id);
+                }}
+                className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-extrabold whitespace-nowrap transition sm:flex-col sm:gap-0.5 sm:py-2 ${
+                  active
+                    ? g.activeCls
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+                }`}
+              >
+                <div className="flex items-center gap-1.5">
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
+                  <span>{g.label}</span>
+                </div>
+                <span
+                  className={`hidden text-[10px] font-semibold sm:inline ${
+                    active ? 'text-white/85' : 'text-slate-400'
+                  }`}
+                >
+                  {g.sub}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {activeGame === 'match' ? (
+      {activeGame === 'match' && (
         <WordMatchBlitz
           items={items}
           learnedIds={learnedIds}
@@ -1622,7 +1675,8 @@ export function VocabGamesView({
           deckLabel={deckLabel}
           onEarnXp={handleEarnXp}
         />
-      ) : (
+      )}
+      {activeGame === 'boss' && (
         <VocabDungeonRpg
           items={items}
           learnedIds={learnedIds}
@@ -1630,6 +1684,34 @@ export function VocabGamesView({
           accent={accent}
           profile={rpgProfile}
           onRecordVictory={handleRecordBossVictory}
+        />
+      )}
+      {activeGame === 'rain' && (
+        <WordRainGame
+          items={items}
+          learnedIds={learnedIds}
+          onToggleLearned={onToggleLearned}
+          accent={accent}
+          deckLabel={deckLabel}
+          onEarnXp={handleEarnXp}
+        />
+      )}
+      {activeGame === 'puzzle' && (
+        <WordPuzzleGame
+          items={items}
+          learnedIds={learnedIds}
+          onToggleLearned={onToggleLearned}
+          accent={accent}
+          onEarnXp={handleEarnXp}
+        />
+      )}
+      {activeGame === 'story' && (
+        <StoryWeaverGame
+          items={items}
+          learnedIds={learnedIds}
+          onToggleLearned={onToggleLearned}
+          accent={accent}
+          onEarnXp={handleEarnXp}
         />
       )}
     </div>
