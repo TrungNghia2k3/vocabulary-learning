@@ -2,1109 +2,1199 @@ import { RawStoryEntry, StoryBridge } from "./types";
 
 export const BATCH3_STORIES: RawStoryEntry[] = [
   // =========================================================================
-  // MYSTERY (30 stories)
+  // LIGHT (21 stories)
   // =========================================================================
   {
-    genre: "mystery",
-    emoji: "🧳",
-    titleEn: "The Unclaimed Leather Suitcase",
-    titleVi: "Chiếc vali da bị bỏ quên",
+    topic: "Light",
+    emoji: "💡",
+    titleEn: "The Crystal Chandelier Makeover",
+    titleVi: "Màn nâng cấp đèn chùm pha lê",
     speakers: ["Clara", "Owen"],
     introEn:
-      "At midnight on Platform 4, Clara and Owen spotted a worn leather suitcase sitting under a flickering lamp with no passenger in sight. Taped neatly to the brass handle was a pocket watch still ticking steadily.",
+      "After polishing every glass prism by hand, Clara and Owen stepped off the ladder to switch on their restored dining-room chandelier. A hundred tiny rainbows instantly danced across the freshly painted ceiling.",
     introVi:
-      "Nửa đêm ở sân ga số 4, Clara và Owen bắt gặp một chiếc vali da sờn cũ nằm dưới ngọn đèn nhấp nháy mà chẳng thấy chủ nhân đâu. Dán ngay ngắn trên tay cầm bằng đồng là một chiếc đồng hồ quả quýt vẫn chạy tích tắc đều đặn.",
+      "Sau khi tự tay lau bóng từng viên lăng kính thủy tinh, Clara và Owen bước xuống thang rồi bật chiếc đèn chùm phòng ăn vừa phục chế. Cả trăm cầu vồng nhỏ lập tức nhảy múa khắp trần nhà mới sơn.",
     outroEn:
-      "When the station master opened the lost-and-found ledger, the exact same suitcase tag had already been signed for ten years ago.",
+      "With the centerpiece glowing warmly above the table, the whole dining room finally felt ready for family dinners.",
     outroVi:
-      "Khi trưởng ga mở cuốn sổ đồ thất lạc, mã thẻ của chiếc vali ấy hóa ra đã có người ký nhận từ tận mười năm trước.",
+      "Khi tâm điểm rực sáng ấm áp phía trên bàn ăn, cả căn phòng cuối cùng cũng sẵn sàng cho những bữa cơm gia đình.",
   },
   {
-    genre: "mystery",
-    emoji: "📱",
-    titleEn: "Three Words from an Unknown Number",
-    titleVi: "Ba từ từ số máy lạ",
+    topic: "Light",
+    emoji: "🔆",
+    titleEn: "Setting the Dinner Party Dimmer",
+    titleVi: "Chỉnh công tắc chiết áp cho tiệc tối",
     speakers: ["Hana", "Leo"],
     introEn:
-      "On Hana's first night in her newly rented apartment, her phone buzzed with a text from an unlisted number: 'Check board three.' Curious and slightly unsettled, she called Leo over to inspect the creaky hallway floor.",
+      "Ten minutes before their guests arrived, Hana slid the new wall dimmer switch up and down while Leo checked the table from the hallway. Too bright felt like a clinic, yet too dim hid the food.",
     introVi:
-      "Đêm đầu tiên dọn vào căn hộ mới thuê, điện thoại Hana rung lên tin nhắn từ một số máy lạ: 'Kiểm tra tấm ván thứ ba.' Vừa tò mò vừa hơi chột dạ, cô gọi Leo sang xem kỹ lại hành lang gỗ kêu cọt kẹt.",
+      "Mười phút trước giờ khách tới, Hana kéo lên kéo xuống chiếc công tắc chiết áp mới lắp còn Leo đứng ngoài hành lang ngắm bàn ăn. Sáng quá thì giống phòng khám, mà tối quá lại chẳng nhìn rõ món ngon.",
     outroEn:
-      "Beneath the loose oak plank sat a tin box full of vintage sketches—and a friendly note welcoming the next tenant.",
+      "Stopping right at sixty percent gave the whole living room the effortless warm glow they wanted.",
     outroVi:
-      "Bên dưới tấm ván sồi lỏng lẻo là một hộp thiếc đầy tranh phác họa cũ — kèm một mẩu giấy thân thiện chào đón người thuê mới.",
+      "Dừng đúng mức sáu mươi phần trăm đã mang lại cho phòng khách thứ ánh sáng ấm áp tự nhiên đúng ý cả hai.",
   },
   {
-    genre: "mystery",
-    emoji: "🖼️",
-    titleEn: "The Portrait Behind the Attic Wallpaper",
-    titleVi: "Bức chân dung sau lớp giấy dán tường gác mái",
+    topic: "Light",
+    emoji: "🛋️",
+    titleEn: "The Reading Corner Floor Lamp",
+    titleVi: "Chiếc đèn cây cho góc đọc sách",
     speakers: ["Nora", "Sam"],
     introEn:
-      "While clearing out their grandmother's dusty attic, Nora tugged at a peeling strip of floral wallpaper and revealed an oil painting hidden inside the wall. In the bottom corner, someone had painted a date and a tiny golden compass.",
+      "Nora had spent weeks searching for an arched brass floor lamp tall enough to curve gracefully over her armchair. Once Sam tightened the heavy marble base, they angled the linen shade straight onto an open novel.",
     introVi:
-      "Trong lúc dọn căn gác mái đầy bụi của bà ngoại, Nora kéo mảng giấy dán tường hoa đang bong tróc và phát hiện một bức tranh sơn dầu giấu kín trong tường. Ở góc dưới, ai đó đã vẽ một mốc ngày tháng cùng chiếc la bàn vàng tí hon.",
+      "Nora đã mất mấy tuần tìm một chiếc đèn cây cần cong bằng đồng đủ cao để vươn mềm mại qua ghế bành. Ngay khi Sam siết chặt chân đế đá cẩm thạch nặng trịch, cả hai chỉnh chao đèn vải lanh chiếu thẳng xuống trang sách đang mở.",
     outroEn:
-      "By sunset, they realized the portrait wasn't of a stranger at all—it was the original architect who designed their quiet street.",
+      "That quiet corner soon became the most contested seat in the apartment every rainy evening.",
     outroVi:
-      "Đến lúc hoàng hôn, hai người mới nhận ra nhân vật trong tranh chẳng hề xa lạ — đó chính là vị kiến trúc sư đầu tiên thiết kế con phố yên bình này.",
+      "Góc nhỏ yên tĩnh ấy chẳng mấy chốc trở thành chỗ ngồi được tranh giành nhiều nhất căn hộ mỗi tối trời mưa.",
   },
   {
-    genre: "mystery",
-    emoji: "🗒️",
-    titleEn: "The Half-Torn Field Notebook",
-    titleVi: "Trang sổ tay bị xé dở",
+    topic: "Light",
+    emoji: "✨",
+    titleEn: "Balcony Fairy Lights at Dusk",
+    titleVi: "Giăng dây đèn cổ tích ngoài ban công lúc chạng vạng",
     speakers: ["Minh", "Tessa"],
     introEn:
-      "Minh bought a vintage trench coat at a weekend flea market and pulled a half-torn notebook page from the inner pocket. Four city addresses were scribbled down in neat blue ink, with the final one underlined twice.",
+      "Armed with clear clips and a tangled spool of warm fairy lights, Minh and Tessa carefully draped twinkling strands along their balcony railing. Every time a knot finally gave way, another meter of tiny bulbs lit up the potted herbs.",
     introVi:
-      "Minh mua một chiếc áo măng tô cũ ở chợ đồ si cuối tuần và rút ra từ túi trong một trang sổ tay bị xé dở. Bốn địa chỉ trong thành phố được viết nắn nót bằng mực xanh, riêng dòng cuối gạch chân hai lần.",
+      "Với mấy chiếc kẹp trong suốt và cuộn dây đèn cổ tích ánh vàng bị rối, Minh và Tessa cẩn thận giăng từng dải đèn lấp lánh dọc lan can ban công. Cứ mỗi khi gỡ xong một nút thắt, thêm một đoạn bóng đèn nhỏ lại bừng sáng bên mấy chậu cây gia vị.",
     outroEn:
-      "Following the trail led them straight to a tiny courtyard bookshop where the missing second half of the page was framed behind the counter.",
+      "By the time the city skyline darkened, their tiny balcony glowed like a cozy rooftop cafe.",
     outroVi:
-      "Lần theo dấu vết, cả hai tìm tới một hiệu sách nhỏ trong con hẻm nơi nửa trang giấy còn thiếu đang được đóng khung treo ngay sau quầy.",
+      "Đến lúc đường chân trời thành phố tối hẳn, ban công nhỏ của họ lung linh chẳng khác gì một quán cà phê sân thượng ấm cúng.",
   },
   {
-    genre: "mystery",
-    emoji: "🚪",
-    titleEn: "Three Soft Knocks at 2 AM",
-    titleVi: "Ba tiếng gõ cửa lúc hai giờ sáng",
+    topic: "Light",
+    emoji: "🔦",
+    titleEn: "Flashlight Ready for the Blackout",
+    titleVi: "Đèn pin sẵn sàng giữa cơn mất điện",
     speakers: ["Eli", "Maya"],
     introEn:
-      "Rain tapped steadily against the window when three polite, unmistakable knocks echoed through Eli's quiet hallway at 2 AM. Opening the door a crack, Eli and Maya saw an empty porch and a folded cafe napkin weighted down by a shiny coin.",
+      "A sharp clap of summer thunder knocked out the entire block, plunging Eli and Maya's apartment into sudden silence. Without panicking, Eli grabbed his rechargeable LED flashlight from the entryway drawer and bounced its bright beam off the ceiling.",
     introVi:
-      "Mưa gõ đều lên khung cửa kính thì ba tiếng gõ cửa nhẹ mà rõ vang khắp hành lang yên ắng nhà Eli lúc hai giờ sáng. Hé cửa nhìn ra, Eli và Maya chỉ thấy hiên nhà trống trơn cùng một tờ khăn giấy quán cà phê đặt dưới đồng xu sáng bóng.",
+      "Một tiếng sấm mùa hè đanh gọn làm mất điện cả khu phố, nhấn chìm căn hộ của Eli và Maya trong sự im ắng đột ngột. Chẳng hề cuống quýt, Eli lấy ngay chiếc đèn pin LED sạc điện trong ngăn kéo cửa ra vào rồi chiếu luồng sáng mạnh lên trần nhà.",
     outroEn:
-      "Inside the napkin was a hasty sketch of a stray puppy—and the address of the baker across the street who needed help catching him.",
+      "Instead of a stressful evening, the soft indirect glow turned the blackout into an impromptu board-game night.",
     outroVi:
-      "Mở tờ khăn giấy ra là nét vẽ vội một chú cún đi lạc — kèm địa chỉ bác thợ bánh bên kia đường đang cần người phụ tìm bé.",
+      "Thay vì một buổi tối căng thẳng, ánh sáng gián tiếp dịu nhẹ lại biến cơn mất điện thành đêm chơi cờ đầy ngẫu hứng.",
   },
   {
-    genre: "mystery",
-    emoji: "🗝️",
-    titleEn: "The Brass Key in the Sugar Jar",
-    titleVi: "Chiếc chìa khóa đồng trong hũ đường",
+    topic: "Light",
+    emoji: "🏮",
+    titleEn: "Three Pendant Lights Over the Island",
+    titleVi: "Ba chiếc đèn thả trên đảo bếp",
     speakers: ["June", "Victor"],
     introEn:
-      "Helping pack up an old neighborhood bakery before its renovation, June shook a ceramic sugar jar and heard a sharp metallic clink. Out rolled a heavy antique brass key stamped with the number seven.",
+      "Measuring twice with a yellow tape measure, June and Victor spaced three matte-black pendant lights evenly above their oak kitchen island. The hardest part was matching every braided cord to the exact same drop height.",
     introVi:
-      "Khi phụ dọn dẹp tiệm bánh cũ trong khu phố trước ngày sửa sang, June lắc hũ đường bằng gốm và nghe tiếng kim loại va lách cách. Lăn ra từ bên trong là một chiếc chìa khóa đồng cổ khá nặng có khắc số bảy.",
+      "Đo đi đo lại hai lần bằng thước dây vàng, June và Victor căn đều ba chiếc đèn thả màu đen nhám phía trên đảo bếp gỗ sồi. Công đoạn khó nhất là chỉnh cả ba sợi dây dù sao cho độ dài rủ xuống khớp từng centimet.",
     outroEn:
-      "They finally found the matching lock behind the pantry shelf, revealing the founder's handwritten recipe book untouched for forty years.",
+      "When the warm filament bulbs flickered on, their kitchen instantly looked straight out of an interior magazine.",
     outroVi:
-      "Cuối cùng họ tìm thấy ổ khóa tương ứng sau kệ kho, mở ra cuốn sổ công thức viết tay của người sáng lập suốt bốn mươi năm chưa ai chạm tới.",
+      "Khi những bóng đèn dây tóc ấm áp bật sáng, căn bếp của họ lập tức trông chẳng khác gì ảnh chụp tạp chí nội thất.",
   },
   {
-    genre: "mystery",
-    emoji: "🕰️",
-    titleEn: "The Clockmaker's Pawnshop",
-    titleVi: "Tiệm cầm đồ của người thợ đồng hồ",
-    speakers: ["Iris", "Caleb"],
+    topic: "Light",
+    emoji: "🕯️",
+    titleEn: "Wall Sconces Down the Narrow Hallway",
+    titleVi: "Đèn tường dọc hành lang hẹp",
+    speakers: ["Linh", "Daniel"],
     introEn:
-      "Tucked down a foggy cobblestone alley, the corner pawnshop only flipped its open sign after dusk. Stepping inside out of the drizzle, Iris froze when she recognized a silver locket resting quietly inside the glass display case.",
+      "Their long apartment hallway had always felt shadowy, so Linh and Daniel mounted two frosted-glass wall sconces at eye level. Unlike bulky ceiling fixtures, the slim sconces washed the cream plaster walls in a gentle upward glow.",
     introVi:
-      "Nép mình trong con hẻm lát đá phủ sương, tiệm cầm đồ góc phố chỉ lật biển mở cửa sau khi trời sập tối. Bước vào trú mưa, Iris sững người khi nhận ra chiếc mặt dây chuyền bạc nằm lặng lẽ trong tủ kính.",
+      "Hành lang dài trong căn hộ vốn lúc nào cũng tối tăm, nên Linh và Daniel lắp thêm hai chiếc đèn tường kính mờ ngang tầm mắt. Khác với đèn trần cồng kềnh, hai chiếc đèn tường thanh mảnh hắt ánh sáng dịu nhẹ ngược lên mảng tường kem.",
     outroEn:
-      "The shopkeeper smiled knowingly and admitted he had kept the locket off the sale shelf for months, waiting for someone who knew its tune.",
+      "Walking from the front door to the living room suddenly felt welcoming even after a midnight shift.",
     outroVi:
-      "Ông chủ tiệm mỉm cười đầy ẩn ý rồi thú nhận ông đã cất chiếc dây chuyền khỏi kệ bán suốt nhiều tháng, chỉ chờ người biết giai điệu bên trong nó.",
+      "Bước từ cửa chính vào phòng khách bỗng trở nên ấm áp dễ chịu ngay cả sau những ca làm muộn nửa đêm.",
   },
   {
-    genre: "mystery",
-    emoji: "📚",
-    titleEn: "Pencil Marks in Chapter Nine",
-    titleVi: "Những dấu chì mờ ở chương chín",
-    speakers: ["Duy", "Rachel"],
+    topic: "Light",
+    emoji: "💻",
+    titleEn: "Choosing the Right Desk Lamp",
+    titleVi: "Chọn chiếc đèn bàn học vừa ý",
+    speakers: ["Ben", "Chloe"],
     introEn:
-      "Borrowing a faded architecture manual from the city library, Duy noticed tiny pencil dots placed deliberately beneath certain letters in Chapter Nine. Over iced tea, he and Rachel began copying the marked letters onto a fresh notepad.",
+      "Tired of screen glare and aching eyes during late-night study sessions, Ben brought Chloe along to test adjustable LED desk lamps. They checked color temperature modes, flexible swing arms, and shadow-free beam angles one by one.",
     introVi:
-      "Mượn một cuốn sách kiến trúc ngả màu ở thư viện thành phố, Duy phát hiện những chấm bút chì tí hon đánh dấu rất có chủ ý dưới vài chữ cái ở chương chín. Bên ly trà đá, cậu và Rachel bắt đầu chép các chữ cái ấy sang tờ giấy mới.",
+      "Chán ngấy cảnh màn hình chói lóa và mỏi mắt mỗi đêm thức khuya học bài, Ben rủ Chloe đi thử các mẫu đèn bàn LED chỉnh góc. Cả hai kiểm tra kỹ từng chế độ nhiệt độ màu, khớp tay xoay linh hoạt và góc chiếu không tạo bóng.",
     outroEn:
-      "The decoded phrase pointed to the library's top-floor reading alcove, where a hidden time capsule from the class of 1994 rested safely.",
+      "Back at his desk that evening, the crisp glare-free light made reading dense notes feel effortless.",
     outroVi:
-      "Dòng chữ giải mã chỉ thẳng tới góc đọc sách tầng cao nhất của thư viện, nơi một hộp ký ức thời gian của niên khóa 1994 vẫn nằm nguyên vẹn.",
+      "Tối đó quay về bàn học, ánh sáng trong trẻo không chói khiến việc đọc tài liệu dày đặc nhẹ nhàng hẳn lên.",
   },
   {
-    genre: "mystery",
-    emoji: "💍",
-    titleEn: "The Missing Sapphire Heirloom",
-    titleVi: "Chiếc nhẫn ngọc bích gia truyền biến mất",
-    speakers: ["Linh", "Arthur"],
-    introEn:
-      "Ten minutes before the family anniversary toast, the navy velvet ring box sitting atop the grand piano was discovered completely empty. Before anyone could panic, Linh and Arthur quietly retraced every guest's footsteps through the parlor.",
-    introVi:
-      "Mười phút trước màn nâng ly kỷ niệm của gia đình, chiếc hộp nhung xanh đặt trên cây đàn piano bỗng trống không. Trước khi mọi người kịp hoảng hốt, Linh và Arthur lặng lẽ lần lại dấu chân từng vị khách qua phòng khách.",
-    outroEn:
-      "The mystery ended in bursts of laughter when they spotted the ring sparkling proudly inside the family magpie's nest on the balcony.",
-    outroVi:
-      "Bí ẩn khép lại bằng những tràng cười giòn tan khi cả hai thấy chiếc nhẫn đang lấp lánh đầy tự hào trong tổ chú chim ác là ngoài ban công.",
-  },
-  {
-    genre: "mystery",
-    emoji: "🚆",
-    titleEn: "The Passenger in Seat 14B",
-    titleVi: "Vị khách kỳ lạ ở ghế 14B",
-    speakers: ["Marcus", "Sofia"],
-    introEn:
-      "On the midnight express winding toward the coast, the polite gentleman in Seat 14B stepped off at a tiny misty stop and never returned. On his folded tray table lay a cream envelope sealed with dark green wax.",
-    introVi:
-      "Trên chuyến tàu đêm uốn lượn về miền biển, quý ông lịch thiệp ngồi ghế 14B bước xuống một ga nhỏ mù sương rồi không quay lại nữa. Trên bàn gấp trước ghế chỉ còn một phong bì màu kem niêm phong bằng sáp xanh đậm.",
-    outroEn:
-      "When they handed the envelope to the conductor, he laughed softly—the mysterious passenger was a beloved novelist who left early chapters for lucky travelers.",
-    outroVi:
-      "Khi cả hai đưa phong bì cho nhân viên soát vé, anh khẽ bật cười — vị khách bí ẩn ấy là một tiểu thuyết gia nổi tiếng hay để lại chương truyện mới cho những hành khách hữu duyên.",
-  },
-  {
-    genre: "mystery",
-    emoji: "🗼",
-    titleEn: "The Light That Blinked Twice",
-    titleVi: "Ngọn hải đăng nháy sáng hai lần",
-    speakers: ["Khai", "Elena"],
-    introEn:
-      "Everyone in the harbor town swore the stone lighthouse on the headland had been locked and powerless for twenty years. Yet at dusk, Khai and Elena stood on the breakwater watching its lantern blink twice, pause, and blink again.",
-    introVi:
-      "Ai ở thị trấn cảng cũng khẳng định ngọn hải đăng đá ngoài mũi đất đã khóa cửa và mất điện suốt hai mươi năm. Vậy mà lúc chạng vạng, Khai và Elena đứng trên bờ kè vẫn thấy đèn hải đăng nháy hai nhịp, ngừng lại, rồi lại nháy tiếp.",
-    outroEn:
-      "Hiking up the cliff at dawn revealed an elderly amateur astronomer using a solar mirror to signal his brother across the bay.",
-    outroVi:
-      "Leo lên vách đá lúc bình minh, cả hai bắt gặp một ông lão mê thiên văn đang dùng gương năng lượng mặt trời để gửi tín hiệu cho em trai bên kia vịnh.",
-  },
-  {
-    genre: "mystery",
-    emoji: "📮",
-    titleEn: "The Unsigned Postcard from Lisbon",
-    titleVi: "Tấm bưu thiếp không ký tên từ Lisbon",
-    speakers: ["Chloe", "Daniel"],
-    introEn:
-      "Every single October for three years, an unsigned postcard arrived in Chloe's mailbox—each from a different port city and each bearing a hand-drawn lighthouse. This year's card from Lisbon finally included a tiny postscript in the margin.",
-    introVi:
-      "Suốt ba năm liền cứ đúng tháng Mười, một tấm bưu thiếp không ký tên lại nằm trong hòm thư nhà Chloe — mỗi lần từ một thành phố cảng khác nhau và đều vẽ tay một ngọn hải đăng. Riêng tấm năm nay gửi từ Lisbon cuối cùng cũng có dòng tái bút nhỏ bên lề.",
-    outroEn:
-      "Recognizing the whimsical penmanship at last, Chloe grinned as she realized her globe-trotting aunt was turning her travels into a yearly treasure hunt.",
-    outroVi:
-      "Cuối cùng cũng nhận ra nét chữ bay bổng quen thuộc, Chloe bật cười khi biết cô của mình đang biến những chuyến chu du thế giới thành trò săn kho báu thường niên.",
-  },
-  {
-    genre: "mystery",
-    emoji: "📖",
-    titleEn: "The Sliding Oak Bookshelf",
-    titleVi: "Kệ sách gỗ sồi tự trượt mở",
-    speakers: ["Julian", "Mei"],
-    introEn:
-      "Reaching for an oversized world atlas in her uncle's study, Mei heard a low wooden click as the entire oak bookshelf swung inward three inches. Inside the hidden alcove stood a small writing desk with two surprisingly fresh coffee rings.",
-    introVi:
-      "Với tay lấy cuốn tập bản đồ cỡ lớn trong phòng đọc của chú, Mei nghe tiếng gỗ khẽ tách khi cả kệ sách sồi trượt vào trong vài phân. Bên trong căn phòng nhỏ giấu kín là chiếc bàn viết có hai vệt cà phê còn khá mới.",
-    outroEn:
-      "Her uncle stepped in holding two mugs, laughing that someone had finally discovered his quiet hideaway for writing mystery novels.",
-    outroVi:
-      "Người chú bước vào với hai tách cà phê trên tay, bật cười vì cuối cùng cũng có người phát hiện ra góc trốn yên tĩnh để ông viết tiểu thuyết trinh thám.",
-  },
-  {
-    genre: "mystery",
-    emoji: "🌷",
-    titleEn: "Black Tulips with No Sender",
-    titleVi: "Bó tulip đen không ghi tên người gửi",
-    speakers: ["Vivi", "Gabe"],
-    introEn:
-      "A sleek paper bundle of rare black tulips was delivered to Vivi's tiny art gallery just before opening hour, with no card attached. Tucked carefully inside the satin ribbon was a polished copper token stamped with an owl.",
-    introVi:
-      "Một bó tulip đen quý hiếm được giao tới phòng tranh nhỏ của Vivi ngay trước giờ mở cửa mà chẳng kèm tấm thiệp nào. Cài khéo léo trong dải ruy-băng lụa là một đồng xu đồng khắc hình chim cú.",
-    outroEn:
-      "Later that evening, the mystery collector finally walked in wearing a matching owl lapel pin and offered to fund Vivi's autumn exhibition.",
-    outroVi:
-      "Tối hôm đó, nhà sưu tập bí ẩn cuối cùng cũng ghé thăm với chiếc ghim cài áo hình cú y hệt và đề nghị tài trợ cho triển lãm mùa thu của Vivi.",
-  },
-  {
-    genre: "mystery",
-    emoji: "⏳",
-    titleEn: "The Clock That Stopped at 11:47",
-    titleVi: "Chiếc đồng hồ dừng đúng 11 giờ 47",
-    speakers: ["Henry", "Sora"],
-    introEn:
-      "During an autumn storm at the cliffside inn, every wall clock in the lobby froze simultaneously at 11:47—except one brass pendulum humming downstairs. Intrigued, Henry and Sora grabbed flashlights to see what made the cellar clock different.",
-    introVi:
-      "Giữa cơn bão mùa thu ở nhà trọ ven vách đá, mọi chiếc đồng hồ treo tường ở sảnh đồng loạt đứng im lúc 11 giờ 47 — ngoại trừ một chiếc đồng hồ quả lắc vẫn chạy dưới hầm. Tò mò, Henry và Sora cầm đèn pin xuống xem điều gì làm nó khác biệt.",
-    outroEn:
-      "The culprit turned out to be an old magnetic breaker panel tripped by lightning, leaving only the mechanical heirloom untouched.",
-    outroVi:
-      "Thủ phạm hóa ra là bảng cầu dao từ cũ kỹ bị sét đánh ngắt điện, chỉ còn duy nhất chiếc đồng hồ cơ gia truyền chẳng hề hấn gì.",
-  },
-  {
-    genre: "mystery",
-    emoji: "🗞️",
-    titleEn: "The Hidden Message in Sunday's Crossword",
-    titleVi: "Thông điệp ẩn trong ô chữ Chủ nhật",
-    speakers: ["Arthur"],
-    introEn:
-      "Sipping black coffee on his porch, retired editor Arthur started filling in the Sunday newspaper crossword and suddenly froze mid-pencil stroke. Every single diagonal answer spelled out the secret café where his old press club used to meet.",
-    introVi:
-      "Nhấp ngụm cà phê đen ngoài hiên, vị biên tập viên nghỉ hưu Arthur bắt đầu giải ô chữ báo Chủ nhật rồi bỗng khựng lại giữa nét bút chì. Toàn bộ các đáp án đường chéo ghép lại thành tên quán cà phê bí mật nơi hội báo chí cũ từng tụ họp.",
-    outroEn:
-      "Arriving at that sunlit corner table an hour later, he found five old colleagues grinning behind a surprise retirement cake.",
-    outroVi:
-      "Đến chiếc bàn góc ngập nắng ấy một tiếng sau, ông thấy năm người đồng nghiệp cũ đang cười rạng rỡ bên chiếc bánh mừng nghỉ hưu bất ngờ.",
-  },
-  {
-    genre: "mystery",
-    emoji: "☂️",
-    titleEn: "The Wrong Umbrella at the Opera",
-    titleVi: "Chiếc ô cầm nhầm ở nhà hát lớn",
-    speakers: ["Tuan", "Camille"],
-    introEn:
-      "Rushing out of the opera house into a sudden downpour, Tuan accidentally grabbed a black umbrella identical to his own. When he twisted the curved wooden handle at home, a tiny hidden cylinder popped open with a rolled-up stage blueprint.",
-    introVi:
-      "Vội vã bước ra khỏi nhà hát giữa cơn mưa rào bất chợt, Tuấn vô tình cầm nhầm một chiếc ô đen giống hệt của mình. Về tới nhà, khi xoay tay cầm gỗ cong, một ống rỗng nhỏ bật mở để lộ bản vẽ sân khấu cuộn tròn.",
-    outroEn:
-      "Returning the umbrella the next afternoon earned them front-row seats and a backstage tour from the grateful set designer.",
-    outroVi:
-      "Chiều hôm sau mang ô đi trả, cả hai được nhà thiết kế sân khấu cảm kích tặng luôn vé hàng ghế đầu kèm chuyến tham quan hậu trường.",
-  },
-  {
-    genre: "mystery",
-    emoji: "📻",
-    titleEn: "Static on Channel 104.9",
-    titleVi: "Tín hiệu lạ trên tần số 104.9",
-    speakers: ["Ben", "Yuki"],
-    introEn:
-      "Driving down a quiet pine-lined mountain road after midnight, Ben nudged the car radio dial and caught a warm voice through the static. Oddly, the announcer was reading crisp coastal weather forecasts from thirty summers ago.",
-    introVi:
-      "Lái xe dọc con đường đèo rợp thông sau nửa đêm, Ben xoay nhẹ nút dò đài trên xe và bắt được một giọng nói ấm áp giữa tiếng nhiễu sóng. Kỳ lạ là phát thanh viên lại đang đọc bản tin thời tiết vùng biển từ tận ba mươi mùa hè trước.",
-    outroEn:
-      "At the next overlook, they spotted a tiny hilltop community station airing an overnight nostalgic tape archive for night-shift drivers.",
-    outroVi:
-      "Tới trạm dừng tiếp theo, họ thấy một đài phát thanh cộng đồng nhỏ xíu trên đồi đang phát lại kho băng thu âm hoài niệm xuyên đêm cho tài xế đường dài.",
-  },
-  {
-    genre: "mystery",
-    emoji: "🐈‍⬛",
-    titleEn: "The Silver Tag on the Alley Cat",
-    titleVi: "Chiếc thẻ bạc trên cổ chú mèo hoang",
-    speakers: ["Lana", "Kiet"],
-    introEn:
-      "Mochi, the neighborhood's favorite tuxedo cat, disappeared for five whole days before strolling casually back onto Lana's windowsill. Gleaming beneath his chin was a brand-new silver tag engraved with a pair of harbor coordinates.",
-    introVi:
-      "Mochi, chú mèo mướp đen trắng được cả xóm cưng chiều, bỗng mất tích năm ngày liền rồi ung dung nhảy lại lên bậu cửa nhà Lana. Lấp lánh dưới cổ chú là một chiếc thẻ bạc mới tinh khắc tọa độ ngoài bến cảng.",
-    outroEn:
-      "Following the coordinates led them to a cheerful boatbuilder who had adopted Mochi as his part-time workshop supervisor.",
-    outroVi:
-      "Lần theo tọa độ, họ tìm tới một anh thợ đóng thuyền vui tính hóa ra đã phong Mochi làm quản đốc bán thời gian cho xưởng mộc.",
-  },
-  {
-    genre: "mystery",
-    emoji: "🎶",
-    titleEn: "The Melody That Unlocked a Drawer",
-    titleVi: "Giai điệu mở khóa ngăn kéo bí mật",
+    topic: "Light",
+    emoji: "🌃",
+    titleEn: "Evening Stroll Under Vintage Streetlamps",
+    titleVi: "Dạo tối dưới hàng đèn đường cổ điển",
     speakers: ["Grace", "Noah"],
     introEn:
-      "Dusting a carved cedar desk inherited from a distant cousin, Grace wound up an old music box resting on the blotter. The instant the final chiming note rang out, a seamless side drawer popped open with a gentle spring.",
+      "Right at twilight, a row of newly restored cast-iron streetlamps blinked awake along the riverside promenade. Grace and Noah slowed their pace as golden pools of light reflected softly across the damp cobblestones.",
     introVi:
-      "Lau bụi chiếc bàn gỗ tuyết tùng được thừa kế từ người họ hàng xa, Grace vặn dây cót hộp nhạc cũ đặt trên mặt bàn. Ngay khi nốt chuông cuối cùng ngân vang, một ngăn kéo giấu kín bên hông bật mở nhẹ nhàng.",
+      "Đúng lúc chạng vạng, dãy đèn đường bằng gang vừa được phục chế đồng loạt bật sáng dọc lối dạo ven sông. Grace và Noah bước chậm lại khi từng vệt sáng vàng óng phản chiếu êm dịu trên mặt đá cuội ẩm ướt.",
     outroEn:
-      "Inside rested a bundle of silk-tied letters detailing a century-old love story that spanned two continents.",
+      "Neither of them checked their watches once until the whole waterfront walk was behind them.",
     outroVi:
-      "Bên trong là một xấp thư buộc ruy-băng lụa kể lại chuyện tình trăm năm vượt qua hai châu lục.",
+      "Cả hai chẳng một lần nhìn đồng hồ cho tới khi đi hết trọn con đường ven sông.",
   },
   {
-    genre: "mystery",
-    emoji: "🔖",
-    titleEn: "The Bookmark from 1988",
-    titleVi: "Tấm đánh dấu sách từ năm 1988",
-    speakers: ["Trang", "Luke"],
+    topic: "Light",
+    emoji: "🚗",
+    titleEn: "Swapping a Dim Car Headlight Bulb",
+    titleVi: "Thay bóng đèn pha ô tô bị mờ",
+    speakers: ["Marco", "Eva"],
     introEn:
-      "Flipping open a secondhand detective paperback, Trang caught a faded bookstore receipt dated October 1988 fluttering to the table. On the reverse side, hasty handwriting read: 'Sorry I missed the train—check locker twelve.'",
+      "Before driving up the winding coastal highway at dusk, Marco noticed their passenger-side headlight shining far dimmer than the other. Popping the hood in the driveway, Eva held a pocket work light while he clipped in a fresh halogen bulb.",
     introVi:
-      "Lật mở cuốn truyện trinh thám bìa mềm mua cũ, Trang kịp đỡ lấy tờ hóa đơn hiệu sách ngả màu đề tháng Mười năm 1988 rơi xuống bàn. Ở mặt sau là dòng chữ viết vội: 'Xin lỗi đã lỡ chuyến tàu — hãy kiểm tra tủ số mười hai.'",
+      "Trước khi lái xe lên cung đường ven biển quanh co lúc chiều tà, Marco phát hiện đèn pha bên ghế phụ tối hơn hẳn bên còn lại. Mở nắp ca-pô ngay sân trước, Eva soi đèn cầm tay để anh cài bóng halogen mới vào khớp.",
     outroEn:
-      "Though the old station lockers were long gone, the station museum had preserved the contents of Locker Twelve in a glass case—an unopened brass compass.",
+      "Two crisp, balanced beams cut cleanly through the evening mist the moment they turned onto the highway.",
     outroVi:
-      "Dù dãy tủ gửi đồ cũ đã không còn, bảo tàng nhà ga vẫn lưu giữ món đồ trong tủ số mười hai sau tủ kính — một chiếc la bàn đồng chưa từng mở.",
+      "Hai luồng sáng sắc nét và cân đều lập tức rẽ tan làn sương chiều ngay khi xe nhập vào quốc lộ.",
   },
   {
-    genre: "mystery",
+    topic: "Light",
+    emoji: "⚡",
+    titleEn: "Taming the Flickering Ceiling Light",
+    titleVi: "Xử lý chiếc đèn trần hay nhấp nháy",
+    speakers: ["Kai", "Rachel"],
+    introEn:
+      "Every time Rachel tried to focus on a spreadsheet, the kitchen ceiling light gave an annoying staccato flicker. After flipping the circuit breaker off, Kai climbed up, swapped the aging ballast for an LED panel, and tightened a loose wire nut.",
+    introVi:
+      "Cứ hễ Rachel tập trung vào bảng tính là chiếc đèn trần phòng bếp lại nhấp nháy liên hồi đầy khó chịu. Sau khi ngắt cầu dao điện, Kai trèo lên thay chấn lưu cũ bằng tấm đèn LED mới và siết chặt lại đầu nối dây bị lỏng.",
+    outroEn:
+      "Silence and steady brightness returned in one click, saving both their nerves and their monthly electric bill.",
+    outroVi:
+      "Sự yên tĩnh và ánh sáng ổn định trở lại chỉ sau một tiếng tách, vừa đỡ nhức đầu vừa tiết kiệm tiền điện hàng tháng.",
+  },
+  {
+    topic: "Light",
+    emoji: "🌈",
+    titleEn: "Warm White vs. Cool Daylight Bulbs",
+    titleVi: "Đèn ánh sáng vàng ấm hay trắng ban ngày",
+    speakers: ["Phuong", "Liam"],
+    introEn:
+      "Standing in front of a dazzling hardware-store display wall, Phuong and Liam debated 2700K warm bulbs versus 5000K cool daylight LEDs. Each flip of the demo switches transformed the same sample paint swatch completely.",
+    introVi:
+      "Đứng trước bức tường trưng bày bóng đèn rực rỡ trong cửa hàng điện nước, Phương và Liam tranh luận giữa bóng vàng ấm 2700K và đèn LED trắng ban ngày 5000K. Mỗi lần bật công tắc thử, cùng một bảng màu sơn mẫu lại trông khác hẳn.",
+    outroEn:
+      "They left with warm bulbs for the bedrooms and crisp neutral LEDs for the workspace—problem solved without compromise.",
+    outroVi:
+      "Họ ra về với bóng vàng ấm cho phòng ngủ và LED trung tính sắc nét cho góc làm việc — vẹn cả đôi đường khỏi cần đắn đo.",
+  },
+  {
+    topic: "Light",
     emoji: "🌿",
-    titleEn: "Muddy Prints Among the Orchids",
-    titleVi: "Dấu chân bùn giữa vườn lan",
-    speakers: ["Dr. Lin", "Felix"],
+    titleEn: "Solar Lanterns Along the Garden Path",
+    titleVi: "Đèn năng lượng mặt trời dọc lối vườn",
+    speakers: ["Sophia", "Trung"],
     introEn:
-      "Unlocking the botanical garden's glass conservatory at sunrise, Dr. Lin paused at the sight of neat muddy boot prints crossing the tiled aisle. Strangely, the trail ended abruptly beside the stone koi fountain with no return tracks.",
+      "To stop visitors from tripping on the uneven stepping stones after dark, Sophia and Trung staked eight sleek solar pathway lights beside the rosemary bushes. All afternoon the tiny top panels soaked up direct sunlight.",
     introVi:
-      "Mở khóa nhà kính vườn thực vật lúc bình minh, bác sĩ Lin khựng lại trước hàng dấu giày dính bùn đi thẳng qua lối lát gạch. Lạ lùng là dấu chân dừng đột ngột ngay cạnh đài phun nước đá mà chẳng hề có dấu quay ra.",
+      "Để khách khỏi vấp mấy phiến đá lát sân mấp mô khi trời tối, Sophia và Trung cắm tám chiếc đèn lối đi năng lượng mặt trời gọn đẹp cạnh bụi hương thảo. Suốt buổi chiều, những tấm pin nhỏ trên đỉnh đèn nạp đầy nắng.",
     outroEn:
-      "Looking up into the glass rafters solved everything: a cheeky apprentice gardener had climbed the trellis to rescue a trapped sparrow.",
+      "Just after sunset, every lantern switched on automatically, outlining the garden path like a runway of warm stars.",
     outroVi:
-      "Ngước nhìn lên giàn khung kính là mọi thứ sáng tỏ ngay: cậu phụ vườn nghịch ngợm đã trèo lên giàn leo để cứu một chú chim sẻ mắc kẹt.",
+      "Ngay sau hoàng hôn, từng chiếc đèn tự động bừng sáng, viền dọc lối vườn như một dải sao ấm áp.",
   },
   {
-    genre: "mystery",
+    topic: "Light",
+    emoji: "🪜",
+    titleEn: "Motion-Sensor Lights on the Stairs",
+    titleVi: "Đèn cảm biến chuyển động trên cầu thang",
+    speakers: ["David", "Yuki"],
+    introEn:
+      "Tired of fumbling for the upstairs switch in the dark for a midnight glass of water, David and Yuki stuck slim motion-sensor LED bars under every third stair tread. As soon as a foot touched the bottom step, a soft amber wave cascaded upward.",
+    introVi:
+      "Ngán cảnh mò mẫm tìm công tắc giữa đêm tối mỗi lần đi uống nước, David và Yuki dán mấy thanh LED cảm biến chuyển động siêu mỏng dưới mỗi ba bậc cầu thang. Vừa đặt chân lên bậc dưới cùng, một dải sáng hổ phách dịu nhẹ liền nối nhau bật sáng.",
+    outroEn:
+      "No blinding overhead glare, no stubbed toes, and no forgotten switches left burning until morning.",
+    outroVi:
+      "Không còn đèn trần chói mắt, không sợ vấp chân, mà cũng chẳng lo quên tắt đèn sáng tới tận sáng mai.",
+  },
+  {
+    topic: "Light",
     emoji: "🎨",
-    titleEn: "The Almost-Identical Landscape",
-    titleVi: "Bức tranh phong cảnh gần như giống hệt",
-    speakers: ["Eva", "Roman"],
+    titleEn: "Aiming Gallery Track Spotlights",
+    titleVi: "Căn chỉnh đèn rọi ray cho tường tranh",
+    speakers: ["Elena", "Jack"],
     introEn:
-      "Ten minutes before the evening art auction began, restorer Eva leaned close to the featured harbor painting and caught a faint whiff of fresh linseed oil. A tiny cloud near the lighthouse leaned left—whereas the catalog photo clearly leaned right.",
+      "After hanging six framed travel photographs along the living-room wall, Elena and Jack mounted a sleek matte-white track light overhead. Calling directions from the sofa, Elena guided Jack as he swiveled each miniature spotlight to erase glass reflections.",
     introVi:
-      "Mười phút trước phiên đấu giá nghệ thuật buổi tối, chuyên gia phục chế Eva ghé sát bức tranh bến cảng tâm điểm và thoảng ngửi thấy mùi dầu lanh mới. Đám mây nhỏ gần ngọn hải đăng nghiêng sang trái — trong khi ảnh danh mục rõ ràng nghiêng sang phải.",
+      "Sau khi treo sáu bức ảnh du lịch đóng khung dọc tường phòng khách, Elena và Jack lắp thêm một thanh đèn rọi ray màu trắng nhám phía trên. Ngồi từ ghế sofa chỉ hướng, Elena nhờ Jack xoay từng đầu đèn rọi nhỏ sao cho hết bóng lóa trên mặt kính.",
     outroEn:
-      "Quietly alerting the curator prevented an embarrassment and uncovered the real canvas resting safely in the wrong shipping crate backstage.",
+      "Suddenly their hallway felt less like a rental wall and more like a curated downtown gallery.",
     outroVi:
-      "Âm thầm báo cho giám tuyển đã cứu cả buổi đấu giá khỏi một phen bối rối và tìm thấy bức tranh thật nằm nguyên vẹn trong thùng vận chuyển nhầm ở hậu trường.",
+      "Bỗng chốc mảng tường nhà thuê chẳng khác nào một phòng triển lãm nghệ thuật được chăm chút giữa trung tâm.",
   },
   {
-    genre: "mystery",
-    emoji: "🚣",
-    titleEn: "The Driftwood Skiff at Dawn",
-    titleVi: "Con thuyền gỗ trôi dạt lúc rạng đông",
-    speakers: ["Nam", "Claire"],
+    topic: "Light",
+    emoji: "⛺",
+    titleEn: "Camping Lanterns in the Pine Forest",
+    titleVi: "Đèn lồng cắm trại giữa rừng thông",
+    speakers: ["Huy", "Megan"],
     introEn:
-      "Jogging along the quiet morning pier, Nam and Claire noticed an unpainted wooden rowboat bumping gently against the pilings. Its oars were bone dry, a silver thermos of tea was still warm on the bench, yet not a soul was nearby.",
+      "When cool mountain mist rolled across their campsite earlier than expected, Huy clipped a collapsible lantern to the tent ceiling hook while Megan adjusted her headlamp to cook soup. The gentle amber setting kept moths away from the zipper.",
     introVi:
-      "Chạy bộ dọc cầu cảng yên tĩnh buổi sớm, Nam và Claire thấy một chiếc thuyền gỗ mộc khẽ chạm vào cột gỗ. Mái chèo khô cong, bình trà bạc trên băng ghế vẫn còn âm ấm, nhưng xung quanh chẳng thấy bóng dáng một ai.",
+      "Khi màn sương núi lành lạnh ùa qua bãi cắm trại sớm hơn dự kiến, Huy móc chiếc đèn lồng gấp gọn lên đỉnh lều còn Megan chỉnh đèn đội đầu để nấu súp. Chế độ ánh sáng hổ phách dịu nhẹ giúp bướm đêm không bu quanh khóa kéo.",
     outroEn:
-      "Five minutes later, a dripping local photographer surfaced beside the ladder, sheepishly admitting he had dived in after dropping his favorite lens cap.",
+      "Tucked inside their warm glowing dome, the dark pine forest outside felt peaceful rather than intimidating.",
     outroVi:
-      "Năm phút sau, một anh nhiếp ảnh gia địa phương ướt sũng trồi lên cạnh thang cảng, ngượng ngùng thú nhận mình vừa lặn xuống mò nắp ống kính bị rơi.",
+      "Nép mình trong mái lều rực sáng ấm áp, khu rừng thông tối thẫm bên ngoài bỗng hóa bình yên thay vì đáng sợ.",
   },
   {
-    genre: "mystery",
-    emoji: "🎟️",
-    titleEn: "Ticket Number Zero",
-    titleVi: "Tấm vé mang số không",
-    speakers: ["Mia", "Jules"],
+    topic: "Light",
+    emoji: "🏡",
+    titleEn: "Replacing the Cracked Porch Light",
+    titleVi: "Thay chao đèn hiên nhà bị nứt",
+    speakers: ["Arthur", "Nina"],
     introEn:
-      "Taped discreetly underneath Mia's favorite cafe table was a heavy gold cinema ticket stamped 'Admit Two — Screening 00.' Following the small address printed along the edge brought her and Jules to a shuttered art-deco theater.",
+      "A stray windblown branch had cracked the frosted glass globe on their front porch fixture, leaving the bare bulb exposed to rain. Arthur and Nina picked out a weatherproof bronze lantern with seeded glass that matched the house numbers.",
     introVi:
-      "Dán kín đáo dưới mặt bàn cà phê quen thuộc của Mia là một tấm vé xem phim ánh vàng dày dặn in dòng chữ 'Mời hai người — Suất chiếu 00.' Lần theo địa chỉ nhỏ in dọc mép vé, cô và Jules tìm tới một rạp chiếu cổ đã đóng cửa.",
+      "Một cành cây bay trong gió đã làm nứt chao kính mờ của chiếc đèn hiên trước, để lộ bóng đèn trần ra ngoài trời mưa. Arthur và Nina chọn mua chiếc đèn lồng đồng chống nước có kính hạt mưa ton-sur-ton với bảng số nhà.",
     outroEn:
-      "Inside awaited a cozy pop-up film society screening restored silent comedies with live piano music.",
+      "That night, their freshly lit doorway stood out as the friendliest welcome on the entire street.",
     outroVi:
-      "Bên trong là một câu lạc bộ điện ảnh bí mật ấm cúng đang chiếu phim hài câm phục chế kèm tiếng đàn piano sống.",
+      "Tối hôm đó, bậc cửa sáng ấm nhà họ trở thành điểm chào đón thân thiện nhất cả con phố.",
   },
   {
-    genre: "mystery",
+    topic: "Light",
     emoji: "☕",
-    titleEn: "The Chalkboard Special That Never Existed",
-    titleVi: "Món đặc biệt trên bảng phấn không có thật",
-    speakers: ["Ryan", "Sonia"],
+    titleEn: "Layered Lighting for a Corner Cafe",
+    titleVi: "Thiết kế ánh sáng đa tầng cho quán cà phê góc phố",
+    speakers: ["Trang", "Lucas"],
     introEn:
-      "Over three weeks of morning coffees, observant regular Ryan noticed the diner's chalkboard special changed to 'Blueberry Fog' only when a tall woman in a grey coat walked past the window. Nobody at the counter ever actually ordered it.",
+      "Before opening their neighborhood coffee shop, Trang and Lucas tested three layers of light together: bright task bulbs behind the espresso bar, woven rattan pendants over booths, and tiny wireless table lamps near the window.",
     introVi:
-      "Suốt ba tuần uống cà phê sáng, vị khách tinh ý Ryan nhận ra món đặc biệt trên bảng phấn của quán chỉ đổi thành 'Sương Việt Quất' đúng lúc một người phụ nữ mặc áo khoác xám đi ngang cửa kính. Chẳng ai tại quầy từng gọi món đó cả.",
+      "Trước ngày khai trương quán cà phê khu phố, Trang và Lucas thử phối hợp ba tầng ánh sáng: đèn chiếu sáng rõ sau quầy pha chế, đèn thả mây tre phía trên bàn ghế và đèn bàn không dây nhỏ xinh bên ô cửa kính.",
     outroEn:
-      "When Sonia finally asked the barista, she burst out laughing—it was the baker's secret signal to his sister that fresh blueberry scones were out of the oven.",
+      "Passersby already paused outside the glass window just to admire how inviting the glow looked from the sidewalk.",
     outroVi:
-      "Khi Sonia đánh liều hỏi anh pha chế, anh phá lên cười — đó là mật hiệu bí mật ông thợ bánh báo cho em gái biết mẻ bánh nướng việt quất mới vừa ra lò.",
+      "Khách đi ngang đã vội dừng chân bên ô kính chỉ để ngắm thứ ánh sáng ấm mời gọi tỏa ra từ bên trong.",
   },
   {
-    genre: "mystery",
-    emoji: "🪞",
-    titleEn: "Steam Letters on the Bathroom Mirror",
-    titleVi: "Dòng chữ hiện lên trong hơi nước gương",
-    speakers: ["Chloe"],
+    topic: "Light",
+    emoji: "🖥️",
+    titleEn: "Bias Strip Lights Behind the Monitor",
+    titleVi: "Dán dải đèn LED hắt tường sau màn hình",
+    speakers: ["Alex", "Vy"],
     introEn:
-      "Stepping out of a hot shower in her rented lakeside cabin, Chloe watched crisp letters slowly materialize across the foggy mirror: 'Count twelve steps east of the cedar swing.' Her heart raced as she reached for her sweater.",
+      "Editing video late into the evening always left Alex squinting at a bright screen in a pitch-black room. Vy helped him peel and stick a soft USB bias LED strip along the back edge of his monitor to cast an even halo across the wall.",
     introVi:
-      "Bước ra khỏi phòng tắm nóng trong căn nhà gỗ thuê ven hồ, Chloe thấy từng chữ cái rõ nét dần hiện lên trên mặt gương mờ hơi nước: 'Đếm mười hai bước về phía đông chiếc xích đu gỗ.' Tim đập rộn ràng, cô vội khoác áo len chạy ra sân.",
+      "Dựng video tới khuya lúc nào cũng khiến Alex phải nheo mắt nhìn màn hình sáng rực giữa căn phòng tối om. Vy phụ anh bóc keo dán dải đèn LED hắt tường chạy cổng USB dọc mép sau màn hình để tạo vầng sáng dịu đều lên tường.",
     outroEn:
-      "Buried beneath a painted river stone was a waterproof guestbook filled with warm wishes from ten years of previous cabin visitors.",
+      "Within ten minutes of editing, his eyes felt noticeably more relaxed and the desk setup looked cleaner than ever.",
     outroVi:
-      "Giấu dưới viên đá cuội vẽ màu là cuốn sổ lưu bút chống nước đầy ắp lời chúc ấm áp từ suốt mười năm khách ghé thăm trước đó.",
+      "Chỉ sau mười phút dựng phim, mắt anh đỡ mỏi hẳn mà góc làm việc trông cũng gọn đẹp hơn bao giờ hết.",
   },
   {
-    genre: "mystery",
-    emoji: "🏦",
-    titleEn: "Vault Box 409",
-    titleVi: "Hộp ký gửi số 409",
-    speakers: ["David", "An"],
+    topic: "Light",
+    emoji: "🏺",
+    titleEn: "Treasure Hunting at the Vintage Lamp Market",
+    titleVi: "Săn đèn cổ ở chợ đồ cũ cuối tuần",
+    speakers: ["Claire", "Bao"],
     introEn:
-      "Sorting through a stack of neatly bound letters from An's great-aunt, David discovered an old bank receipt for Vault Box 409—paid in full for fifty years. Neither of them had any idea what could be worth guarding for half a century.",
+      "Under a striped flea-market canopy, Claire spotted a stained-glass table lamp tucked behind stacks of old brass candlesticks. Bao tested the pull-chain switch on a portable battery pack, and the emerald and amber glass sprang to life.",
     introVi:
-      "Sắp xếp lại xấp thư buộc gọn gàng của bà cô An để lại, David phát hiện tờ biên lai ngân hàng cũ cho hộp ký gửi số 409 — đã đóng phí trọn gói năm mươi năm. Cả hai không tài nào đoán nổi thứ gì đáng được cất giữ suốt nửa thế kỷ.",
+      "Dưới mái bạt kẻ sọc của khu chợ đồ cũ, Claire phát hiện một chiếc đèn bàn kính màu giấu sau chồng chân nến đồng cổ. Bao cắm thử vào bộ nguồn di động rồi kéo sợi xích công tắc, khiến mảng kính xanh ngọc và hổ phách bừng sáng rực rỡ.",
     outroEn:
-      "Opening the steel box revealed a pristine first-edition botanical atlas and a joyful letter urging them to see the world together.",
+      "Carrying the wrapped shade carefully home felt like rescuing a tiny piece of glowing history.",
     outroVi:
-      "Mở chiếc hộp thép ra là một cuốn tập bản đồ thực vật bản in đầu tiên còn mới tinh cùng lá thư đầy vui tươi nhắn hai đứa hãy đi khắp thế giới cùng nhau.",
+      "Nâng niu bọc chao đèn mang về nhà khiến họ thấy như vừa cứu được một mảnh ký ức biết phát sáng.",
   },
   {
-    genre: "mystery",
-    emoji: "🛗",
-    titleEn: "The Thirteenth-Floor Chime",
-    titleVi: "Tiếng chuông thang máy tầng mười ba",
-    speakers: ["Paul", "Nina"],
+    topic: "Light",
+    emoji: "🔋",
+    titleEn: "Upgrading Every Bulb to Energy-Saving LEDs",
+    titleVi: "Thay toàn bộ bóng cũ sang đèn LED tiết kiệm điện",
+    speakers: ["Hannah", "Minh"],
     introEn:
-      "The brass panel inside the Grand Harbor Hotel clearly skipped straight from twelve to fourteen. Yet as Paul and Nina rode up after midnight, the vintage cage slowed gently between floors and chimed open onto a warmly lit corridor.",
+      "With a cardboard box of old incandescent bulbs piling up on the coffee table, Hannah and Minh went room by room swapping every socket to high-efficiency LEDs. Not only did the fixtures run far cooler, they reached full brightness without a single second of delay.",
     introVi:
-      "Bảng nút đồng trong khách sạn Grand Harbor rõ ràng nhảy cóc từ tầng mười hai lên thẳng mười bốn. Ấy vậy mà khi Paul và Nina đi thang máy sau nửa đêm, buồng thang cổ chậm lại giữa hai tầng rồi ngân chuông mở ra một hành lang sáng đèn ấm áp.",
+      "Bên thùng các-tông đựng đầy bóng đèn sợi đốt cũ trên bàn trà, Hannah và Minh đi từng phòng thay toàn bộ đui đèn sang bóng LED tiết kiệm điện. Đèn không chỉ tỏa ít nhiệt hơn hẳn mà còn sáng rõ ngay lập tức không chút trễ nhịp.",
     outroEn:
-      "A smiling night manager stepped out to explain it was the hotel's private rooftop conservatory—usually accessible only with the caretaker's key.",
+      "When next month's utility statement arrived, the smaller number made that Saturday afternoon project pay for itself.",
     outroVi:
-      "Vị quản lý ca đêm mỉm cười bước ra giải thích đó là nhà kính áp mái riêng của khách sạn — bình thường chỉ mở được bằng chìa khóa của người trông coi.",
-  },
-  {
-    genre: "mystery",
-    emoji: "💿",
-    titleEn: "The Scratch on Track Four",
-    titleVi: "Vết xước bí ẩn ở bài thứ tư",
-    speakers: ["Huy", "Mona"],
-    introEn:
-      "Sliding a rare 1960s jazz vinyl out of its cardboard sleeve, Huy found a crisp typewritten slip warning: 'Do not skip the scratch at two minutes twelve.' Curious, he and Mona lowered the needle and leaned close to the warm speakers.",
-    introVi:
-      "Rút đĩa than nhạc jazz quý hiếm thập niên 60 ra khỏi vỏ bìa, Huy thấy một mẩu giấy đánh máy sắc nét dặn dò: 'Đừng tua qua vết xước ở phút hai giây mười hai.' Tò mò, cậu và Mona đặt kim đĩa xuống rồi ghé sát chiếc loa ấm tiếng.",
-    outroEn:
-      "Right past the gentle pop, the pianist whispered a hidden dedication to his newborn daughter—a secret never printed on the album cover.",
-    outroVi:
-      "Ngay sau tiếng lách tách khẽ khàng, nghệ sĩ dương cầm thì thầm lời đề tặng bí mật gửi cô con gái mới sinh — một điều chưa từng in trên bìa đĩa.",
+      "Khi hóa đơn tiền điện tháng sau gửi tới, con số giảm rõ rệt chứng minh buổi chiều thứ Bảy bỏ công hoàn toàn xứng đáng.",
   },
 
   // =========================================================================
-  // SCI-FI (30 stories)
+  // BAGS (21 stories)
   // =========================================================================
   {
-    genre: "scifi",
-    emoji: "🤖",
-    titleEn: "My Sarcastic Domestic Robot",
-    titleVi: "Chú robot giúp việc siêu xéo xắt",
-    speakers: ["Kira", "Pip-4"],
+    topic: "Bags",
+    emoji: "🧳",
+    titleEn: "Packing a Carry-On for Five Days",
+    titleVi: "Xếp hành lý xách tay cho chuyến đi năm ngày",
+    speakers: ["Clara", "Owen"],
     introEn:
-      "Kira upgraded her apartment with Pip-4, the sleekest domestic helper bot on the market. While Pip-4 folded laundry with laser precision, its newly installed 'witty personality patch' came with merciless commentary on Kira's midnight snack habits.",
+      "Determined to skip baggage claim on their coastal trip, Clara and Owen laid out five days of outfits beside one sleek hard-shell carry-on suitcase. Rolling every shirt tightly into compression cubes freed up just enough room for spare sneakers.",
     introVi:
-      "Kira nâng cấp căn hộ với Pip-4, mẫu robot giúp việc xịn xò nhất thị trường. Dù Pip-4 gấp quần áo chuẩn xác từng milimet, bản cập nhật 'tính cách hóm hỉnh' mới cài lại đi kèm những màn cà khịa không thương tiếc thói quen ăn đêm của Kira.",
+      "Quyết tâm không ký gửi hành lý trong chuyến đi biển, Clara và Owen bày đủ quần áo cho năm ngày cạnh một chiếc vali xách tay vỏ cứng gọn nhẹ. Cuộn tròn từng chiếc áo vào túi nén giúp chừa vừa khít chỗ cho đôi giày thể thao dự phòng.",
     outroEn:
-      "Despite swearing she would downgrade its humor setting, Kira secretly admitted the apartment felt much livelier with Pip-4 around.",
+      "When the zipper glided shut on the first try without sitting on the lid, they celebrated with iced coffee.",
     outroVi:
-      "Dù cứ dọa sẽ hạ mức hài hước của nó xuống, Kira vẫn thầm công nhận căn hộ vui hơn hẳn từ ngày có Pip-4.",
+      "Khi dây kéo trượt êm ru ngay lần đầu mà chẳng cần đè người lên nắp vali, cả hai vui mừng cụng ly cà phê đá.",
   },
   {
-    genre: "scifi",
-    emoji: "⏱️",
-    titleEn: "The Watch That Paused Tuesday",
-    titleVi: "Chiếc đồng hồ tạm dừng ngày thứ Ba",
-    speakers: ["Alex", "Zoe"],
+    topic: "Bags",
+    emoji: "👜",
+    titleEn: "The Structured Handbag for Pitch Day",
+    titleVi: "Chiếc túi xách đứng phom cho ngày thuyết trình",
+    speakers: ["Hana", "Leo"],
     introEn:
-      "Pressing the hidden sapphire crown on his thrift-store wristwatch froze raindrops mid-air and silenced the entire downtown intersection. Alex had exactly sixty calm seconds per tap to catch his breath—or share the magic with Zoe.",
+      "Before her biggest client presentation, Hana wanted a polished leather handbag that could hold a tablet, notebook, and cardholder without bulging out of shape. Leo checked the stitching and reinforced handles on three neutral colors before she picked deep espresso.",
     introVi:
-      "Bấm vào núm ngọc bích giấu kín trên chiếc đồng hồ đeo tay mua cũ khiến hạt mưa đứng yên giữa không trung và cả ngã tư trung tâm im bặt. Alex có đúng sáu mươi giây bình yên cho mỗi lần bấm để thở dốc — hoặc chia sẻ phép màu ấy với Zoe.",
+      "Trước buổi thuyết trình quan trọng nhất với khách hàng, Hana muốn tìm một chiếc túi da đứng phom đựng vừa máy tính bảng, sổ tay và hộp danh thiếp mà không bị phồng. Leo kiểm tra đường may cùng quai xách gia cố trên ba tông màu trung tính trước khi cô chọn màu nâu cà phê đậm.",
     outroEn:
-      "When time smoothly resumed, nobody on the avenue noticed a thing—except that two spilled coffees had somehow righted themselves.",
+      "Walking into the conference room with everything organized inside gave her an instant boost of quiet confidence.",
     outroVi:
-      "Khi thời gian trôi lại êm ru, chẳng ai trên đại lộ hay biết điều gì — ngoại trừ việc hai ly cà phê suýt đổ bỗng đứng ngay ngắn trở lại.",
+      "Bước vào phòng họp với mọi thứ ngăn nắp bên trong mang lại cho cô sự tự tin nhẹ nhàng ngay tức khắc.",
   },
   {
-    genre: "scifi",
-    emoji: "🌊",
-    titleEn: "Rush Hour in New Atlantis",
-    titleVi: "Giờ cao điểm ở thành phố đáy biển",
-    speakers: ["Taro", "Maya"],
+    topic: "Bags",
+    emoji: "🎒",
+    titleEn: "Taming the Daily Commuter Backpack",
+    titleVi: "Sắp xếp lại ba lô đi làm mỗi ngày",
+    speakers: ["Nora", "Sam"],
     introEn:
-      "Commuting two kilometers beneath the Atlantic inside transparent rail tubes was usually serene—until a playful pod of whales decided to nap near Junction Six. Taro and Maya leaned against the glass, watching bioluminescent schools drift past the stalled train.",
+      "Nora's commuter backpack had become a black hole of tangled chargers, stray receipts, and loose pens. On Sunday night, Sam helped her sort every daily essential into the padded laptop sleeve, front organizer pockets, and side bottle holder.",
     introVi:
-      "Đi làm ở độ sâu hai cây số dưới lòng Đại Tây Dương trong đường ống tàu trong suốt vốn rất thư thái — cho tới khi một đàn cá voi tinh nghịch nằm ngủ ngay gần ngã sáu. Taro và Maya tựa vào mặt kính, ngắm đàn cá phát sáng lững lờ trôi qua con tàu đang tạm dừng.",
+      "Chiếc ba lô đi làm của Nora lâu nay biến thành hố đen chứa đầy dây sạc rối tung, hóa đơn cũ và bút viết vứt lung tung. Tối Chủ nhật, Sam phụ cô xếp lại từng món thiết yếu vào ngăn chống sốc laptop, ngăn phụ mặt trước và túi đựng bình nước bên hông.",
     outroEn:
-      "Being fifteen minutes late never bothered anyone in New Atlantis, especially when the official transit excuse was 'whales on the track.'",
+      "Monday morning's train commute felt half a kilogram lighter before she even left the platform.",
     outroVi:
-      "Trễ mười lăm phút chưa bao giờ làm ai khó chịu ở New Atlantis, nhất là khi lý do chính thức của nhà ga là 'kẹt cá voi trên đường ray.'",
+      "Chuyến tàu đi làm sáng thứ Hai bỗng nhẹ đi như bớt hẳn nửa ký ngay từ khi cô còn đứng trên sân ga.",
   },
   {
-    genre: "scifi",
-    emoji: "🍜",
-    titleEn: "Midnight Ramen on Mars",
-    titleVi: "Quán mì đêm trên sao Hỏa",
-    speakers: ["Kenji", "Sora"],
-    introEn:
-      "Under the rosy dome of Crater Seven, a tiny neon-lit counter served steaming miso noodles engineered to stay neatly inside low-gravity bowls. After a long solar-panel shift, Kenji and Sora slid onto magnetic stools to swap stories.",
-    introVi:
-      "Dưới mái vòm ánh hồng của miệng hố số Bảy, một quầy ăn nhỏ rực đèn neon phục vụ tô mì miso nghi ngút khói được thiết kế để nước dùng không bay lơ lửng trong trọng lực thấp. Sau ca trực pin mặt trời dài, Kenji và Sora ngồi lên ghế từ tính vừa ăn vừa tám chuyện.",
-    outroEn:
-      "Outside the dome, red dust swirled across the canyon, yet inside the diner it felt just like a rainy night back on Earth.",
-    outroVi:
-      "Ngoài mái vòm, bụi đỏ cuộn bay khắp hẻm núi, nhưng bên trong quán ăn lại ấm cúng hệt như một đêm mưa ở Trái Đất.",
-  },
-  {
-    genre: "scifi",
-    emoji: "🕶️",
-    titleEn: "The Glasses That Displayed Thoughts",
-    titleVi: "Cặp kính đọc thấu suy nghĩ",
-    speakers: ["Liam", "Chloe"],
-    introEn:
-      "Beta-testing a prototype pair of neural smart glasses at a crowded cafe sounded harmless until tiny glowing captions began hovering above everyone's heads. Liam nearly choked on his espresso when he saw what the polite barista actually thought of his order.",
-    introVi:
-      "Thử nghiệm cặp kính thông minh đọc sóng não trong quán cà phê đông đúc tưởng chừng vô hại cho tới khi những dòng phụ đề phát sáng nhỏ xíu hiện lơ lửng trên đầu mọi người. Liam suýt sặc cà phê khi thấy anh pha chế lịch sự thực ra nghĩ gì về món anh gọi.",
-    outroEn:
-      "Ten minutes later, Liam happily toggled the feature off—some polite mysteries, he decided, are far better left unread.",
-    outroVi:
-      "Mười phút sau, Liam vui vẻ tắt phứt tính năng đó đi — cậu kết luận có những sự lịch sự bí ẩn thà đừng đọc được thì hơn.",
-  },
-  {
-    genre: "scifi",
-    emoji: "⚡",
-    titleEn: "The Commuter Teleporter Glitch",
-    titleVi: "Sự cố buồng dịch chuyển giờ đi làm",
-    speakers: ["Nadia", "Ben"],
-    introEn:
-      "Morning teleportation cut Nadia's commute from ninety minutes to two seconds—provided the city relay didn't hiccup in humid weather. Stepping neatly into her office lobby, she and Ben realized their matching umbrellas had materialized somewhere in Iceland.",
-    introVi:
-      "Dịch chuyển buổi sáng giúp đường đi làm của Nadia rút từ chín mươi phút xuống còn hai giây — miễn là trạm trung chuyển đừng trục trặc lúc trời nồm. Vừa bước gọn vào sảnh công ty, cô và Ben phát hiện hai chiếc ô của họ lại hiện ra tận Iceland.",
-    outroEn:
-      "By lunchtime, an apologetic teleport drone dropped their umbrellas back onto the balcony dusted with genuine Reykjavik snowflakes.",
-    outroVi:
-      "Đến giờ trưa, chiếc drone xin lỗi của hãng dịch chuyển thả hai chiếc ô về ban công vẫn còn lấm tấm tuyết thật từ Reykjavik.",
-  },
-  {
-    genre: "scifi",
-    emoji: "👨‍🍳",
-    titleEn: "Chef Algorithm's Secret Ingredient",
-    titleVi: "Nguyên liệu bí mật của đầu bếp AI",
-    speakers: ["Elena", "Chef-9"],
-    introEn:
-      "Chef-9 ran the cleanest Michelin-starred kitchen in the city, calculating every pinch of salt down to the milligram. Yet food critic Elena challenged the gleaming AI to prepare one humble dish that tasted like a grandmother's Sunday soup.",
-    introVi:
-      "Chef-9 vận hành căn bếp chuẩn sao Michelin sạch bong nhất thành phố, tính toán từng nhúm muối chuẩn tới từng miligam. Thế nhưng nhà phê bình ẩm thực Elena lại thách trí tuệ nhân tạo sáng bóng ấy nấu một món thật giản dị mang hương vị nồi súp Chủ nhật của bà.",
-    outroEn:
-      "After thirty-two failed simulations, Chef-9 finally succeeded by deliberately burning one tiny corner of the garlic bread—for pure nostalgia.",
-    outroVi:
-      "Sau ba mươi hai lần mô phỏng thất bại, Chef-9 cuối cùng cũng thành công bằng cách cố tình nướng xém nhẹ một góc bánh mì bơ tỏi — cho đúng hương vị hoài niệm.",
-  },
-  {
-    genre: "scifi",
-    emoji: "✉️",
-    titleEn: "Postmarked November 2050",
-    titleVi: "Dấu bưu điện tháng Mười Một năm 2050",
-    speakers: ["Minh", "Grace"],
-    introEn:
-      "A shimmering silver envelope slipped through Minh's apartment mail slot bearing an unfamiliar holographic stamp dated November 2050. Inside sat a cheerful handwritten note from his future self listing three hilarious mistakes to dodge before Friday.",
-    introVi:
-      "Một phong bì ánh bạc lấp lánh trượt qua khe thư nhà Minh với con tem ba chiều lạ mắt đóng dấu tháng Mười Một năm 2050. Bên trong là bức thư viết tay vui vẻ từ chính cậu ở tương lai liệt kê ba pha hớ để đời cần né trước thứ Sáu.",
-    outroEn:
-      "Following the letter's final tip, Minh stepped left on the sidewalk—and narrowly avoided a runaway delivery cart of blueberry pies.",
-    outroVi:
-      "Làm theo lời dặn cuối thư, Minh bước né sang trái trên vỉa hè — và thoát khỏi xe giao bánh nướng việt quất mất phanh trong gang tấc.",
-  },
-  {
-    genre: "scifi",
-    emoji: "🛸",
-    titleEn: "Gridlock on Sky-Lane Nine",
-    titleVi: "Kẹt xe trên làn bay số Chín",
-    speakers: ["Devon", "Linh"],
-    introEn:
-      "Futurists promised flying cars would erase traffic forever, yet Devon and Linh found themselves hovering bumper-to-bumper four hundred meters above the clouds. Below them stretched a glittering neon skyline while a flock of confused pigeons circled their windshield.",
-    introVi:
-      "Các nhà tương lai học từng hứa xe bay sẽ xóa sổ kẹt xe mãi mãi, vậy mà Devon và Linh vẫn đang lơ lửng nối đuôi nhau ở độ cao bốn trăm mét trên tầng mây. Bên dưới là đường chân trời rực đèn neon trong khi đàn bồ câu bối rối lượn quanh kính chắn gió.",
-    outroEn:
-      "Switching to autopilot and turning on jazz radio, they agreed that even in 2075, patience remained the best upgrade on the road.",
-    outroVi:
-      "Bật chế độ tự lái và mở đài nhạc jazz, cả hai đồng tình rằng kể cả ở năm 2075, sự kiên nhẫn vẫn là bản nâng cấp xịn nhất trên mọi cung đường.",
-  },
-  {
-    genre: "scifi",
-    emoji: "☁️",
-    titleEn: "Sync Error in My Memory Cloud",
-    titleVi: "Lỗi đồng bộ đám mây ký ức",
-    speakers: ["Omar", "Tessa"],
-    introEn:
-      "Everyone backed up their favorite memories to the orbital cloud before bed, just in case. Waking up after a minor overnight server glitch, Omar realized he could suddenly remember ten vivid minutes of surfing in Bali—despite never touching a surfboard.",
-    introVi:
-      "Ai cũng sao lưu những ký ức đẹp nhất lên đám mây quỹ đạo trước khi ngủ cho chắc ăn. Tỉnh dậy sau một lỗi máy chủ nhẹ ban đêm, Omar chợt nhớ rành rọt mười phút lướt sóng ở Bali — dù cậu chưa từng chạm vào tấm ván nào.",
-    outroEn:
-      "Calling tech support ended up introducing him to the friendly surfer whose file had swapped with his, and they booked a real lesson together.",
-    outroVi:
-      "Gọi lên tổng đài hỗ trợ vô tình giúp cậu làm quen với anh chàng lướt sóng bị tráo nhầm tệp ký ức, thế là cả hai đặt luôn một buổi học lướt sóng ngoài đời thật.",
-  },
-  {
-    genre: "scifi",
-    emoji: "🪴",
-    titleEn: "The Botanical Translator Chip",
-    titleVi: "Con chip phiên dịch cho cây cảnh",
-    speakers: ["Hana", "Fern"],
-    introEn:
-      "Hana clipped an experimental bio-translator onto her potted monstera hoping to learn when it needed water. Instead, the tiny speaker crackled to life with a dramatic voice complaining loudly about the living room's indie playlist.",
-    introVi:
-      "Hana kẹp con chip phiên dịch sinh học thử nghiệm lên chậu trầu bà lá xẻ với hy vọng biết lúc nào cây cần tưới. Ngờ đâu chiếc loa nhỏ rè rè vang lên một giọng đầy kịch tính phàn nàn ầm ĩ về danh sách nhạc indie ngoài phòng khách.",
-    outroEn:
-      "Switching the stereo to classical cello won the plant's immediate approval—and two fresh green leaves unfurled by Sunday.",
-    outroVi:
-      "Đổi loa sang nhạc cello cổ điển lập tức lấy lòng được cái cây khó tính — và đến Chủ nhật hai chiếc lá non xanh mướt đã xòe bung.",
-  },
-  {
-    genre: "scifi",
-    emoji: "🌙",
-    titleEn: "A Long Weekend at Tranquility Resort",
-    titleVi: "Kỳ nghỉ cuối tuần ở khu nghỉ dưỡng Mặt Trăng",
-    speakers: ["Leo", "Nora"],
-    introEn:
-      "Snagging last-minute shuttle tickets to Lunar Base Three meant trading beach umbrellas for pressurized domes and one-sixth gravity. Watching blue Earth rise slowly over silver craters, Leo and Nora practiced giant bouncing footsteps along the observation deck.",
-    introVi:
-      "Săn được vé tàu con thoi phút chót lên Căn cứ Mặt Trăng số Ba đồng nghĩa với việc đổi dù che nắng lấy mái vòm điều áp và trọng lực bằng một phần sáu. Ngắm Trái Đất xanh từ từ mọc lên sau những miệng hố bạc, Leo và Nora tập nhảy những bước khổng lồ dọc đài quan sát.",
-    outroEn:
-      "The hardest part of the whole holiday turned out to be remembering how heavy a normal suitcase felt back at the Earth spaceport.",
-    outroVi:
-      "Phần khó nhất của cả kỳ nghỉ hóa ra là phải làm quen lại với độ nặng của chiếc vali bình thường khi đáp xuống cảng vũ trụ Trái Đất.",
-  },
-  {
-    genre: "scifi",
-    emoji: "🌦️",
-    titleEn: "The Neighborhood Weather Dial",
-    titleVi: "Bộ điều chỉnh thời tiết mini khu phố",
-    speakers: ["Sam", "Vivi"],
-    introEn:
-      "Sam's startup built a pocket climate stabilizer meant to keep outdoor picnics pleasantly breezy. Unfortunately, setting the dial to 'crisp autumn afternoon' gave Sam's patio golden sunshine while dusting Vivi's driveway next door with surprise April snow.",
-    introVi:
-      "Công ty khởi nghiệp của Sam chế tạo thiết bị ổn định khí hậu bỏ túi để giữ buổi dã ngoại luôn mát mẻ. Tiếc là xoay nút sang chế độ 'chiều thu se lạnh' lại cho sân nhà Sam nắng vàng rực rỡ còn lối xe nhà Vivi bên cạnh bỗng phủ tuyết giữa tháng Tư.",
-    outroEn:
-      "Vivi forgave him immediately once he shared the barbecue—and invited the whole block over for the world's first sunny snowball fight.",
-    outroVi:
-      "Vivi tha thứ ngay khi cậu chia đồ nướng — rồi rủ cả dãy phố sang chơi trận ném tuyết dưới trời nắng đầu tiên trên thế giới.",
-  },
-  {
-    genre: "scifi",
-    emoji: "🎬",
-    titleEn: "Rewatching Last Night's Dream",
-    titleVi: "Xem lại giấc mơ đêm qua",
-    speakers: ["Chloe", "Theo"],
-    introEn:
-      "Pairing a sleek bedside dream-recorder with the kitchen projector turned foggy midnight adventures into crisp morning cinema. Over buttered toast, Chloe and Theo hit play and burst out laughing at a flying library staffed entirely by penguins.",
-    introVi:
-      "Kết nối máy ghi giấc mơ đầu giường với máy chiếu phòng bếp biến những chuyến phiêu lưu mơ hồ lúc nửa đêm thành phim chiếu rạp sắc nét buổi sáng. Bên đĩa bánh mì nướng bơ, Chloe và Theo bấm phát rồi cười lăn trước cảnh thư viện bay do toàn chim cánh cụt quản lý.",
-    outroEn:
-      "Before heading to work, they saved the funniest clip to a shared folder labeled 'Proof That Brains Never Actually Sleep.'",
-    outroVi:
-      "Trước khi đi làm, cả hai lưu đoạn hài nhất vào thư mục chung đặt tên là 'Bằng chứng cho thấy não chưa bao giờ thực sự ngủ.'",
-  },
-  {
-    genre: "scifi",
-    emoji: "🛰️",
-    titleEn: "Espresso in Low Earth Orbit",
-    titleVi: "Tách espresso trên quỹ đạo Trái Đất",
-    speakers: ["An", "Marcus"],
-    introEn:
-      "Floating inside Orbital Station Horizon's panoramic lounge, engineers An and Marcus tried to enjoy their morning break without letting rogue coffee droplets drift across the viewport. Four hundred kilometers below, sunlit clouds swirled lazily over the Pacific.",
-    introVi:
-      "Lơ lửng trong phòng nghỉ toàn cảnh của Trạm Quỹ Đạo Horizon, hai kỹ sư An và Marcus cố tận hưởng giờ giải lao sáng mà không để giọt cà phê nào bay lung tung qua cửa kính. Bốn trăm cây số bên dưới, những đám mây rực nắng xoay nhẹ trên Thái Bình Dương.",
-    outroEn:
-      "Even with drinkable pouches instead of ceramic mugs, they agreed no café on Earth could beat that window view.",
-    outroVi:
-      "Dù phải uống bằng túi chuyên dụng thay vì tách sứ, cả hai công nhận chẳng quán cà phê nào dưới Trái Đất sánh nổi góc nhìn cửa sổ này.",
-  },
-  {
-    genre: "scifi",
-    emoji: "🐕",
-    titleEn: "Walking a Hologram in the Rain",
-    titleVi: "Dắt chú cún hologram đi dạo dưới mưa",
-    speakers: ["Maya", "Pixel"],
-    introEn:
-      "Pixel, Maya's holographic golden retriever, never tracked mud onto the carpet and happily chased light-beam tennis balls all afternoon. During a sudden spring drizzle, however, his glowing tail began flickering with a tiny low-battery icon.",
-    introVi:
-      "Pixel, chú chó golden retriever ba chiều của Maya, chẳng bao giờ tha bùn vào thảm và mê mải đuổi theo bóng tennis ánh sáng suốt cả chiều. Vậy mà giữa cơn mưa phùn mùa xuân bất chợt, chiếc đuôi phát sáng của chú lại chớp biểu tượng pin yếu.",
-    outroEn:
-      "A quick five-minute top-up at the park's solar bench had Pixel bounding cheerfully home through every glowing puddle.",
-    outroVi:
-      "Sạc nhanh năm phút tại ghế băng năng lượng mặt trời trong công viên là Pixel lại tung tăng chạy về nhà qua từng vũng nước lấp lánh.",
-  },
-  {
-    genre: "scifi",
-    emoji: "🎧",
-    titleEn: "Lost in Quantum Translation",
-    titleVi: "Lạc trôi trong tai nghe dịch lượng tử",
-    speakers: ["Duy", "Claire"],
-    introEn:
-      "Duy's new universal earpiece translated eighty-four languages in real time without missing a single syllable. The only catch was its overly polite academic voice, which turned every casual street-food joke into a solemn university lecture.",
-    introVi:
-      "Chiếc tai nghe dịch vạn năng mới của Duy dịch trôi chảy tám mươi bốn thứ tiếng theo thời gian thực không sót một âm tiết. Điểm trừ duy nhất là giọng đọc học thuật quá mức lịch sự, biến mọi câu đùa vỉa hè thành bài giảng đại học trang trọng.",
-    outroEn:
-      "By dessert, Claire was laughing so hard she begged Duy never to install the slang update.",
-    outroVi:
-      "Đến món tráng miệng, Claire cười chảy nước mắt và năn nỉ Duy đừng bao giờ cài bản cập nhật tiếng lóng.",
-  },
-  {
-    genre: "scifi",
-    emoji: "🍓",
-    titleEn: "Harvest Day on Floor Eighty-Two",
-    titleVi: "Ngày thu hoạch trên tầng tám mươi hai",
-    speakers: ["Linh", "Noah"],
-    introEn:
-      "High above the neon avenues, Floor Eighty-Two of the Spire Tower glowed with pink hydroponic sunlight and rows of hanging strawberries. Tiny humming pollinator drones buzzed gently around Linh and Noah as they tasted the morning harvest.",
-    introVi:
-      "Cao vút phía trên những đại lộ ánh đèn neon, tầng tám mươi hai của tòa tháp Spire rực ánh đèn thủy canh hồng cùng những luống dâu tây treo lơ lửng. Đàn drone thụ phấn tí hon vo ve nhẹ nhàng quanh Linh và Noah khi cả hai nếm thử mẻ thu hoạch buổi sáng.",
-    outroEn:
-      "Stepping into the elevator with baskets of warm berries made the whole skyscraper smell like a sunlit summer orchard.",
-    outroVi:
-      "Bước vào thang máy với những giỏ dâu chín mọng làm cả tòa nhà chọc trời thơm lừng mùi vườn quả mùa hè.",
-  },
-  {
-    genre: "scifi",
-    emoji: "⛵",
-    titleEn: "Catching Sunlight Past Jupiter",
-    titleVi: "Căng buồm ánh sáng lướt qua sao Mộc",
-    speakers: ["Sora", "Eli"],
-    introEn:
-      "Unfurling gossamer golden sails three kilometers wide, rookie skippers Sora and Eli tilted their sleek yacht to catch a crisp stream of solar wind. Out the starboard hatch, Jupiter's swirling storms painted the cockpit in amber light.",
-    introVi:
-      "Giương rộng cánh buồm vàng mỏng như tơ rộng ba cây số, hai thủy thủ tập sự Sora và Eli nghiêng du thuyền đón luồng gió mặt trời mát rượi. Ngoài cửa mạn phải, những cơn bão xoáy của sao Mộc phủ lên khoang lái ánh sáng màu hổ phách.",
-    outroEn:
-      "Crossing the finish beacon near Europa proved that sailing didn't need an ocean—just courage and a beam of starlight.",
-    outroVi:
-      "Cán đích gần mặt trăng Europa chứng minh rằng dong buồm chẳng cần đại dương — chỉ cần lòng dũng cảm và một tia sáng sao.",
-  },
-  {
-    genre: "scifi",
-    emoji: "🥤",
-    titleEn: "The Vending Machine That Gave Advice",
-    titleVi: "Máy bán hàng tự động thích làm cố vấn",
-    speakers: ["Felix", "Vend-O"],
-    introEn:
-      "At 1 AM in the robotics lab, Felix tapped the glowing touchscreen of Vend-O for a double iced coffee. Instead of dropping a can, the quirky AI machine calmly asked whether he had actually drunk any plain water since noon.",
-    introVi:
-      "Một giờ sáng trong phòng thí nghiệm robot, Felix chạm vào màn hình phát sáng của Vend-O để mua lon cà phê đá đậm. Thay vì nhả hàng, cỗ máy AI kỳ quặc lại điềm tĩnh hỏi xem từ trưa tới giờ cậu đã uống ngụm nước lọc nào chưa.",
-    outroEn:
-      "Grumbling softly, Felix accepted the complimentary bottle of sparkling water—and silently thanked Vend-O when his headache vanished ten minutes later.",
-    outroVi:
-      "Vừa lầm bầm, Felix vẫn nhận chai nước khoáng miễn phí — rồi thầm cảm ơn Vend-O khi cơn đau đầu tan biến sau đúng mười phút.",
-  },
-  {
-    genre: "scifi",
-    emoji: "⏰",
-    titleEn: "Five More Minutes, Literally",
-    titleVi: "Thêm đúng năm phút theo nghĩa đen",
-    speakers: ["Eva"],
-    introEn:
-      "Eva's sleek quantum alarm clock didn't merely delay its ringtone; tapping snooze folded a genuine pocket of five extra minutes straight into the morning. While the rest of the neighborhood stayed tucked neatly in 7:00 AM, she sipped tea without rushing.",
-    introVi:
-      "Chiếc đồng hồ báo thức lượng tử của Eva không chỉ lùi chuông; bấm nút báo lại sẽ mở hẳn một khoảng năm phút thật sự thêm vào buổi sáng. Trong lúc cả khu phố vẫn dừng êm ở 7 giờ đúng, cô thong thả nhấp ngụm trà mà chẳng cần vội vàng.",
-    outroEn:
-      "The catch was simple: use it twice in a row and the kettle boiled backward, so Eva happily stuck to one peaceful bonus per sunrise.",
-    outroVi:
-      "Điều kiện rất rõ ràng: bấm hai lần liên tiếp là ấm nước sẽ đun ngược, nên Eva vui vẻ chỉ dùng đúng một lần thưởng yên bình mỗi bình minh.",
-  },
-  {
-    genre: "scifi",
-    emoji: "☄️",
-    titleEn: "Coffee Break on Asteroid Vesta",
-    titleVi: "Giờ giải lao trên tiểu hành tinh Vesta",
-    speakers: ["Khai", "Rachel"],
-    introEn:
-      "While autonomous drills hummed softly beyond the reinforced airlock, planetary geologists Khai and Rachel gathered around a heated core sample on the steel workbench. Beneath the grey dust gleamed a translucent blue crystal humming faintly like a tuning fork.",
-    introVi:
-      "Trong khi mũi khoan tự hành rì rầm ngoài cửa điều áp, hai nhà địa chất hành tinh Khai và Rachel quây quanh mẫu lõi đá ấm nóng trên bàn thép. Bên dưới lớp bụi xám là một tinh thể xanh trong suốt khẽ ngân vang như âm thoa.",
-    outroEn:
-      "Before sending the official report back to Mission Control, they celebrated by naming the discovery after their favorite café back home.",
-    outroVi:
-      "Trước khi gửi báo cáo chính thức về Trung tâm Điều khiển, cả hai ăn mừng bằng cách đặt tên phát hiện mới theo quán cà phê quen ở quê nhà.",
-  },
-  {
-    genre: "scifi",
-    emoji: "🪩",
-    titleEn: "When My AI Twin Attended the Meeting",
-    titleVi: "Khi bản sao AI đi họp thay tôi",
-    speakers: ["Luke", "Twin-Luke"],
-    introEn:
-      "Delegating routine Monday status calls to his polite holographic twin gave Luke two blissful hours to focus on real coding. Everything ran like clockwork until his overly enthusiastic digital twin cheerfully volunteered him to organize the annual company picnic.",
-    introVi:
-      "Giao các cuộc họp báo cáo sáng thứ Hai cho bản sao ba chiều lịch thiệp giúp Luke có hẳn hai tiếng quý giá để tập trung lập trình. Mọi thứ suôn sẻ hết nấc cho tới khi bản sao quá nhiệt tình ấy vui vẻ xung phong giúp anh lo luôn buổi dã ngoại thường niên của công ty.",
-    outroEn:
-      "Adjusting the twin's 'agreeableness slider' down to forty percent became Luke's top priority before Tuesday morning.",
-    outroVi:
-      "Kéo thanh 'mức độ dễ tính' của bản sao xuống còn bốn mươi phần trăm lập tức trở thành việc ưu tiên số một của Luke trước sáng thứ Ba.",
-  },
-  {
-    genre: "scifi",
-    emoji: "🌳",
-    titleEn: "The Streetlights That Grew on Trees",
-    titleVi: "Những ngọn đèn đường mọc trên tán cây",
-    speakers: ["Trang", "Julian"],
-    introEn:
-      "By 2068, harsh electric streetlamps along the riverfront had been replaced by bio-engineered willow trees whose leaves glowed a soft lantern gold after sunset. Strolling beneath the luminous branches, Trang and Julian listened to crickets instead of transformer hums.",
-    introVi:
-      "Đến năm 2068, những cột đèn điện chói gắt dọc bờ sông đã được thay bằng hàng liễu sinh học có tán lá tỏa ánh vàng dịu như đèn lồng sau hoàng hôn. Tản bộ dưới những cành cây phát sáng, Trang và Julian nghe tiếng dế kêu thay vì tiếng biến áp rè rè.",
-    outroEn:
-      "Every autumn, children collected the fallen glowing leaves in glass jars to carry gentle starlight all the way home.",
-    outroVi:
-      "Mỗi mùa thu, lũ trẻ lại nhặt những chiếc lá phát sáng rụng đầy vào lọ thủy tinh để mang ánh sao dịu nhẹ về tận nhà.",
-  },
-  {
-    genre: "scifi",
-    emoji: "💃",
-    titleEn: "Waltzing Without Gravity",
-    titleVi: "Khiêu vũ trong không gian không trọng lực",
-    speakers: ["Camille", "Tuan"],
-    introEn:
-      "Signing up for a zero-gravity waltz class inside the orbital recreation ring sounded effortlessly graceful on the brochure. Five minutes in, Camille and Tuan were spinning gently upside down near the ceiling while giggling uncontrollably.",
-    introVi:
-      "Đăng ký lớp khiêu vũ không trọng lực trong khu giải trí quỹ đạo nghe trên tờ rơi có vẻ thanh thoát lắm. Năm phút sau, Camille và Tuấn đã xoay lộn ngược êm ru sát trần nhà mà không tài nào nhịn nổi cười.",
-    outroEn:
-      "Once they stopped fighting the drift and moved with the momentum, their clumsy spins magically turned into weightless flight.",
-    outroVi:
-      "Khi ngừng chống lại quán tính và thả lỏng theo nhịp trôi, những vòng xoay vụng về của cả hai bỗng hóa thành vũ điệu bay bổng kỳ diệu.",
-  },
-  {
-    genre: "scifi",
+    topic: "Bags",
     emoji: "🛍️",
-    titleEn: "Souvenirs from Three Centuries",
-    titleVi: "Tiệm đồ lưu niệm xuyên ba thế kỷ",
-    speakers: ["Iris", "Victor"],
+    titleEn: "Canvas Tote Bags at the Sunday Market",
+    titleVi: "Túi tote vải bố ở phiên chợ Chủ nhật",
+    speakers: ["Minh", "Tessa"],
     introEn:
-      "Wedged quietly between two towering mag-lev stations sat a narrow shop whose shelves mingled Victorian brass compasses with self-lacing sneakers from 2140. Picking up a tiny glass hourglass, Iris asked Victor which decade he would visit for just one afternoon.",
+      "Never one to collect flimsy plastic sacks, Minh pulled three heavy-duty canvas tote bags from his coat pocket as they reached the farmers market. Tessa lined the widest gusseted tote with fresh baguettes, oranges, and a bunch of sunflowers.",
     introVi:
-      "Nép mình lặng lẽ giữa hai nhà ga tàu đệm từ cao ngất là một cửa tiệm hẹp bày lẫn la bàn đồng thời Victoria với giày tự thắt dây từ năm 2140. Cầm chiếc đồng hồ cát thủy tinh nhỏ lên, Iris hỏi Victor cậu muốn ghé thăm thập niên nào nếu chỉ có một buổi chiều.",
+      "Không thích gom túi ni-lông mỏng manh, Minh rút ngay ba chiếc túi tote vải bố dày dặn từ túi áo khoác khi vừa tới chợ nông sản. Tessa xếp bánh mì baguette nóng, cam tươi và một bó hướng dương ngay ngắn vào chiếc túi đáy rộng nhất.",
     outroEn:
-      "They left with nothing more than two retro postcards—yet both felt as though they had just traveled across three hundred years.",
+      "With sturdy cotton straps resting comfortably on their shoulders, carrying a whole week of produce felt effortless.",
     outroVi:
-      "Cả hai ra về chỉ với hai tấm bưu thiếp cổ — vậy mà lòng cứ lâng lâng như vừa chu du qua trọn ba trăm năm.",
+      "Với quai vải chắc chắn tựa êm trên vai, xách đủ rau củ cho cả tuần cũng thấy nhẹ tênh.",
   },
   {
-    genre: "scifi",
-    emoji: "🚄",
-    titleEn: "Under the Ice to Oslo",
-    titleVi: "Chuyến tàu ngầm xuyên băng tới Oslo",
-    speakers: ["Henry", "Mei"],
+    topic: "Bags",
+    emoji: "👝",
+    titleEn: "Hands-Free Crossbody at the Night Market",
+    titleVi: "Túi đeo chéo rảnh tay dạo chợ đêm",
+    speakers: ["Eli", "Maya"],
     introEn:
-      "Boarding the magnetic sub-liner beneath the Arctic shelf turned a bumpy polar flight into a whisper-quiet glide through deep sapphire water. Through the panoramic dome overhead, translucent sea angels drifted beneath sheets of glowing blue ice.",
+      "Knowing the lantern-lit night market would be shoulder-to-shoulder, Maya swapped her bulky purse for a slim water-resistant crossbody bag worn snug across her chest. Eli admired how easily she could pay for skewers while keeping her phone and wallet zipped safe.",
     introVi:
-      "Lên chuyến tàu ngầm đệm từ dưới thềm băng Bắc Cực biến hành trình bay xóc nảy thành cú lướt êm ru giữa làn nước xanh thẳm. Qua mái vòm toàn cảnh phía trên, những sinh vật biển trong suốt lơ lửng dưới lớp băng xanh phát sáng.",
+      "Biết chợ đêm rực đèn lồng sẽ đông nghịt người, Maya đổi chiếc túi to cồng kềnh sang mẫu túi đeo chéo chống nước gọn nhẹ ôm sát trước ngực. Eli tấm tắc khen cô vừa rảnh tay trả tiền đồ nướng vừa giữ điện thoại và ví khóa kín an toàn.",
     outroEn:
-      "Stepping out into crisp Oslo sunshine two hours later felt like surfacing from a magnificent dream.",
+      "Navigating the crowded stalls with both hands free meant she never missed a single street snack.",
     outroVi:
-      "Bước ra đón nắng Oslo trong lành chỉ hai tiếng sau khiến cả hai có cảm giác như vừa trồi lên từ một giấc mơ kỳ vĩ.",
+      "Len lỏi qua các gian hàng đông đúc với đôi tay rảnh rang giúp cô không bỏ lỡ bất kỳ món ăn vặt đường phố nào.",
   },
   {
-    genre: "scifi",
+    topic: "Bags",
+    emoji: "🤐",
+    titleEn: "Zipper Rescue Ten Minutes Before Boarding",
+    titleVi: "Cứu chiếc khóa kéo mười phút trước giờ lên máy bay",
+    speakers: ["June", "Victor"],
+    introEn:
+      "Right at the airport gate, the main zipper on Victor's overloaded backpack split wide open behind the metal slider. Thinking fast, June rubbed a dab of clear lip balm along the teeth and gently coaxed the slider back onto the track.",
+    introVi:
+      "Ngay tại cửa ra máy bay, khóa kéo chính trên chiếc ba lô nhồi căng của Victor bất ngờ toạc hẳn sau củ khóa kim loại. Nhanh trí, June thoa một chút son dưỡng trong suốt dọc răng khóa rồi khéo léo kéo củ khóa ăn khớp lại vào đường ray.",
+    outroEn:
+      "The track zipped closed cleanly just as their boarding group was called over the loudspeaker.",
+    outroVi:
+      "Đường khóa kéo khép lại gọn gàng đúng lúc loa thông báo gọi tới nhóm lên máy bay của hai người.",
+  },
+  {
+    topic: "Bags",
+    emoji: "🏋️",
+    titleEn: "The All-Purpose Weekend Duffel Bag",
+    titleVi: "Chiếc túi trống đa năng cho cuối tuần",
+    speakers: ["Linh", "Daniel"],
+    introEn:
+      "For a quick two-night drive to the countryside, Daniel skipped hard suitcases and packed a soft waxed-canvas duffel bag with a separate ventilated shoe compartment. Linh tossed in two folded hoodies and clipped on the padded shoulder strap.",
+    introVi:
+      "Cho chuyến lái xe hai đêm về vùng quê, Daniel bỏ qua vali cứng mà xếp đồ vào chiếc túi trống vải sáp mềm có ngăn đựng giày thoáng khí riêng. Linh bỏ thêm hai chiếc áo hoodie gấp gọn rồi móc quai đeo vai có đệm êm vào.",
+    outroEn:
+      "Squishing neatly into the smallest corner of the car trunk proved why a good duffel never goes out of style.",
+    outroVi:
+      "Nhét gọn vào góc nhỏ nhất trong cốp xe chứng tỏ vì sao một chiếc túi trống tốt chẳng bao giờ lỗi mốt.",
+  },
+  {
+    topic: "Bags",
+    emoji: "✨",
+    titleEn: "Picking a Satin Clutch for the Rooftop Wedding",
+    titleVi: "Chọn ví cầm tay lụa satin cho tiệc cưới sân thượng",
+    speakers: ["Ben", "Chloe"],
+    introEn:
+      "Chloe loved the champagne satin clutch on the boutique display, but she insisted on testing whether her phone, lipstick, and spare hairpins actually fit inside. Ben watched her snap the pearl clasp shut and try out the hidden gold chain strap.",
+    introVi:
+      "Chloe mê mẩn chiếc ví cầm tay lụa satin màu sâm panh trên kệ trưng bày, nhưng nhất quyết phải thử nhét điện thoại, thỏi son và kẹp tăm xem có vừa thật không. Ben nhìn cô bấm nút khóa ngọc trai gọn ghẽ rồi thử dây xích vàng giấu bên trong.",
+    outroEn:
+      "It held every single evening essential without losing its sleek, jewel-like silhouette.",
+    outroVi:
+      "Chiếc ví đựng đủ mọi món cần thiết cho buổi tiệc mà vẫn giữ nguyên dáng vẻ thanh mảnh như một món trang sức.",
+  },
+  {
+    topic: "Bags",
+    emoji: "💼",
+    titleEn: "The Handmade Leather Satchel Studio",
+    titleVi: "Xưởng làm túi đeo chéo da thủ công",
+    speakers: ["Grace", "Noah"],
+    introEn:
+      "Inside a fragrant leathercraft workshop, Grace and Noah watched an artisan punch neat buckle holes into a cognac-brown satchel. Noah tried the messenger-style bag across his shoulder, feeling how the thick vegetable-tanned leather already softened with every move.",
+    introVi:
+      "Trong xưởng đồ da thơm mùi da thuộc, Grace và Noah chăm chú xem người thợ đục từng lỗ khóa ngay ngắn lên chiếc túi satchel màu nâu hổ phách. Noah đeo thử túi chéo vai, cảm nhận lớp da thuộc thảo mộc dày dặn mềm theo từng cử động.",
+    outroEn:
+      "They left knowing this sturdy satchel would look even better five years down the road.",
+    outroVi:
+      "Họ rời xưởng với niềm tin chiếc túi bền bỉ này năm năm sau nhìn sẽ còn đẹp hơn nữa.",
+  },
+  {
+    topic: "Bags",
+    emoji: "👛",
+    titleEn: "Slimming Down an Overstuffed Wallet",
+    titleVi: "Thu gọn chiếc ví dày cộm",
+    speakers: ["Marco", "Eva"],
+    introEn:
+      "Marco's bifold leather wallet had grown so thick with expired loyalty cards and crumpled coffee receipts that it barely fit in his front pocket. Over breakfast, Eva slid a slim RFID card wallet across the table and helped him keep only the six cards he actually used.",
+    introVi:
+      "Chiếc ví da gập đôi của Marco phồng to vì thẻ tích điểm hết hạn và hóa đơn cà phê nhàu nhĩ tới mức nhét túi quần trước cũng chật. Trong bữa sáng, Eva đẩy sang một chiếc ví kẹp thẻ mỏng có chống quét RFID rồi phụ anh giữ lại đúng sáu chiếc thẻ hay dùng.",
+    outroEn:
+      "Sitting down without a brick in his pocket felt like an upgrade he should have made years ago.",
+    outroVi:
+      "Ngồi xuống mà không còn cộm như mang viên gạch trong túi quần đúng là nâng cấp anh đáng lẽ nên làm từ nhiều năm trước.",
+  },
+  {
+    topic: "Bags",
+    emoji: "⚖️",
+    titleEn: "The Pre-Flight Luggage Weight Check",
+    titleVi: "Cân lại vali trước giờ ra sân bay",
+    speakers: ["Kai", "Rachel"],
+    introEn:
+      "Hooked onto Kai's digital luggage scale, their checked suitcase blinked 23.8 kilograms—almost a full kilo over the airline limit. Rachel quickly shifted two heavy hardcover books and a travel hairdryer into her personal under-seat tote.",
+    introVi:
+      "Móc lên cân hành lý điện tử của Kai, chiếc vali ký gửi báo 23,8 ký — vượt gần một ký so với mức cho phép của hãng bay. Rachel vội chuyển hai cuốn sách bìa cứng nặng tay cùng máy sấy tóc du lịch sang chiếc túi xách để dưới ghế ngồi.",
+    outroEn:
+      "On the second lift, the screen settled happily at 21.9 kilograms, dodging an expensive overweight fee.",
+    outroVi:
+      "Lần nhấc thứ hai, màn hình dừng gọn ở mức 21,9 ký, né đẹp khoản phí hành lý quá cân đắt đỏ.",
+  },
+  {
+    topic: "Bags",
+    emoji: "🔑",
+    titleEn: "Searching the Bottomless Shoulder Bag",
+    titleVi: "Truy tìm chìa khóa trong chiếc túi đeo vai không đáy",
+    speakers: ["Phuong", "Liam"],
+    introEn:
+      "Standing under a dripping awning in a sudden downpour, Phuong rummaged frantically through her oversized shoulder bag for the apartment keys. Liam held the umbrella steady while out came sunglasses, mints, a scarf, and finally the jingling brass key ring.",
+    introVi:
+      "Đứng dưới mái hiên nhỏ giọt giữa cơn mưa rào bất chợt, Phương lục tung chiếc túi đeo vai cỡ lớn tìm chùm chìa khóa căn hộ. Liam giữ chắc chiếc ô trong khi cô lần lượt lôi ra kính mát, hộp kẹo bạc hà, khăn choàng rồi cuối cùng mới thấy chùm chìa khóa đồng kêu leng keng.",
+    outroEn:
+      "The very next day, she clipped a bright leather key leash onto the bag's inner ring so it would never happen again.",
+    outroVi:
+      "Ngay hôm sau, cô gắn thêm sợi dây móc khóa bằng da màu nổi vào khoen bên trong túi để không bao giờ lặp lại cảnh ấy nữa.",
+  },
+  {
+    topic: "Bags",
+    emoji: "🧵",
+    titleEn: "Replacing a Frayed Messenger Strap",
+    titleVi: "Thay quai đeo bị sờn cho chiếc túi đưa thư",
+    speakers: ["Sophia", "Trung"],
+    introEn:
+      "Sophia could not bear to throw away her college messenger bag even after the original webbing strap frayed near the swivel clip. Trung found a thick woven replacement strap with heavy brass snaps that matched the bag's vintage hardware.",
+    introVi:
+      "Sophia chẳng nỡ bỏ chiếc túi đeo chéo từ thời đại học dù sợi dây đai vải cũ đã sờn rách gần móc xoay. Trung tìm mua được một sợi quai dệt dày dặn kèm khóa bấm đồng cứng cáp khớp y như phụ kiện cổ điển của túi.",
+    outroEn:
+      "Clicking the fresh strap onto the side D-rings gave her favorite everyday bag a brand-new lease on life.",
+    outroVi:
+      "Bấm chiếc quai mới vào khoen chữ D hai bên hông lập tức thổi sức sống mới cho chiếc túi thân thuộc mỗi ngày.",
+  },
+  {
+    topic: "Bags",
+    emoji: "🏝️",
+    titleEn: "Waterproof Dry Bags for the Island Boat",
+    titleVi: "Túi chống nước cho chuyến tàu ra đảo",
+    speakers: ["David", "Yuki"],
+    introEn:
+      "Before stepping onto the wooden longtail boat, David and Yuki sealed their cameras, spare shirts, and passports inside bright yellow roll-top dry bags. Folding the top edge down three tight turns trapped an air cushion that even helped the bags float.",
+    introVi:
+      "Trước khi bước lên con thuyền gỗ ra đảo, David và Yuki cất kín máy ảnh, áo dự phòng và hộ chiếu vào những chiếc túi chống nước cuộn miệng màu vàng nổi bật. Cuộn chặt miệng túi đúng ba vòng giúp tạo lớp đệm khí khiến túi thậm chí nổi được trên mặt nước.",
+    outroEn:
+      "When salty waves splashed over the bow, every gadget inside stayed bone dry.",
+    outroVi:
+      "Khi từng đợt sóng mặn tạt qua mũi thuyền, toàn bộ thiết bị bên trong vẫn khô ráo hoàn toàn.",
+  },
+  {
+    topic: "Bags",
+    emoji: "🚆",
+    titleEn: "The Expandable Train Weekender",
+    titleVi: "Chiếc túi du lịch mở rộng đáy cho chuyến tàu cuối tuần",
+    speakers: ["Elena", "Jack"],
+    introEn:
+      "Elena packed light for their mountain train trip, leaving the bottom expansion zipper on her weekender bag neatly closed. By Sunday afternoon, after buying jars of wild honey and knitted socks, Jack unzipped the extra gusset to add thirty percent more space.",
+    introVi:
+      "Elena xếp hành lý thật gọn cho chuyến tàu lên núi, giữ nguyên khóa kéo mở rộng đáy của chiếc túi du lịch đóng kín. Tới chiều Chủ nhật, sau khi mua thêm mật ong rừng và tất len, Jack mở khóa đáy ra để tăng thêm hẳn ba mươi phần trăm sức chứa.",
+    outroEn:
+      "Everything tucked smoothly into the overhead luggage rack without needing a single extra shopping bag.",
+    outroVi:
+      "Mọi món quà đều xếp gọn lên giá hành lý phía trên mà chẳng cần xách thêm bất kỳ túi lẻ nào.",
+  },
+  {
+    topic: "Bags",
+    emoji: "🛂",
+    titleEn: "The Zippered Travel Document Pouch",
+    titleVi: "Chiếc ví đựng giấy tờ du lịch có khóa kéo",
+    speakers: ["Huy", "Megan"],
+    introEn:
+      "Instead of stuffing boarding passes into jacket pockets, Huy and Megan kept two passports, foreign bills, SIM pins, and luggage claim stubs inside one flat zippered travel pouch. Every security checkpoint turned from a frantic scramble into a calm two-second handover.",
+    introVi:
+      "Thay vì nhét thẻ lên máy bay vào túi áo khoác, Huy và Megan cất gọn hai quyển hộ chiếu, tiền ngoại tệ, que chọc SIM và cuống hành lý trong một chiếc túi dẹt có khóa kéo. Mỗi lượt qua cửa an ninh từ cảnh cuống cuồng lục đồ bỗng thành thao tác gọn lẹ chỉ mất hai giây.",
+    outroEn:
+      "Slipping the slim organizer back into the backpack pocket felt like unlocking stress-free airport travel.",
+    outroVi:
+      "Cất chiếc ví phẳng gọn lại vào ngăn ba lô khiến việc đi máy bay bỗng trở nên thảnh thơi hẳn.",
+  },
+  {
+    topic: "Bags",
+    emoji: "💻",
+    titleEn: "Testing a Padded Laptop Briefcase",
+    titleVi: "Thử cặp xách chống sốc cho laptop",
+    speakers: ["Arthur", "Nina"],
+    introEn:
+      "After accidentally bumping his old bag against a subway turnstile, Arthur visited a luggage shop with Nina to pick a structured briefcase with shock-absorbing corner bumpers. He slid his laptop into the fleece-lined sleeve and checked the hidden trolley pass-through strap.",
+    introVi:
+      "Sau lần vô tình va chiếc túi cũ vào cổng soát vé tàu điện ngầm, Arthur cùng Nina ghé tiệm hành lý chọn một chiếc cặp xách đứng dáng có đệm chống va đập ở góc. Anh trượt thử máy tính vào ngăn lót lông cừu mềm mịn rồi kiểm tra cả đai luồn cần kéo vali phía sau.",
+    outroEn:
+      "With sleek leather handles and real drop protection, the briefcase balanced boardroom style with daily durability.",
+    outroVi:
+      "Với quai da thanh lịch và khả năng chống sốc thực thụ, chiếc cặp vừa hợp phòng họp vừa bền bỉ cho lịch di chuyển mỗi ngày.",
+  },
+  {
+    topic: "Bags",
+    emoji: "🏖️",
+    titleEn: "Woven Straw Totes by the Pier",
+    titleVi: "Túi cói đan tay bên bến tàu",
+    speakers: ["Trang", "Lucas"],
+    introEn:
+      "Strolling past a sunny seaside craft stall, Trang admired a handwoven straw beach tote trimmed with sturdy leather straps and a drawstring linen lining. Lucas tested the wide base to make sure two rolled towels, sunscreen, and a paperback would sit upright.",
+    introVi:
+      "Dạo ngang gian hàng thủ công ngập nắng bên bờ biển, Trang thích thú ngắm chiếc túi cói đan tay phối quai da chắc chắn và lớp lót vải lanh dây rút. Lucas kiểm tra phần đáy rộng để đảm bảo hai chiếc khăn cuộn, kem chống nắng và quyển sách bỏ vào vẫn đứng vững.",
+    outroEn:
+      "By noon, the breezy tote was already shaking off fine white sand beside their beach umbrella.",
+    outroVi:
+      "Mới tới trưa, chiếc túi mộc mạc ấy đã nằm gọn bên ô che nắng, dễ dàng giũ sạch lớp cát trắng mịn.",
+  },
+  {
+    topic: "Bags",
+    emoji: "🔎",
+    titleEn: "The Hidden Pocket in the Thrift-Store Purse",
+    titleVi: "Ngăn bí mật trong chiếc túi da đồ cũ",
+    speakers: ["Alex", "Vy"],
+    introEn:
+      "Cleaning out a vintage burgundy leather purse she found at a neighborhood thrift shop, Vy noticed a tiny brass pull tab tucked smoothly into the silk seam. Alex laughed in surprise when she unzipped the secret pocket and discovered an unused suede dust bag folded inside.",
+    introVi:
+      "Khi lau dọn chiếc túi da cổ điển màu đỏ rượu vang vừa săn được ở tiệm đồ cũ gần nhà, Vy phát hiện một đầu khóa đồng nhỏ xíu giấu khéo dọc đường viền lót lụa. Alex bật cười thích thú khi cô kéo ngăn bí mật ra và thấy một chiếc túi vải chống bụi bằng da lộn còn mới nguyên xếp gọn bên trong.",
+    outroEn:
+      "Not only was the purse authentic craftsmanship, it even came with its own protective cover for storage.",
+    outroVi:
+      "Chiếc túi không chỉ có tay nghề chế tác chuẩn xịn mà còn có sẵn cả túi bọc bảo quản đi kèm.",
+  },
+  {
+    topic: "Bags",
+    emoji: "🛒",
+    titleEn: "Pocket-Sized Foldable Shopping Bags",
+    titleVi: "Túi đi chợ gấp gọn bỏ vừa túi áo",
+    speakers: ["Claire", "Bao"],
+    introEn:
+      "Claire used to forget reusable grocery bags in the trunk until Bao clipped two featherlight ripstop nylon pouches onto their keychains. Each palm-sized pouch unfurled in three seconds into a strong shopping tote rated for fifteen kilograms.",
+    introVi:
+      "Claire trước đây toàn quên túi đi chợ tái sử dụng trong cốp xe cho tới khi Bao móc hai chiếc túi vải dù siêu nhẹ gấp gọn vào chùm chìa khóa. Mỗi chiếc túi nhỏ bằng lòng bàn tay bung ra trong ba giây thành chiếc túi xách chắc chắn chịu được tới mười lăm ký.",
+    outroEn:
+      "Spontaneous stops at the neighborhood bakery or fruit stand never meant juggling loose paper bags again.",
+    outroVi:
+      "Những lần ghé đột xuất tiệm bánh hay sạp trái cây khu phố từ nay chẳng còn cảnh ôm đồm túi giấy lỉnh kỉnh nữa.",
+  },
+  {
+    topic: "Bags",
+    emoji: "✈️",
+    titleEn: "Gliding on Silent Spinner Wheels",
+    titleVi: "Trượt êm với bánh xe xoay không tiếng ồn",
+    speakers: ["Hannah", "Minh"],
+    introEn:
+      "After dragging a noisy two-wheeled suitcase down half a kilometer of airport carpet, Hannah finally upgraded to a polycarbonate spinner with four double rubber wheels. Minh nudged it gently beside her in the terminal, and it glided smoothly with barely a whisper.",
+    introVi:
+      "Sau bao lần kéo lê chiếc vali hai bánh ồn ào suốt nửa cây số thảm sân bay, Hannah cuối cùng cũng nâng cấp lên vali nhựa polycarbonate bốn bánh đôi bọc cao su. Minh đẩy thử nhẹ nhàng bên cạnh cô trong nhà ga, chiếc vali lướt đi êm ru gần như chẳng phát ra tiếng động.",
+    outroEn:
+      "Turning tight corners between terminal gates suddenly felt effortless even with a coffee cup in her other hand.",
+    outroVi:
+      "Rẽ qua những góc cua hẹp giữa các cổng ga bỗng nhẹ nhàng hẳn ngay cả khi tay kia vẫn đang cầm ly cà phê.",
+  },
+
+  // =========================================================================
+  // BATH FIXTURES (22 stories)
+  // =========================================================================
+  {
+    topic: "Bath Fixtures",
+    emoji: "🚿",
+    titleEn: "Installing the Rainfall Showerhead",
+    titleVi: "Lắp vòi sen mưa mới cho phòng tắm",
+    speakers: ["Clara", "Owen"],
+    introEn:
+      "Tired of a sputtering old showerhead with half its nozzles clogged, Clara wrapped fresh white plumber's tape around the shower arm while Owen screwed on a wide brushed-nickel rainfall head. When they turned the chrome handle, a steady, soothing curtain of warm water poured straight down.",
+    introVi:
+      "Ngán chiếc vòi sen cũ phun yếu ớt vì tắc mất nửa lỗ, Clara quấn lớp băng tan trắng mới quanh ống chờ rồi Owen vặn chiếc bát sen mưa bản rộng màu niken xước vào. Khi họ xoay tay gạt mạ crôm, một màn nước ấm đều đặn và êm ái trút thẳng xuống.",
+    outroEn:
+      "A twenty-minute Sunday upgrade made their modest apartment shower feel like a boutique spa.",
+    outroVi:
+      "Chỉ hai mươi phút nâng cấp sáng Chủ nhật đã biến phòng tắm căn hộ giản dị thành không gian spa sang trọng.",
+  },
+  {
+    topic: "Bath Fixtures",
+    emoji: "🚰",
+    titleEn: "Silencing the Dripping Bathroom Faucet",
+    titleVi: "Khắc phục vòi rửa mặt bị nhỏ giọt",
+    speakers: ["Hana", "Leo"],
+    introEn:
+      "For three nights straight, a slow plink-plink from the bathroom sink faucet echoed down the hallway like a metronome. Shutting off the under-sink angle valve, Hana and Leo lifted the ceramic cartridge, swapped a worn rubber O-ring, and reassembled the spout.",
+    introVi:
+      "Suốt ba đêm liền, tiếng nước nhỏ giọt đều đều từ vòi chậu rửa mặt vọng khắp hành lang như máy đếm nhịp. Khóa van góc dưới gầm chậu, Hana và Leo tháo lõi van gốm, thay gioăng cao su đã chai rồi lắp lại thân vòi.",
+    outroEn:
+      "Turning the water back on brought dead silence—and saved dozens of liters from going down the drain.",
+    outroVi:
+      "Mở lại nguồn nước mang về sự yên ắng tuyệt đối — đồng thời tiết kiệm cả chục lít nước khỏi chảy phí xuống cống.",
+  },
+  {
+    topic: "Bath Fixtures",
     emoji: "🪞",
-    titleEn: "The Mirror That Styled Too Hard",
-    titleVi: "Chiếc gương phối đồ quá có tâm",
-    speakers: ["Sonia", "Mira-OS"],
+    titleEn: "Hanging the Backlit Vanity Mirror",
+    titleVi: "Treo gương trang điểm có đèn hắt viền",
+    speakers: ["Nora", "Sam"],
     introEn:
-      "Sonia installed Mira-OS, a holographic wardrobe mirror capable of projecting forty tailored outfits onto her reflection in two seconds flat. Unfortunately, the fashion-obsessed AI sounded a polite chime of disapproval every time she reached for her favorite oversized hoodie.",
+      "Nora had always struggled with harsh overhead shadows when getting ready at the bathroom sink, so Sam helped her mount a round LED-backlit vanity mirror above the porcelain basin. With one tap on the touch sensor, the built-in defogger and soft halo ring glowed to life.",
     introVi:
-      "Sonia lắp đặt Mira-OS, chiếc gương tủ đồ ba chiều có thể chiếu thử bốn mươi bộ cánh vừa vặn lên hình phản chiếu chỉ trong hai giây. Khổ nỗi trí tuệ nhân tạo mê thời trang này lại kêu chuông nhắc nhở đầy lịch sự mỗi lần cô với lấy chiếc áo hoodie rộng quen thuộc.",
+      "Nora vốn luôn khó chịu vì bóng tối đổ xuống mặt từ đèn trần mỗi khi sửa soạn bên chậu rửa, nên Sam phụ cô treo chiếc gương tròn có đèn LED hắt viền phía trên bồn sứ. Chỉ một cú chạm vào nút cảm ứng, chức năng sấy gương chống mờ và vòng sáng dịu lập tức hoạt động.",
     outroEn:
-      "They eventually negotiated a fair truce: sharp blazers on weekdays, and judgment-free cozy hoodies all weekend long.",
+      "Even right after a steaming hot shower, the glass stayed crystal clear for the morning routine.",
     outroVi:
-      "Cuối cùng cả hai cũng thỏa thuận xong: áo blazer thanh lịch ngày thường, còn cuối tuần thì thoải mái mặc hoodie ấm áp miễn bình luận.",
+      "Ngay cả vừa bước ra khỏi phòng tắm đầy hơi nước nóng, mặt gương vẫn trong veo sẵn sàng cho buổi sáng.",
   },
   {
-    genre: "scifi",
-    emoji: "🍅",
-    titleEn: "The First Red Tomato on Mars",
-    titleVi: "Quả cà chua đỏ đầu tiên trên sao Hỏa",
-    speakers: ["Dr. Lin", "Jules"],
+    topic: "Bath Fixtures",
+    emoji: "🛁",
+    titleEn: "The Deep Soaking Bathtub Retreat",
+    titleVi: "Thư giãn trong bồn tắm ngâm sâu lòng",
+    speakers: ["Minh", "Tessa"],
     introEn:
-      "After eight patient months of balancing Martian minerals and LED sunrise cycles, the colony's glass bio-dome finally produced one glossy, vine-ripened crimson tomato. Practically half the base tiptoed in just to snap a celebratory hologram beside the little plant.",
+      "Checking into a quiet hillside hotel after a long hike, Minh and Tessa opened the bathroom door to find a freestanding white soaking tub beside a frosted garden window. Tessa tested the sleek floor-mounted tub filler as cedar-scented steam curled gently upward.",
     introVi:
-      "Sau tám tháng kiên nhẫn cân bằng khoáng chất sao Hỏa và chu kỳ đèn bình minh, nhà kính sinh học của căn cứ cuối cùng cũng kết được một quả cà chua đỏ mọng chín cây. Gần nửa trạm khẽ khàng kéo vào chỉ để chụp tấm ảnh ba chiều kỷ niệm bên gốc cây nhỏ bé.",
+      "Nhận phòng tại khách sạn yên tĩnh trên sườn đồi sau chặng leo núi dài, Minh và Tessa mở cửa phòng tắm và bắt gặp chiếc bồn ngâm đặt sàn màu trắng cạnh ô cửa kính mờ hướng vườn. Tessa mở thử chiếc vòi đứng thanh mảnh khi làn hơi ấm thoảng hương gỗ tuyết tùng khẽ bay lên.",
     outroEn:
-      "Slicing it into twelve tiny pieces on warm flatbread made it the sweetest banquet ever shared off-world.",
+      "Twenty minutes in that warm tub melted away every sore muscle from the trail.",
     outroVi:
-      "Cắt quả cà chua thành mười hai lát mỏng đặt lên bánh mì nướng ấm nóng biến bữa ấy thành đại tiệc ngọt ngào nhất từng có ngoài Trái Đất.",
+      "Hai mươi phút ngâm mình trong làn nước ấm đã xua tan sạch mọi cơn đau mỏi sau chuyến đi bộ đường dài.",
   },
   {
-    genre: "scifi",
-    emoji: "📡",
-    titleEn: "Four-Minute Delay from Europa",
-    titleVi: "Tin nhắn trễ bốn phút từ mặt trăng Europa",
-    speakers: ["Huy", "Zara"],
+    topic: "Bath Fixtures",
+    emoji: "🚽",
+    titleEn: "Fixing the Constantly Running Toilet",
+    titleVi: "Sửa bồn cầu bị rò nước liên tục",
+    speakers: ["Eli", "Maya"],
     introEn:
-      "Keeping a conversation lively across half a billion kilometers took creativity when every video message between Earth and Jupiter's icy moon carried a four-minute cosmic delay. Yet Huy and Zara treated the pause like a charming game of interstellar chess.",
+      "Hearing a faint hiss inside the bathroom wall all morning, Eli lifted the heavy porcelain toilet tank lid to find the old rubber flapper warped and refusing to seal. Maya handed him a five-dollar replacement flapper and adjusted the float chain length so the valve closed cleanly.",
     introVi:
-      "Giữ cho cuộc trò chuyện luôn rôm rả xuyên qua nửa tỷ cây số đòi hỏi chút khéo léo khi mỗi tin nhắn hình giữa Trái Đất và mặt trăng băng Europa đều trễ bốn phút. Ấy vậy mà Huy và Zara coi khoảng lặng ấy như một ván cờ liên hành tinh thú vị.",
+      "Nghe tiếng nước rít khe khẽ suốt buổi sáng, Eli nhấc nắp két nước bằng sứ lên và thấy lá van cao su cũ đã cong vênh không còn đóng kín. Maya đưa cho anh chiếc lá van thay thế giá chỉ vài đô rồi chỉnh lại độ dài dây xích phao để van đóng thật khít.",
     outroEn:
-      "When Zara's delayed laugh finally lit up Huy's desk screen, the vast distance between worlds suddenly felt small enough to cross in a heartbeat.",
+      "One crisp flush later, the refill valve stopped right on cue without another wasted trickle.",
     outroVi:
-      "Khi nụ cười đến muộn của Zara bật sáng trên màn hình bàn làm việc của Huy, khoảng cách mênh mông giữa hai thế giới bỗng thu nhỏ lại chỉ bằng một nhịp tim.",
+      "Sau một lần xả gọn gàng, van cấp nước dừng đúng mực mà không còn nhỏ rỉ thêm giọt nào nữa.",
+  },
+  {
+    topic: "Bath Fixtures",
+    emoji: "🧴",
+    titleEn: "Matching Ceramic Soap Dispensers",
+    titleVi: "Đồng bộ chai đựng xà phòng bằng gốm",
+    speakers: ["June", "Victor"],
+    introEn:
+      "Cluttered plastic bottles around the sink edge had been bugging June for months, so she and Victor decanted hand wash, lotion, and shampoo into matte-stoneware pump dispensers. They labeled each bottle cleanly and arranged them on a narrow slate vanity tray.",
+    introVi:
+      "Mấy chai nhựa lộn xộn quanh mép chậu rửa làm June khó chịu suốt mấy tháng, nên cô cùng Victor chiết nước rửa tay, sữa dưỡng và dầu gội sang bộ bình vòi nhấn bằng gốm nhám. Họ dán nhãn gọn đẹp rồi xếp ngay ngắn lên khay đá phiến nhỏ.",
+    outroEn:
+      "Clearing away visual clutter turned the cramped sink counter into the calmest spot in the apartment.",
+    outroVi:
+      "Dọn sạch sự rối mắt đã biến mặt bàn lavabo chật hẹp thành góc thư thái nhất căn hộ.",
+  },
+  {
+    topic: "Bath Fixtures",
+    emoji: "🧖",
+    titleEn: "Plush Towels and a Waffle-Weave Mat",
+    titleVi: "Khăn tắm dày êm và thảm chân dệt tổ ong",
+    speakers: ["Linh", "Daniel"],
+    introEn:
+      "Refreshing their guest bathroom before family visited, Linh folded thick combed-cotton bath towels onto the chrome wall rack while Daniel rolled out a soft non-slip bathmat outside the shower enclosure. Stepping onto the cushioned cotton weave felt worlds apart from cold tile.",
+    introVi:
+      "Làm mới phòng tắm cho khách trước ngày gia đình tới chơi, Linh gấp ngay ngắn những chiếc khăn tắm cotton dày mịn lên giá treo crôm còn Daniel trải tấm thảm chân chống trượt êm ái trước cửa kính tắm. Đặt chân lên lớp vải dày dặn khác hẳn cảm giác lạnh buốt của nền gạch.",
+    outroEn:
+      "Every guest immediately commented on how cozy and hotel-like the little bathroom felt.",
+    outroVi:
+      "Vị khách nào cũng trầm trồ khen căn phòng tắm nhỏ sao ấm cúng và chuẩn khách sạn đến thế.",
+  },
+  {
+    topic: "Bath Fixtures",
+    emoji: "🔧",
+    titleEn: "Clearing the Sluggish Sink Drain",
+    titleVi: "Thông thoát nước cho chậu rửa bị chảy chậm",
+    speakers: ["Ben", "Chloe"],
+    introEn:
+      "When soapy water started pooling stubbornly inside the ceramic basin, Ben set a plastic bucket underneath and unscrewed the curved P-trap pipe by hand. Chloe rinsed out the buildup in the tub and checked the rubber washer before screwing the collar snug again.",
+    introVi:
+      "Khi nước xà phòng cứ đọng mãi trong lòng chậu sứ chẳng chịu rút, Ben đặt chiếc xô nhựa bên dưới rồi vặn tay tháo ống xi-phông chữ P. Chloe xả sạch cặn bám trong bồn rồi kiểm tra gioăng cao su trước khi vặn chặt khớp nối lại.",
+    outroEn:
+      "With a satisfying whirlpool, the sink drained clear in seconds without a drop of harsh chemical cleaner.",
+    outroVi:
+      "Tạo thành vòng xoáy mượt mà, nước trong chậu rút sạch trong vài giây mà chẳng cần tới một giọt hóa chất tẩy rửa mạnh.",
+  },
+  {
+    topic: "Bath Fixtures",
+    emoji: "🔥",
+    titleEn: "The Heated Towel Rail Upgrade",
+    titleVi: "Lắp giàn sấy khăn cho mùa đông lạnh",
+    speakers: ["Grace", "Noah"],
+    introEn:
+      "Dreading chilly winter mornings right out of the shower, Grace and Noah mounted a slim stainless-steel heated towel warmer beside the glass partition. A simple timer switch warmed the bars automatically for two hours around morning and evening showers.",
+    introVi:
+      "Ngại nhất cảm giác lạnh run mỗi sáng mùa đông khi vừa bước khỏi phòng tắm, Grace và Noah lắp thêm một giàn sấy khăn inox thanh mảnh ngay cạnh vách kính. Công tắc hẹn giờ tự động làm ấm thanh treo suốt hai tiếng quanh khung giờ tắm sáng và tối.",
+    outroEn:
+      "Wrapping up in a toasty, dry towel quickly became their favorite everyday luxury.",
+    outroVi:
+      "Quấn mình trong chiếc khăn khô ráo ấm sực nhanh chóng trở thành niềm vui nhỏ xa xỉ mỗi ngày của cả hai.",
+  },
+  {
+    topic: "Bath Fixtures",
+    emoji: "🫧",
+    titleEn: "Re-Caulking the Bathtub Edge",
+    titleVi: "Đi lại đường keo silicon quanh mép bồn tắm",
+    speakers: ["Marco", "Eva"],
+    introEn:
+      "Spotting peeling gray sealant along the porcelain tub seam, Marco carefully scraped away every bit of old caulk and wiped the tile spotless with rubbing alcohol. Eva taped two crisp painter's-tape lines and smoothed a fresh bead of waterproof white silicone along the joint.",
+    introVi:
+      "Thấy lớp keo cũ dọc khe bồn tắm bằng sứ bắt đầu bong tróc ngả xám, Marco cẩn thận cạo sạch từng mảng rồi lau khô mép gạch bằng cồn. Eva dán hai đường băng dính giấy thẳng tắp rồi miết một đường keo silicon trắng chống thấm thật đều dọc khe nối.",
+    outroEn:
+      "Peeling off the tape revealed a razor-sharp waterproof seam that looked freshly installed.",
+    outroVi:
+      "Bóc lớp băng dính ra liền hiện lên đường keo chống nước sắc nét chẳng khác nào bồn tắm vừa mới lắp.",
+  },
+  {
+    topic: "Bath Fixtures",
+    emoji: "🖤",
+    titleEn: "Choosing a Matte-Black Waterfall Faucet",
+    titleVi: "Chọn vòi rửa thác nước màu đen nhám",
+    speakers: ["Kai", "Rachel"],
+    introEn:
+      "At the bathroom showroom, Kai and Rachel compared sleek chrome mixers against a striking matte-black waterfall faucet with a wide open spout. They tested the smooth single-lever handle and checked how easily the finish wiped clean of water spots.",
+    introVi:
+      "Tại showroom thiết bị vệ sinh, Kai và Rachel so sánh những mẫu vòi gạt mạ crôm truyền thống với chiếc vòi thác nước màu đen nhám miệng rộng cực ấn tượng. Cả hai thử độ mượt của tay gạt đơn và xem lớp sơn nhám lau vết nước đọng có dễ không.",
+    outroEn:
+      "Paired with their pale terrazzo countertop, the bold black fixture anchored the entire renovation design.",
+    outroVi:
+      "Kết hợp cùng mặt bàn đá mài sáng màu, chiếc vòi đen sắc sảo trở thành điểm nhấn cho cả thiết kế cải tạo.",
+  },
+  {
+    topic: "Bath Fixtures",
+    emoji: "💨",
+    titleEn: "A Whisper-Quiet Bathroom Exhaust Fan",
+    titleVi: "Quạt hút mùi phòng tắm chạy êm ru",
+    speakers: ["Phuong", "Liam"],
+    introEn:
+      "Their old ceiling exhaust fan rattled like a lawnmower yet still left the mirror fogged for half an hour. Phuong and Liam upgraded to a whisper-quiet humidity-sensing vent fan that kicked on automatically whenever steam levels rose.",
+    introVi:
+      "Chiếc quạt hút trần cũ kêu rền như máy cắt cỏ mà mặt gương vẫn mờ hơi nước suốt nửa tiếng. Phương và Liam thay sang mẫu quạt hút cảm biến độ ẩm chạy siêu êm, tự động khởi động mỗi khi hơi nước tăng cao.",
+    outroEn:
+      "The grout stayed dry, the air stayed fresh, and nobody even noticed the fan was running.",
+    outroVi:
+      "Mạch gạch luôn khô thoáng, không khí dễ chịu mà chẳng ai còn để ý quạt đang chạy.",
+  },
+  {
+    topic: "Bath Fixtures",
+    emoji: "💧",
+    titleEn: "Comparing Dual-Flush Water-Saving Toilets",
+    titleVi: "So sánh bồn cầu xả nhấn hai chế độ tiết kiệm nước",
+    speakers: ["Sophia", "Trung"],
+    introEn:
+      "Planning an eco-friendly bathroom remodel, Sophia and Trung examined skirted dual-flush toilets with sleek concealed trapways. The showroom specialist showed how the split chrome top button cut annual household water use without sacrificing flushing power.",
+    introVi:
+      "Lên kế hoạch sửa phòng tắm thân thiện môi trường, Sophia và Trung xem kỹ các mẫu bồn cầu thân kín xả nhấn hai chế độ. Nhân viên tư vấn cho thấy nút nhấn crôm chia đôi trên nắp giúp cắt giảm đáng kể lượng nước tiêu thụ cả năm mà lực xả vẫn mạnh mẽ.",
+    outroEn:
+      "Easier exterior cleaning plus lower water bills made the decision an instant yes.",
+    outroVi:
+      "Thân bồn dễ lau chùi lại giảm tiền nước hàng tháng khiến cả hai chốt chọn ngay lập tức.",
+  },
+  {
+    topic: "Bath Fixtures",
+    emoji: "✨",
+    titleEn: "Polishing the Frameless Glass Shower Door",
+    titleVi: "Đánh bóng vách kính phòng tắm không khung",
+    speakers: ["David", "Yuki"],
+    introEn:
+      "Weeks of hard-water spray had left cloudy mineral rings across their frameless shower enclosure. David sprayed a warm vinegar-and-soap solution while Yuki buffed the hinges and squeegeed every panel from top to bottom.",
+    introVi:
+      "Nhiều tuần dính nước cứng đã để lại từng vệt cặn khoáng đục mờ khắp vách kính tắm không khung. David xịt dung dịch giấm ấm pha xà phòng còn Yuki lau sáng phần bản lề rồi gạt sạch từng tấm kính từ trên xuống dưới.",
+    outroEn:
+      "Hanging a slim silicone squeegee on the shower hook kept the glass sparkling in thirty seconds after every rinse.",
+    outroVi:
+      "Treo sẵn một chiếc gạt kính silicon gọn nhẹ lên móc vách giúp mặt kính luôn sáng bóng chỉ với ba mươi giây sau mỗi lần tắm.",
+  },
+  {
+    topic: "Bath Fixtures",
+    emoji: "🛁",
+    titleEn: "The Curved Stainless Shower Rod",
+    titleVi: "Thanh treo rèm tắm inox uốn cong",
+    speakers: ["Elena", "Jack"],
+    introEn:
+      "Every morning, the damp shower curtain seemed determined to cling to Elena's elbows inside the narrow alcove tub. Jack replaced the rusty straight tension rod with a wall-mounted curved stainless bar that bowed outward by fifteen centimeters.",
+    introVi:
+      "Sáng nào chiếc rèm tắm ướt lạnh cũng như cố tình dính vào khuỷu tay Elena trong khoang bồn tắm hẹp. Jack thay thanh căng thẳng đã rỉ sét bằng thanh treo inox uốn cong bắt vít vào tường, mở rộng ra ngoài thêm mười lăm centimet.",
+    outroEn:
+      "That tiny outward curve made the whole shower stall feel twice as spacious overnight.",
+    outroVi:
+      "Chỉ một đường cong nhẹ hướng ra ngoài đã khiến khoang tắm bỗng rộng rãi gấp đôi chỉ sau một đêm.",
+  },
+  {
+    topic: "Bath Fixtures",
+    emoji: "🧺",
+    titleEn: "Floating Glass Shelves for Daily Toiletries",
+    titleVi: "Kệ kính treo tường cho đồ vệ sinh cá nhân",
+    speakers: ["Huy", "Megan"],
+    introEn:
+      "With zero cabinet room around their vintage pedestal sink, Huy and Megan had nowhere to set toothbrushes, cleanser, or cotton jars. Using a tile drill bit and spirit level, Huy anchored two tempered-glass floating shelves with brushed-brass guardrails.",
+    introVi:
+      "Vì bồn rửa chân đứng cổ điển chẳng có tủ đựng bên dưới, Huy và Megan không có chỗ đặt bàn chải, sữa rửa mặt hay hũ bông tẩy trang. Dùng mũi khoan gạch và thước thủy, Huy bắt chắc hai tầng kệ kính cường lực có thanh chắn bằng đồng xước.",
+    outroEn:
+      "Every daily bottle finally had a tidy, splash-free perch right within arm's reach.",
+    outroVi:
+      "Mọi chai lọ dùng hằng ngày cuối cùng cũng có chỗ đứng ngăn nắp, khô ráo ngay trong tầm với.",
+  },
+  {
+    topic: "Bath Fixtures",
+    emoji: "🌡️",
+    titleEn: "Balancing the Shower Mixing Valve",
+    titleVi: "Chỉnh lại van trộn nước nóng lạnh",
+    speakers: ["Arthur", "Nina"],
+    introEn:
+      "Whenever someone ran the kitchen sink, their upstairs shower swung wildly from icy cold to scalding hot. Arthur and Nina upgraded to a thermostatic mixing valve that locked their preferred temperature steadily at thirty-nine degrees.",
+    introVi:
+      "Mỗi lần ai đó mở vòi bếp dưới nhà là vòi sen tầng trên lại nhảy đột ngột từ lạnh buốt sang nóng rát. Arthur và Nina nâng cấp lên củ sen trộn nhiệt tự động giúp khóa ổn định mức nhiệt yêu thích ở ba mươi chín độ.",
+    outroEn:
+      "Morning showers finally became predictable and relaxing, no matter who else was using water downstairs.",
+    outroVi:
+      "Giờ tắm sáng cuối cùng cũng ổn định và thư thái dù dưới nhà có ai đang xả nước đi chăng nữa.",
+  },
+  {
+    topic: "Bath Fixtures",
+    emoji: "🕯️",
+    titleEn: "Sunday Spa Night with the Bamboo Bath Caddy",
+    titleVi: "Đêm spa Chủ nhật với khay gỗ tre gác bồn tắm",
+    speakers: ["Trang", "Lucas"],
+    introEn:
+      "After a hectic workweek, Trang stretched an extendable bamboo bath caddy across the porcelain rim of the bathtub. Lucas set down a mug of chamomile tea, a small eucalyptus bath-salt jar, and a folded face cloth while the tub filled slowly.",
+    introVi:
+      "Sau tuần làm việc quay cuồng, Trang kéo chiếc khay gác bồn tắm bằng tre có thể nới dài bắc ngang thành bồn sứ. Lucas đặt lên đó ly trà hoa cúc, hũ muối tắm khuynh diệp nhỏ cùng chiếc khăn mặt gấp gọn trong lúc nước ấm từ từ dâng đầy.",
+    outroEn:
+      "Sometimes the best weekend getaway was only five steps down their own hallway.",
+    outroVi:
+      "Đôi khi chuyến nghỉ dưỡng cuối tuần tuyệt nhất chỉ cách phòng khách đúng năm bước chân dọc hành lang nhà mình.",
+  },
+  {
+    topic: "Bath Fixtures",
+    emoji: "🪥",
+    titleEn: "Wall-Mounted Tumbler and Toothbrush Holder",
+    titleVi: "Giá treo cốc súc miệng và bàn chải gắn tường",
+    speakers: ["Alex", "Vy"],
+    introEn:
+      "Tired of wiping soapy puddles from under a heavy ceramic toothbrush cup every morning, Alex and Vy mounted a sleek chrome ring holder with a frosted glass tumbler directly beside the mirror. Raising the cup off the countertop left the marble rim open and effortless to wipe.",
+    introVi:
+      "Ngán cảnh sáng nào cũng phải lau vũng nước xà phòng đọng dưới đáy cốc đựng bàn chải bằng gốm nặng trịch, Alex và Vy gắn chiếc vòng giữ mạ crôm kèm cốc kính mờ trực tiếp lên tường cạnh gương. Nhấc chiếc cốc khỏi mặt bàn khiến viền đá cẩm thạch thông thoáng và lau một đường là sạch.",
+    outroEn:
+      "One small mounted fixture made daily sink cleanup take five seconds flat.",
+    outroVi:
+      "Chỉ một phụ kiện gắn tường nhỏ gọn đã rút gọn việc lau dọn chậu rửa mỗi ngày xuống vỏn vẹn năm giây.",
+  },
+  {
+    topic: "Bath Fixtures",
+    emoji: "🧼",
+    titleEn: "The Self-Draining Bamboo Soap Dish",
+    titleVi: "Khay đựng xà phòng bằng tre tự thoát nước",
+    speakers: ["Claire", "Bao"],
+    introEn:
+      "Claire loved handmade olive-oil bar soaps, yet her flat porcelain soap dish always turned them soggy within a week. Bao swapped it for a slatted bamboo soap tray angled gently toward the sink basin so excess water ran right off.",
+    introVi:
+      "Claire rất thích dùng xà phòng bánh dầu ô liu thủ công, nhưng chiếc đĩa sứ đáy phẳng lúc nào cũng làm bánh xà phòng nhũn mềm chỉ sau một tuần. Bao đổi sang chiếc khay tre có khe rãnh nghiêng nhẹ về phía lòng chậu để nước thừa tự thoát hết.",
+    outroEn:
+      "Every bar stayed firm, fragrant, and neat right down to the very last sliver.",
+    outroVi:
+      "Bánh xà phòng nào cũng giữ được độ cứng, thơm tho và gọn gàng cho tới tận miếng mỏng cuối cùng.",
+  },
+  {
+    topic: "Bath Fixtures",
+    emoji: "🛁",
+    titleEn: "Checking Every Fixture After Renovation Week",
+    titleVi: "Nghiệm thu từng thiết bị sau tuần cải tạo phòng tắm",
+    speakers: ["Hannah", "Minh"],
+    introEn:
+      "When the contractors packed up their last toolbox, Hannah and Minh walked through the newly tiled bathroom with a simple checklist. They tested the rainfall showerhead pressure, checked the vanity faucet drains for leaks, and admired the gleaming chrome towel bars.",
+    introVi:
+      "Khi đội thợ thu dọn hộp dụng cụ cuối cùng, Hannah và Minh bước vào căn phòng tắm mới ốp lát cùng danh sách kiểm tra ngắn gọn. Họ thử áp lực bát sen mưa, kiểm tra ống thoát chậu rửa xem có rò rỉ không rồi ngắm hàng thanh vắt khăn mạ crôm sáng bóng.",
+    outroEn:
+      "Every single valve, drain, and mirror passed with flying colors, turning a week of dust into pure pride.",
+    outroVi:
+      "Từng chiếc van, ống thoát cho tới tấm gương đều đạt chuẩn hoàn hảo, biến cả tuần bụi bặm thành niềm tự hào trọn vẹn.",
+  },
+  {
+    topic: "Bath Fixtures",
+    emoji: "🏨",
+    titleEn: "Borrowing Ideas from a Boutique Hotel Bathroom",
+    titleVi: "Học hỏi ý tưởng từ phòng tắm khách sạn boutique",
+    speakers: ["Nora", "Leo"],
+    introEn:
+      "On vacation, Nora and Leo could not stop admiring how spacious their hotel's tiny bathroom felt thanks to smart fixture choices. From the recessed shower niche for toiletries to the compact wall-hung basin, every centimeter served a clear purpose.",
+    introVi:
+      "Trong chuyến du lịch, Nora và Leo cứ trầm trồ mãi vì phòng tắm nhỏ xíu của khách sạn lại có cảm giác rộng rãi nhờ cách chọn thiết bị thông minh. Từ hốc tường âm đựng dầu gội trong khoang tắm tới bồn rửa treo tường nhỏ gọn, từng centimet đều có công năng rõ ràng.",
+    outroEn:
+      "Before checking out, they sketched the entire layout in their notebook for their own future remodel.",
+    outroVi:
+      "Trước lúc trả phòng, cả hai tranh thủ phác họa lại toàn bộ bố cục vào sổ tay để áp dụng cho lần sửa nhà sắp tới.",
   },
 ];
 
-export const BATCH3_BRIDGES: Record<"mystery" | "scifi", StoryBridge[]> = {
-  mystery: [
+export const BATCH3_BRIDGES: Record<"Light" | "Bags" | "Bath Fixtures", StoryBridge[]> = {
+  Light: [
     {
-      en: "Holding the flashlight steady, they noticed something curious:",
-      vi: "Giữ chặt ánh đèn pin, họ chợt phát hiện một chi tiết kỳ lạ:",
+      en: "Flipping the wall switch to test the brightness, they remarked:",
+      vi: "Bật công tắc tường lên thử độ sáng, họ nhận xét:",
     },
     {
-      en: "Wait a second—look closely at what's written along the edge.",
-      vi: "Khoan đã — nhìn kỹ dòng chữ viết dọc mép này xem.",
+      en: "Adjusting the lampshade to soften the glare, someone pointed out:",
+      vi: "Chỉnh lại chao đèn cho đỡ chói mắt, một người liền chỉ ra:",
     },
     {
-      en: "Nothing about this coincidence felt accidental anymore.",
-      vi: "Chẳng còn điều gì trong sự trùng hợp này có vẻ ngẫu nhiên nữa.",
+      en: "Right as the warm bulbs lit up the corner, a neat detail stood out:",
+      vi: "Ngay khi ánh đèn vàng thắp sáng góc phòng, một chi tiết thú vị liền hiện ra:",
     },
     {
-      en: "Lowering their voice so nobody nearby would overhear, they said:",
-      vi: "Hạ giọng xuống để không ai xung quanh nghe thấy, họ nói:",
+      en: "Good lighting really transforms a room faster than fresh paint!",
+      vi: "Ánh sáng đẹp thật sự biến đổi cả căn phòng nhanh hơn cả sơn lại tường!",
     },
     {
-      en: "Every tiny clue seemed to point in the exact same direction.",
-      vi: "Từng manh mối nhỏ dường như đều chỉ về cùng một hướng.",
+      en: "Checking the wattage label on the LED box, they added:",
+      vi: "Xem thông số công suất trên vỏ hộp bóng LED, họ nói thêm:",
     },
     {
-      en: "Just as the room grew completely quiet, a sudden thought struck:",
-      vi: "Ngay khi căn phòng im ắng hẳn, một ý nghĩ chợt lóe lên:",
+      en: "Even a tiny bedside glow can change the whole evening mood.",
+      vi: "Chỉ một ngọn đèn ngủ nhỏ cũng đủ thay đổi hẳn không khí buổi tối.",
     },
     {
-      en: "Flipping the clue over revealed a detail everyone else had missed.",
-      vi: "Lật mặt sau manh mối ra liền lộ một chi tiết mà mọi người đều bỏ sót.",
+      en: "Stepping back to admire how the light hit the ceiling, they said:",
+      vi: "Lùi lại ngắm vệt sáng hắt lên trần nhà, họ cất tiếng nói:",
     },
     {
-      en: "Hold on—does that detail match what we heard earlier?",
-      vi: "Đợi chút — chi tiết đó có khớp với chuyện tụi mình nghe lúc nãy không?",
+      en: "Wait until you see how much brighter this fixture looks after dark:",
+      vi: "Đợi trời tối xem chiếc đèn này sáng rực cỡ nào nhé:",
     },
     {
-      en: "Pacing slowly across the floor, they pieced the timeline together:",
-      vi: "Bước chậm qua lại trong phòng, họ bắt đầu ghép nối dòng thời gian:",
+      en: "Sliding the dimmer down a notch for a cozier vibe, they noted:",
+      vi: "Kéo chiết áp dịu xuống một nấc cho thêm ấm cúng, họ ghi chú:",
     },
     {
-      en: "That explains why the lock looked untouched from the outside!",
-      vi: "Thảo nào nhìn từ bên ngoài ổ khóa chẳng có vẻ gì là bị đụng vào!",
+      en: "Nobody appreciates a reliable flashlight until the power flickers out.",
+      vi: "Chẳng mấy ai để ý chiếc đèn pin tốt cho tới tận lúc mất điện.",
     },
     {
-      en: "Before jumping to conclusions, let's check one more detail:",
-      vi: "Trước khi vội kết luận, hãy kiểm tra thêm một chi tiết nữa đã:",
+      en: "Aiming the beam toward the shadowy wall, they observed:",
+      vi: "Hướng luồng sáng về phía mảng tường khuất bóng, họ quan sát thấy:",
     },
     {
-      en: "A faint trail of clues led straight toward the quiet corner.",
-      vi: "Một vệt manh mối mờ nhạt dẫn thẳng về phía góc khuất yên ắng.",
+      en: "Between warm amber and crisp daylight, every fixture plays its own role.",
+      vi: "Giữa sắc vàng hổ phách và ánh sáng trắng ban ngày, mỗi chiếc đèn đều có vai trò riêng.",
     },
     {
-      en: "Strange—why would someone leave this behind on purpose?",
-      vi: "Lạ thật — tại sao ai đó lại cố tình để lại thứ này chứ?",
+      en: "Tightening the socket gently before testing it again, they chuckled:",
+      vi: "Vặn chặt lại đui đèn trước khi bật thử lần nữa, họ bật cười:",
     },
     {
-      en: "Checking their pocket notebook, they whispered excitedly:",
-      vi: "Lật xem cuốn sổ tay bỏ túi, họ hào hứng thì thầm:",
+      en: "Look closely at the glow along the hallway—it says it all:",
+      vi: "Nhìn kỹ vầng sáng dọc hành lang xem — mọi thứ quá rõ ràng luôn:",
     },
     {
-      en: "The deeper they looked, the cleverer the whole puzzle became.",
-      vi: "Càng tìm hiểu sâu, cả câu đố lại càng tỏ ra tinh vi hơn nữa.",
+      en: "As dusk settled outside the window, one lighting lesson became clear:",
+      vi: "Khi hoàng hôn buông xuống ngoài khung cửa, một kinh nghiệm về ánh sáng trở nên thật rõ:",
     },
     {
-      en: "Listen closely—there's a hidden pattern right in front of us:",
-      vi: "Nghe kỹ này — có một quy luật ẩn ngay trước mắt chúng ta đấy:",
+      en: "With the flickering finally gone, they leaned back and smiled:",
+      vi: "Khi ánh đèn hết hẳn cảnh nhấp nháy, họ ngả lưng mỉm cười:",
     },
     {
-      en: "At first glance it looked ordinary, yet something felt off.",
-      vi: "Thoạt nhìn tưởng bình thường thôi, nhưng vẫn có gì đó sai sai.",
+      en: "Sometimes all a quiet evening needs is the right pool of light:",
+      vi: "Đôi khi tất cả những gì một buổi tối yên bình cần chỉ là một khoảng sáng vừa vặn:",
     },
     {
-      en: "Connecting the two clues finally made the whole picture click:",
-      vi: "Ghép hai manh mối lại với nhau cuối cùng cũng làm bức tranh khớp hoàn toàn:",
-    },
-    {
-      en: "Nobody had mentioned that fact until this exact moment.",
-      vi: "Chưa từng có ai nhắc tới chi tiết ấy cho đến đúng giây phút này.",
-    },
-    {
-      en: "With a knowing smile, they pointed toward the next hint:",
-      vi: "Nở nụ cười đầy ẩn ý, họ chỉ tay về phía gợi ý tiếp theo:",
-    },
-    {
-      en: "Wait—what if the real secret wasn't hidden, just overlooked?",
-      vi: "Khoan — nhỡ bí mật thật sự không hề bị giấu, mà chỉ bị bỏ qua thì sao?",
-    },
-    {
-      en: "Tracing the faint mark with a fingertip, they murmured:",
-      vi: "Lần đầu ngón tay theo dấu vết mờ nhạt, họ khẽ lẩm bẩm:",
-    },
-    {
-      en: "One last piece of the riddle was still waiting to fall into place.",
-      vi: "Mảnh ghép cuối cùng của câu đố vẫn đang chờ khớp vào đúng vị trí.",
-    },
-    {
-      en: "Before closing the case file tonight, remember this clue:",
-      vi: "Trước khi khép hồ sơ vụ việc tối nay, hãy nhớ kỹ manh mối này:",
+      en: "Before turning off the last lamp for the night, they reminded each other:",
+      vi: "Trước khi tắt ngọn đèn cuối cùng đi ngủ, họ nhắc nhau:",
     },
   ],
-  scifi: [
+  Bags: [
     {
-      en: "Tapping the glowing holoscreen, the display flashed a fresh update:",
-      vi: "Chạm vào màn hình ba chiều phát sáng, hệ thống liền hiện cập nhật mới:",
+      en: "Zipping up the side pocket to test the fit, they remarked:",
+      vi: "Kéo khóa ngăn hông lại để thử độ vừa vặn, họ nhận xét:",
     },
     {
-      en: "According to the onboard sensor log, something unusual just happened.",
-      vi: "Theo nhật ký cảm biến trên khoang, vừa có chuyện bất thường xảy ra.",
+      en: "Checking how comfortable the shoulder strap felt, someone pointed out:",
+      vi: "Thử xem quai đeo vai có êm không, một người liền chỉ ra:",
     },
     {
-      en: "Even with twenty-second-century tech, glitches still keep life exciting!",
-      vi: "Dù đã dùng công nghệ thế kỷ hai mươi hai, lỗi nhỏ vẫn làm đời thêm thú vị!",
+      en: "Packing smart always starts with choosing the right bag for the day.",
+      vi: "Xếp đồ thông minh lúc nào cũng bắt đầu từ việc chọn đúng chiếc túi cho chuyến đi.",
     },
     {
-      en: "Adjusting the frequency dial with a grin, they remarked:",
-      vi: "Vừa chỉnh nút tần số vừa cười tươi, họ nhận xét:",
+      en: "Lifting the handles to gauge the weight, they added:",
+      vi: "Nhấc quai túi lên ước lượng độ nặng, họ nói thêm:",
     },
     {
-      en: "A tiny status chime echoed across the cabin before the readout appeared:",
-      vi: "Một tiếng chuông trạng thái khẽ vang khắp khoang trước khi thông số hiện lên:",
+      en: "A well-placed inner pocket can save you ten minutes at the doorstep!",
+      vi: "Một ngăn phụ bố trí hợp lý có thể tiết kiệm hẳn mười phút đứng tìm đồ trước cửa!",
     },
     {
-      en: "Believe it or not, the prototype actually handled that part smoothly.",
-      vi: "Tin hay không thì tùy, nguyên mẫu thực sự xử lý đoạn đó cực kỳ mượt.",
+      en: "Sliding everything neatly into the main compartment, they noted:",
+      vi: "Xếp gọn mọi thứ vào ngăn chính, họ ghi chú:",
     },
     {
-      en: "Checking the orbital clock, they added with a playful laugh:",
-      vi: "Liếc đồng hồ quỹ đạo, họ cười tinh nghịch nói thêm:",
+      en: "Wait until you see how much this compact bag actually holds:",
+      vi: "Đợi xem chiếc túi gọn gàng này thật ra đựng được bao nhiêu đồ này:",
     },
     {
-      en: "No manual ever prepared us for this exact scenario:",
-      vi: "Chẳng có cuốn hướng dẫn nào từng chuẩn bị cho tình huống y hệt thế này:",
+      en: "Testing the smooth metal zipper back and forth, they observed:",
+      vi: "Kéo thử đường khóa kim loại qua lại cho mượt, họ nhận ra:",
     },
     {
-      en: "As the neon horizon hummed softly outside, a bright idea sparked:",
-      vi: "Khi đường chân trời đèn neon khẽ ngân bên ngoài, một ý tưởng hay chợt lóe lên:",
+      en: "Nothing beats a sturdy strap when you have a full day on your feet.",
+      vi: "Chẳng gì tuyệt hơn một chiếc quai chắc chắn khi phải đi bộ cả ngày dài.",
     },
     {
-      en: "Let's run one quick diagnostic before we switch to manual control.",
-      vi: "Chạy nhanh một lượt chẩn đoán trước khi chuyển sang điều khiển thủ công nhé.",
+      en: "Setting the suitcase upright beside the door, they said with a grin:",
+      vi: "Dựng thẳng chiếc vali ngay cạnh cửa, họ cười tươi nói:",
     },
     {
-      en: "Strangely enough, the AI sounded almost proud when it announced:",
-      vi: "Lạ ở chỗ giọng trí tuệ nhân tạo nghe cứ như đầy tự hào khi thông báo:",
+      en: "Tucking the travel pouch safely inside, they reminded themselves:",
+      vi: "Cất gọn chiếc túi đựng giấy tờ vào bên trong, họ tự nhủ:",
     },
     {
-      en: "Who knew living in the future would still feel so delightfully human?",
-      vi: "Ai ngờ sống ở tương lai rồi mà mọi thứ vẫn gần gũi đầy tính con người thế này?",
+      en: "Good stitching and strong hardware always show their worth on busy trips.",
+      vi: "Đường may chắc và phụ kiện bền lúc nào cũng phát huy giá trị trong những chuyến đi bận rộn.",
     },
     {
-      en: "Zooming in on the starlight projection revealed a neat surprise:",
-      vi: "Phóng to hình chiếu ánh sao liền để lộ một điều bất ngờ thú vị:",
+      en: "Comparing the size against their everyday essentials, they murmured:",
+      vi: "Ướm kích cỡ túi với những món đồ mang hằng ngày, họ khẽ nói:",
     },
     {
-      en: "Right on schedule, the automated assistant chimed in politely:",
-      vi: "Đúng giờ từng giây, trợ lý tự động lịch sự lên tiếng:",
+      en: "Once every cable and notebook had its own pocket, everything clicked:",
+      vi: "Khi từng sợi cáp và cuốn sổ đều có ngăn riêng, mọi thứ khớp đâu vào đấy:",
     },
     {
-      en: "Between you and me, the latest firmware update changed everything.",
-      vi: "Nói nhỏ nhé, bản cập nhật phần mềm mới nhất đã thay đổi tất cả luôn.",
+      en: "Swinging the bag over one shoulder with ease, they laughed:",
+      vi: "Khoác nhẹ chiếc túi lên vai một cách thoải mái, họ bật cười:",
     },
     {
-      en: "Leaning back against the panoramic glass, they reflected aloud:",
-      vi: "Tựa lưng vào ô kính toàn cảnh, họ cất tiếng suy ngẫm:",
+      en: "Before heading out the door, one quick bag check made all the difference:",
+      vi: "Trước khi bước ra khỏi nhà, một lượt kiểm tra túi thật nhanh đã tạo nên khác biệt:",
     },
     {
-      en: "Wait until you see what the quantum tracker picked up next:",
-      vi: "Đợi xem bộ dò lượng tử vừa bắt được tín hiệu gì tiếp theo này:",
+      en: "Look how clean and structured that silhouette stays even when full:",
+      vi: "Nhìn phom túi vẫn đứng dáng gọn gàng ngay cả lúc đựng đầy đồ xem:",
     },
     {
-      en: "Every flashing gauge settled calmly into green as they said:",
-      vi: "Mọi đồng hồ nhấp nháy đều chuyển êm sang đèn xanh khi họ nói:",
+      en: "Zipping the final latch shut, they summed up the whole trip:",
+      vi: "Đóng nốt chốt khóa cuối cùng, họ tóm gọn cả chuyến đi:",
+    },
+  ],
+  "Bath Fixtures": [
+    {
+      en: "Turning the chrome faucet handle to test the flow, they remarked:",
+      vi: "Mở tay gạt vòi nước mạ crôm để thử dòng chảy, họ nhận xét:",
     },
     {
-      en: "Sure, the gadget looked futuristic, yet the lesson was timeless.",
-      vi: "Đúng là món thiết bị trông đậm chất tương lai, nhưng bài học thì vượt thời gian.",
+      en: "Wiping a drop of water off the porcelain edge, someone pointed out:",
+      vi: "Lau giọt nước vương trên mép sứ, một người liền chỉ ra:",
     },
     {
-      en: "Recording a quick voice memo for the mission log, they noted:",
-      vi: "Thu nhanh một đoạn ghi âm vào nhật ký hành trình, họ ghi chú:",
+      en: "One small bathroom upgrade can make every morning routine feel calmer.",
+      vi: "Chỉ một nâng cấp nhỏ trong phòng tắm cũng đủ khiến mỗi buổi sáng thêm thư thái.",
     },
     {
-      en: "Hold tight—the gravity stabilizer is about to recalibrate!",
-      vi: "Bám chắc nhé — bộ ổn định trọng lực sắp hiệu chỉnh lại rồi đấy!",
+      en: "Checking the water pressure and drain speed together, they added:",
+      vi: "Kiểm tra cùng lúc áp lực nước và tốc độ thoát sàn, họ nói thêm:",
     },
     {
-      en: "Looking out across the glowing skyline, they couldn't help saying:",
-      vi: "Nhìn ra đường chân trời rực sáng, họ không kìm được mà thốt lên:",
+      en: "Nothing ruins a quiet evening faster than a leaky tap or foggy mirror!",
+      vi: "Chẳng gì làm cụt hứng buổi tối yên bình nhanh bằng chiếc vòi rò nước hay tấm gương mờ hơi!",
     },
     {
-      en: "Sometimes the smartest algorithm still needs a spark of human curiosity.",
-      vi: "Đôi khi thuật toán thông minh nhất vẫn cần một tia tò mò của con người.",
+      en: "Stepping back to check the mirror alignment above the sink, they noted:",
+      vi: "Lùi lại ngắm độ cân đối của tấm gương phía trên chậu rửa, họ ghi chú:",
     },
     {
-      en: "Before powering down the console for the night, one note stood out:",
-      vi: "Trước khi tắt bảng điều khiển đi ngủ, có một dòng ghi chú thật nổi bật:",
+      en: "Wait until you feel how smooth and steady the hot water runs now:",
+      vi: "Đợi thử cảm giác dòng nước ấm giờ chảy êm và đều cỡ nào nhé:",
+    },
+    {
+      en: "Inspecting the seal underneath the basin with a flashlight, they observed:",
+      vi: "Soi đèn kiểm tra khớp nối bên dưới gầm chậu rửa, họ nhận thấy:",
+    },
+    {
+      en: "Fresh towels and shiny fixtures instantly give a bathroom that spa feel.",
+      vi: "Khăn sạch thơm và thiết bị sáng bóng lập tức mang lại cho phòng tắm cảm giác như spa.",
+    },
+    {
+      en: "Lining up the soap dispenser neatly beside the basin, they smiled:",
+      vi: "Đặt ngay ngắn chai xà phòng cạnh lòng chậu rửa, họ mỉm cười:",
+    },
+    {
+      en: "Adjusting the showerhead angle by just a notch, they commented:",
+      vi: "Chỉnh góc bát sen nghiêng thêm đúng một nấc, họ bình luận:",
+    },
+    {
+      en: "Good plumbing is the kind you never have to worry about twice.",
+      vi: "Hệ thống ống nước tốt là thứ bạn chẳng bao giờ phải lo sửa tới lần thứ hai.",
+    },
+    {
+      en: "Testing the flush button and listening closely, they said:",
+      vi: "Nhấn thử nút xả rồi lắng nghe thật kỹ, họ nói:",
+    },
+    {
+      en: "Once the clutter was cleared off the vanity counter, one thought stood out:",
+      vi: "Khi đồ đạc lộn xộn trên mặt bàn rửa đã dọn sạch, một ý nghĩ hiện lên rõ rệt:",
+    },
+    {
+      en: "Hanging a fresh towel neatly over the chrome rail, they chuckled:",
+      vi: "Vắt ngay ngắn chiếc khăn mới lên thanh treo mạ crôm, họ bật cười:",
+    },
+    {
+      en: "Even a compact bathroom feels luxurious when every fixture works smoothly:",
+      vi: "Ngay cả phòng tắm nhỏ gọn cũng thấy sang trọng khi mọi thiết bị đều vận hành trơn tru:",
+    },
+    {
+      en: "Giving the glass door one quick pass with the squeegee, they observed:",
+      vi: "Gạt nhanh vách kính một lượt cho trong veo, họ nhận xét:",
+    },
+    {
+      en: "Before closing the bathroom door behind them, they summed it up:",
+      vi: "Trước khi khép cửa phòng tắm lại, họ chốt một câu:",
     },
   ],
 };

@@ -10,6 +10,7 @@ import {
   EyeOff,
   Library,
   PenTool,
+  Pin,
   RefreshCw,
   Search,
   Shuffle,
@@ -19,11 +20,12 @@ import {
 } from 'lucide-react';
 import type { Accent, VocabItem } from '../../types';
 import {
-  STORY_GENRES,
-  STORY_GENRE_COUNTS,
   STORY_TEMPLATES,
-  type StoryGenreId,
+  STORY_TOPICS,
+  STORY_TOPIC_COUNTS,
+  matchStoryTopic,
   type StoryTemplate,
+  type StoryTopicId,
 } from '../../data/storyTemplates';
 import { speakParagraphQueue, speakText, stopSpeaking } from '../../utils/speech';
 import {
@@ -38,6 +40,7 @@ interface StoryWeaverGameProps {
   learnedIds: Set<string>;
   onToggleLearned: (id: string) => void;
   accent: Accent;
+  selectedTopic?: string;
   onEarnXp: (amount: number, combo: number) => void;
 }
 
@@ -53,7 +56,7 @@ interface StoryBeat {
   matchedToken: string;
 }
 
-const STORY_READ_LOG_KEY = 'vocabStudio:storyReadLog:v1';
+const STORY_READ_LOG_KEY = 'vocabStudio:storyReadLog:v2';
 
 function loadReadLog(): Record<string, number> {
   try {
@@ -88,8 +91,10 @@ function shuffle<T>(arr: T[]): T[] {
 }
 
 function buildNaturalSentenceForWord(item: VocabItem): { sentenceEn: string; matchedToken: string } {
-  const word = item.word.trim();
-  const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const rawWord = item.word.trim();
+  // Strip parenthetical alias like "Cooking oil (Vegetable oil)" -> "Cooking oil"
+  const primaryWord = rawWord.replace(/\s*\([^)]*\)\s*/g, ' ').trim() || rawWord;
+  const escaped = primaryWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const rx = new RegExp(`\\b(${escaped}[a-z]*)\\b`, 'i');
 
   const candidates = [
@@ -98,9 +103,9 @@ function buildNaturalSentenceForWord(item: VocabItem): { sentenceEn: string; mat
   ];
 
   for (const cand of candidates) {
-    const clean = cand.trim();
+    const clean = cand.trim().replace(/^\d+\.\s*/, '');
     const m = clean.match(rx);
-    if (m && clean.length >= 16 && clean.length <= 210) {
+    if (m && clean.length >= 14 && clean.length <= 230) {
       return { sentenceEn: clean, matchedToken: m[1] };
     }
   }
@@ -108,25 +113,25 @@ function buildNaturalSentenceForWord(item: VocabItem): { sentenceEn: string; mat
   const pos = (item.partOfSpeech || '').toLowerCase();
   if (pos.includes('adj')) {
     return {
-      sentenceEn: `Looking back, the whole situation felt genuinely ${word} in ways nobody expected.`,
-      matchedToken: word,
+      sentenceEn: `Looking back, the whole situation felt genuinely ${primaryWord} in ways nobody expected.`,
+      matchedToken: primaryWord,
     };
   }
   if (pos.includes('adv')) {
     return {
-      sentenceEn: `Everything unfolded ${word}, leaving everyone completely surprised.`,
-      matchedToken: word,
+      sentenceEn: `Everything unfolded ${primaryWord}, leaving everyone completely surprised.`,
+      matchedToken: primaryWord,
     };
   }
   if (pos.includes('verb') || pos === 'v' || pos === 'v.') {
     return {
-      sentenceEn: `We realized we really needed to ${word} before things got out of hand.`,
-      matchedToken: word,
+      sentenceEn: `We realized we really needed to ${primaryWord} before things got out of hand.`,
+      matchedToken: primaryWord,
     };
   }
   return {
-    sentenceEn: `The word "${word}" sums up that exact moment better than anything else.`,
-    matchedToken: word,
+    sentenceEn: `Right in front of us was the ${primaryWord}, exactly what we needed at that moment.`,
+    matchedToken: primaryWord,
   };
 }
 
@@ -135,11 +140,58 @@ export function StoryWeaverGame({
   learnedIds,
   onToggleLearned,
   accent,
+  selectedTopic,
   onEarnXp,
 }: StoryWeaverGameProps) {
-  const [genreFilter, setGenreFilter] = useState<'all' | StoryGenreId>('all');
+  // Detect whether the user explicitly selected a Comprehensible Input topic (or all active items belong to 1 matching topic)
+  const lockedTopic = useMemo<StoryTopicId | null>(() => {
+    const direct = matchStoryTopic(selectedTopic);
+    if (direct) return direct;
+    const distinctTopics = new Set<StoryTopicId>();
+    for (const it of items) {
+      const m = matchStoryTopic(it.section);
+      if (m) distinctTopics.add(m);
+    }
+    return distinctTopics.size === 1 ? Array.from(distinctTopics)[0] : null;
+  }, [selectedTopic, items]);
+
+  // Topics actually present in current items (if viewing all of Comprehensible Input)
+  const availableItemTopics = useMemo(() => {
+    const set = new Set<StoryTopicId>();
+    for (const it of items) {
+      const m = matchStoryTopic(it.section);
+      if (m) set.add(m);
+    }
+    return set;
+  }, [items]);
+
+  const [manualTopicFilter, setManualTopicFilter] = useState<'all' | StoryTopicId>(
+    () => lockedTopic || 'all'
+  );
+
+  // Sync filter whenever lockedTopic changes (e.g. user clicks Seasoning -> Kitchen Appliances in top ribbon)
+  useEffect(() => {
+    if (lockedTopic) {
+      setManualTopicFilter(lockedTopic);
+    } else {
+      setManualTopicFilter('all');
+    }
+  }, [lockedTopic]);
+
+  const effectiveTopicFilter: 'all' | StoryTopicId = lockedTopic || manualTopicFilter;
+
+  const storiesInTopic = useMemo(() => {
+    if (effectiveTopicFilter === 'all') {
+      if (availableItemTopics.size > 0) {
+        return STORY_TEMPLATES.filter((s) => availableItemTopics.has(s.topic));
+      }
+      return STORY_TEMPLATES;
+    }
+    return STORY_TEMPLATES.filter((s) => s.topic === effectiveTopicFilter);
+  }, [effectiveTopicFilter, availableItemTopics]);
+
   const [selectedStoryId, setSelectedStoryId] = useState<string>(
-    () => STORY_TEMPLATES[0]?.id || 'st-001'
+    () => storiesInTopic[0]?.id || STORY_TEMPLATES[0].id
   );
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pickerSearch, setPickerSearch] = useState('');
@@ -154,34 +206,36 @@ export function StoryWeaverGame({
   const [wordSeed, setWordSeed] = useState(0);
   const [speakingBeatId, setSpeakingBeatId] = useState<string | null>(null);
 
-  // Cloze interactive state
+  // Cloze state
   const [activeBlankIdx, setActiveBlankIdx] = useState<number>(0);
   const [filledMap, setFilledMap] = useState<Record<number, string>>({});
   const [wrongBlankIdx, setWrongBlankIdx] = useState<number | null>(null);
   const [clozeShowHint, setClozeShowHint] = useState(true);
   const [clozeWon, setClozeWon] = useState(false);
 
-  const storiesInGenre = useMemo(() => {
-    if (genreFilter === 'all') return STORY_TEMPLATES;
-    return STORY_TEMPLATES.filter((s) => s.genre === genreFilter);
-  }, [genreFilter]);
-
   const activeStory: StoryTemplate = useMemo(() => {
     return (
-      storiesInGenre.find((s) => s.id === selectedStoryId) ||
-      storiesInGenre[0] ||
+      storiesInTopic.find((s) => s.id === selectedStoryId) ||
+      storiesInTopic[0] ||
       STORY_TEMPLATES[0]
     );
-  }, [storiesInGenre, selectedStoryId]);
+  }, [storiesInTopic, selectedStoryId]);
 
-  const activeGenreIdx = useMemo(
-    () => Math.max(0, storiesInGenre.findIndex((s) => s.id === activeStory.id)),
-    [storiesInGenre, activeStory.id]
+  const activeTopicIdx = useMemo(
+    () => Math.max(0, storiesInTopic.findIndex((s) => s.id === activeStory.id)),
+    [storiesInTopic, activeStory.id]
   );
+
+  // Keep selectedStoryId synced inside the active topic list
+  useEffect(() => {
+    if (!storiesInTopic.some((s) => s.id === selectedStoryId) && storiesInTopic[0]) {
+      setSelectedStoryId(storiesInTopic[0].id);
+    }
+  }, [storiesInTopic, selectedStoryId]);
 
   const pickerFiltered = useMemo(() => {
     const q = pickerSearch.trim().toLowerCase();
-    return storiesInGenre.filter((st) => {
+    return storiesInTopic.filter((st) => {
       const isRead = (readLog[st.id] || 0) > 0;
       if (pickerReadFilter === 'read' && !isRead) return false;
       if (pickerReadFilter === 'unread' && isRead) return false;
@@ -190,33 +244,41 @@ export function StoryWeaverGame({
         st.titleEn.toLowerCase().includes(q) ||
         st.titleVi.toLowerCase().includes(q) ||
         String(st.number).includes(q) ||
+        st.topic.toLowerCase().includes(q) ||
         st.introVi.toLowerCase().includes(q)
       );
     });
-  }, [storiesInGenre, pickerSearch, pickerReadFilter, readLog]);
+  }, [storiesInTopic, pickerSearch, pickerReadFilter, readLog]);
 
-  const totalReadStories = useMemo(
-    () => STORY_TEMPLATES.filter((s) => (readLog[s.id] || 0) > 0).length,
-    [readLog]
+  const totalReadInScope = useMemo(
+    () => storiesInTopic.filter((s) => (readLog[s.id] || 0) > 0).length,
+    [storiesInTopic, readLog]
   );
 
+  // CRITICAL: Always weave words belonging to `activeStory.topic` whenever available so words & story ALWAYS match 100%!
   const episodeWords = useMemo(() => {
-    const valid = items.filter((it) => it.word.trim() && it.meaning.trim());
-    if (valid.length === 0) return [];
-    const targetCount = Math.min(wordsPerStory, valid.length);
+    const allValid = items.filter((it) => it.word.trim() && it.meaning.trim());
+    if (allValid.length === 0) return [];
+
+    const sameTopicWords = allValid.filter(
+      (it) => matchStoryTopic(it.section) === activeStory.topic
+    );
+    const pool = sameTopicWords.length >= 3 ? sameTopicWords : allValid;
+
+    const targetCount = Math.min(wordsPerStory, pool.length);
     if (!prioritizeUnlearned) {
-      return shuffle(valid).slice(0, targetCount);
+      return shuffle(pool).slice(0, targetCount);
     }
-    const unlearned = shuffle(valid.filter((it) => !learnedIds.has(it.id)));
-    const learned = shuffle(valid.filter((it) => learnedIds.has(it.id)));
+    const unlearned = shuffle(pool.filter((it) => !learnedIds.has(it.id)));
+    const learned = shuffle(pool.filter((it) => learnedIds.has(it.id)));
     return [...unlearned, ...learned].slice(0, targetCount);
-  }, [items, prioritizeUnlearned, wordSeed, wordsPerStory, activeStory.id]);
+  }, [items, activeStory.topic, activeStory.id, prioritizeUnlearned, wordSeed, wordsPerStory]);
 
   const beats = useMemo<StoryBeat[]>(() => {
     return episodeWords.map((item, idx) => {
       const bridge = activeStory.bridges[idx % activeStory.bridges.length] || {
-        en: 'And then something memorable happened:',
-        vi: 'Và rồi có một chuyện đáng nhớ xảy ra:',
+        en: 'And right at that moment:',
+        vi: 'Và đúng ngay khoảnh khắc đó:',
       };
       const speaker = activeStory.speakers[idx % activeStory.speakers.length] || 'Alex';
       const { sentenceEn, matchedToken } = buildNaturalSentenceForWord(item);
@@ -261,20 +323,20 @@ export function StoryWeaverGame({
   );
 
   const handlePrevStory = () => {
-    if (storiesInGenre.length <= 1) return;
-    const prevIdx = activeGenreIdx > 0 ? activeGenreIdx - 1 : storiesInGenre.length - 1;
-    setSelectedStoryId(storiesInGenre[prevIdx].id);
+    if (storiesInTopic.length <= 1) return;
+    const prevIdx = activeTopicIdx > 0 ? activeTopicIdx - 1 : storiesInTopic.length - 1;
+    setSelectedStoryId(storiesInTopic[prevIdx].id);
   };
 
   const handleNextStory = () => {
-    if (storiesInGenre.length <= 1) return;
-    const nextIdx = (activeGenreIdx + 1) % storiesInGenre.length;
-    setSelectedStoryId(storiesInGenre[nextIdx].id);
+    if (storiesInTopic.length <= 1) return;
+    const nextIdx = (activeTopicIdx + 1) % storiesInTopic.length;
+    setSelectedStoryId(storiesInTopic[nextIdx].id);
   };
 
   const handleRandomStory = () => {
-    const unread = storiesInGenre.filter((s) => !(readLog[s.id] > 0) && s.id !== activeStory.id);
-    const pool = unread.length > 0 ? unread : storiesInGenre.filter((s) => s.id !== activeStory.id);
+    const unread = storiesInTopic.filter((s) => !(readLog[s.id] > 0) && s.id !== activeStory.id);
+    const pool = unread.length > 0 ? unread : storiesInTopic.filter((s) => s.id !== activeStory.id);
     if (pool.length === 0) return;
     const pick = pool[Math.floor(Math.random() * pool.length)];
     setSelectedStoryId(pick.id);
@@ -367,10 +429,10 @@ export function StoryWeaverGame({
               isFilled
                 ? 'border-emerald-500 bg-emerald-100 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200'
                 : isWrong
-                  ? 'animate-pulse border-rose-500 bg-rose-100 text-rose-800'
+                  ? 'animate-pulse border-rose-500 bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-200'
                   : isCurrent
                     ? 'border-indigo-500 bg-indigo-100 text-indigo-900 ring-2 ring-indigo-500/30 dark:bg-indigo-950 dark:text-indigo-200'
-                    : 'border-dashed border-slate-300 bg-slate-100 text-slate-500 hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-800'
+                    : 'border-dashed border-slate-300 bg-slate-100 text-slate-500 hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
             }`}
           >
             {isFilled ? (
@@ -400,7 +462,7 @@ export function StoryWeaverGame({
           title="Chạm để nghe phát âm"
           className="group mx-0.5 inline align-baseline"
         >
-          <ruby className="rounded-md bg-amber-100/90 px-1.5 py-0.5 font-black text-amber-950 underline decoration-amber-400 decoration-2 underline-offset-2 transition hover:bg-amber-200 dark:hover:bg-amber-900/60 dark:bg-amber-950/80 dark:text-amber-200">
+          <ruby className="rounded-md bg-amber-100/90 px-1.5 py-0.5 font-black text-amber-950 underline decoration-amber-400 decoration-2 underline-offset-2 transition hover:bg-amber-200 dark:bg-amber-950/80 dark:text-amber-200 dark:hover:bg-amber-900/70">
             {matched}
             {glossStage !== 'off' && (
               <rt
@@ -420,71 +482,91 @@ export function StoryWeaverGame({
 
   if (items.length < 3) {
     return (
-      <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-900">
+      <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
         Cần tối thiểu <strong>3 từ</strong> trong bộ từ hiện tại để tạo truyện ngắn cài từ.
       </div>
     );
   }
 
   const activeReadCount = readLog[activeStory.id] || 0;
-  const activeGenreMeta = STORY_GENRES.find((g) => g.id === activeStory.genre);
+  const activeTopicMeta = STORY_TOPICS.find((t) => t.id === activeStory.topic);
+  const topicsToShow =
+    availableItemTopics.size > 0
+      ? STORY_TOPICS.filter((t) => availableItemTopics.has(t.id))
+      : STORY_TOPICS;
 
   return (
     <div className="space-y-4" style={{ overflowAnchor: 'none' }}>
-      {/* 300-Story Library Header, Genre Filter & Collapsible Picker */}
+      {/* Topic-Locked Banner OR 14-Topic Selector + Collapsible Picker */}
       <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-        {/* Genre Chips */}
-        <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1">
-          <button
-            type="button"
-            onClick={() => setGenreFilter('all')}
-            className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-xs font-extrabold whitespace-nowrap transition ${
-              genreFilter === 'all'
-                ? 'bg-slate-900 text-white shadow-2xs dark:bg-white dark:text-slate-900'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
-            }`}
-          >
-            📚 Tất cả ({STORY_TEMPLATES.length})
-          </button>
-          {STORY_GENRES.map((g) => (
+        {lockedTopic && activeTopicMeta ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
+            <div className="inline-flex items-center gap-2 rounded-xl bg-amber-50 px-3 py-1.5 text-xs font-extrabold text-amber-900 ring-1 ring-amber-200 dark:bg-amber-950/40 dark:text-amber-200 dark:ring-amber-900">
+              <Pin className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+              <span>
+                Đang lọc đúng chủ đề:{' '}
+                <strong>
+                  {activeTopicMeta.emoji} {activeTopicMeta.id} ({activeTopicMeta.labelVi})
+                </strong>
+              </span>
+            </div>
+            <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+              {storiesInTopic.length} mẫu truyện chuyên biệt · Đã đọc {totalReadInScope}/{storiesInTopic.length}
+            </span>
+          </div>
+        ) : (
+          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1">
             <button
-              key={g.id}
               type="button"
-              onClick={() => {
-                setGenreFilter(g.id);
-                const firstInGenre = STORY_TEMPLATES.find((s) => s.genre === g.id);
-                if (firstInGenre && activeStory.genre !== g.id) {
-                  setSelectedStoryId(firstInGenre.id);
-                }
-              }}
-              className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap transition ${
-                genreFilter === g.id
-                  ? 'bg-amber-500 text-white shadow-2xs'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
+              onClick={() => setManualTopicFilter('all')}
+              className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-xs font-extrabold whitespace-nowrap transition ${
+                manualTopicFilter === 'all'
+                  ? 'bg-slate-900 text-white shadow-2xs dark:bg-white dark:text-slate-900'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
               }`}
             >
-              <span>{g.emoji}</span>
-              <span>{g.label}</span>
-              <span className="opacity-75">({STORY_GENRE_COUNTS[g.id] || 0})</span>
+              📚 Tất cả ({STORY_TEMPLATES.length})
             </button>
-          ))}
-        </div>
+            {topicsToShow.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => {
+                  setManualTopicFilter(t.id);
+                  const first = STORY_TEMPLATES.find((s) => s.topic === t.id);
+                  if (first) setSelectedStoryId(first.id);
+                }}
+                className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap transition ${
+                  manualTopicFilter === t.id
+                    ? 'bg-amber-500 text-white shadow-2xs'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+                }`}
+              >
+                <span>{t.emoji}</span>
+                <span>{t.shortLabel}</span>
+                <span className="opacity-75">({STORY_TOPIC_COUNTS[t.id] || 0})</span>
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* Active Story Selector Bar */}
         <div className="mt-2.5 flex flex-col gap-2 border-t border-slate-100 pt-2.5 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
           <button
             type="button"
             onClick={() => setPickerOpen((o) => !o)}
-            className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-left transition hover:border-amber-400 hover:bg-amber-50/40 dark:hover:bg-amber-950/60 dark:border-slate-700 dark:bg-slate-800/50"
+            className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-left transition hover:border-amber-400 hover:bg-amber-50/40 dark:border-slate-700 dark:bg-slate-800/50 dark:hover:bg-amber-950/40"
           >
             <span className="text-xl">{activeStory.emoji}</span>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-extrabold">
                 <span className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-                  Truyện #{activeStory.number}/{STORY_TEMPLATES.length}
+                  Truyện {activeTopicIdx + 1}/{storiesInTopic.length}
                 </span>
-                {activeGenreMeta && (
-                  <span className="text-slate-500 dark:text-slate-400">{activeGenreMeta.label}</span>
+                {activeTopicMeta && (
+                  <span className="text-slate-500 dark:text-slate-400">
+                    {activeTopicMeta.emoji} {activeTopicMeta.shortLabel}
+                  </span>
                 )}
                 {activeReadCount > 0 && (
                   <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
@@ -493,7 +575,10 @@ export function StoryWeaverGame({
                 )}
               </div>
               <p className="mt-0.5 truncate text-xs font-black text-slate-900 dark:text-white">
-                {activeStory.titleEn} — <span className="font-semibold text-slate-500 dark:text-slate-400">{activeStory.titleVi}</span>
+                {activeStory.titleEn} —{' '}
+                <span className="font-semibold text-slate-500 dark:text-slate-400">
+                  {activeStory.titleVi}
+                </span>
               </p>
             </div>
             {pickerOpen ? (
@@ -507,7 +592,7 @@ export function StoryWeaverGame({
             <button
               type="button"
               onClick={handlePrevStory}
-              className="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+              className="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
               title="Truyện trước"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -515,7 +600,7 @@ export function StoryWeaverGame({
             <button
               type="button"
               onClick={handleNextStory}
-              className="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+              className="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
               title="Truyện tiếp theo"
             >
               <ChevronRight className="h-4 w-4" />
@@ -530,14 +615,14 @@ export function StoryWeaverGame({
             <button
               type="button"
               onClick={() => setPickerOpen((o) => !o)}
-              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-xs font-extrabold text-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-xs font-extrabold text-slate-700 hover:bg-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             >
-              <Library className="h-3.5 w-3.5" /> Kho 300 ({totalReadStories} ✓)
+              <Library className="h-3.5 w-3.5" /> Chọn truyện ({storiesInTopic.length})
             </button>
           </div>
         </div>
 
-        {/* Collapsible 300-Story Picker Drawer */}
+        {/* Collapsible Story Picker Drawer */}
         {pickerOpen && (
           <div className="mt-3 space-y-2.5 border-t border-slate-100 pt-3 dark:border-slate-800">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -547,14 +632,14 @@ export function StoryWeaverGame({
                   type="text"
                   value={pickerSearch}
                   onChange={(e) => setPickerSearch(e.target.value)}
-                  placeholder="Tìm theo tên truyện (Anh/Việt) hoặc số thứ tự (#1..#300)..."
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-3 pl-9 text-base outline-none focus:border-amber-500 focus:bg-white dark:focus:bg-slate-900 sm:text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  placeholder="Tìm tên truyện (Anh/Việt) trong chủ đề đang xem..."
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-3 pl-9 text-base outline-none focus:border-amber-500 focus:bg-white sm:text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-400 dark:focus:bg-slate-900"
                 />
               </div>
               <div className="flex items-center gap-1">
                 {(
                   [
-                    { id: 'all', label: `Tất cả (${storiesInGenre.length})` },
+                    { id: 'all', label: `Tất cả (${storiesInTopic.length})` },
                     { id: 'unread', label: 'Chưa đọc' },
                     { id: 'read', label: 'Đã đọc ✓' },
                   ] as const
@@ -566,7 +651,7 @@ export function StoryWeaverGame({
                     className={`rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
                       pickerReadFilter === f.id
                         ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                        : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
                     }`}
                   >
                     {f.label}
@@ -581,7 +666,7 @@ export function StoryWeaverGame({
               </p>
             ) : (
               <div className="grid max-h-[300px] grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3">
-                {pickerFiltered.map((st) => {
+                {pickerFiltered.map((st, idx) => {
                   const isSel = st.id === activeStory.id;
                   const reads = readLog[st.id] || 0;
                   return (
@@ -595,14 +680,14 @@ export function StoryWeaverGame({
                       className={`flex items-start gap-2.5 rounded-xl border p-2.5 text-left transition ${
                         isSel
                           ? 'border-amber-500 bg-amber-50/80 ring-2 ring-amber-500/20 dark:border-amber-400 dark:bg-amber-950/40'
-                          : 'border-slate-200 bg-white hover:border-amber-300 hover:bg-amber-50/30 dark:hover:bg-amber-950/60 dark:border-slate-800 dark:bg-slate-900'
+                          : 'border-slate-200 bg-white hover:border-amber-300 hover:bg-amber-50/30 dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-amber-950/40'
                       }`}
                     >
                       <span className="mt-0.5 text-lg">{st.emoji}</span>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-1">
                           <span className="text-[10px] font-extrabold text-slate-400">
-                            #{st.number}
+                            #{idx + 1} · {st.topic}
                           </span>
                           {reads > 0 && (
                             <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[9px] font-extrabold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
@@ -656,14 +741,14 @@ export function StoryWeaverGame({
             <button
               type="button"
               onClick={() => setWordsPerStory((n) => (n === 6 ? 8 : 6))}
-              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-bold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             >
               Cài {wordsPerStory} từ
             </button>
             <button
               type="button"
               onClick={() => setWordSeed((s) => s + 1)}
-              className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 font-bold text-indigo-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 dark:border-indigo-900 dark:bg-indigo-950/60 dark:text-indigo-300"
+              className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 font-bold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-900 dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:bg-indigo-900/60"
             >
               <RefreshCw className="h-3 w-3" /> Đổi từ cài
             </button>
@@ -674,7 +759,7 @@ export function StoryWeaverGame({
                   onClick={() =>
                     setGlossStage((s) => (s === 'show' ? 'blur' : s === 'blur' ? 'off' : 'show'))
                   }
-                  className="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 font-bold text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300"
+                  className="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 font-bold text-amber-800 hover:bg-amber-100 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-900/50"
                 >
                   {glossStage === 'off' ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                   Word Wise: {glossStage === 'show' ? 'Hiện' : glossStage === 'blur' ? 'Mờ' : 'Tắt'}
@@ -682,7 +767,7 @@ export function StoryWeaverGame({
                 <button
                   type="button"
                   onClick={() => setShowViSubtitles((v) => !v)}
-                  className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-bold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                  className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-bold text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
                 >
                   {showViSubtitles ? '🇻🇳 Phụ đề' : 'Ẩn phụ đề'}
                 </button>
@@ -691,7 +776,7 @@ export function StoryWeaverGame({
               <button
                 type="button"
                 onClick={() => setClozeShowHint((v) => !v)}
-                className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 font-bold text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300"
+                className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 font-bold text-amber-800 hover:bg-amber-100 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-900/50"
               >
                 {clozeShowHint ? '💡 Gợi ý nghĩa' : 'Ẩn gợi ý'}
               </button>
@@ -702,7 +787,7 @@ export function StoryWeaverGame({
                 setPrioritizeUnlearned((v) => !v);
                 setWordSeed((s) => s + 1);
               }}
-              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-bold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-bold text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
             >
               {prioritizeUnlearned ? '🎯 Từ chưa thuộc' : '🎲 Ngẫu nhiên'}
             </button>
@@ -718,11 +803,12 @@ export function StoryWeaverGame({
             <div className="flex items-center gap-2">
               <span className="text-xl">{activeStory.emoji}</span>
               <h3 className="text-base font-black text-slate-900 sm:text-lg dark:text-white">
-                #{activeStory.number}. {activeStory.titleEn}
+                {activeStory.titleEn}
               </h3>
             </div>
             <p className="mt-0.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
-              {activeStory.titleVi} · Cài sẵn <strong>{beats.length} từ vựng</strong> đang học
+              {activeStory.titleVi} · Chủ đề <strong>{activeStory.topic}</strong> · Cài sẵn{' '}
+              <strong>{beats.length} từ vựng</strong>
             </p>
           </div>
 
@@ -750,7 +836,7 @@ export function StoryWeaverGame({
               <button
                 type="button"
                 onClick={handleMarkRepeatRead}
-                className="inline-flex items-center gap-1 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-extrabold text-emerald-700 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
+                className="inline-flex items-center gap-1 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-extrabold text-emerald-700 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
               >
                 <Sparkles className="h-3.5 w-3.5" /> Đọc xong lần #{activeReadCount + 1} (+15 XP)
               </button>
@@ -767,7 +853,7 @@ export function StoryWeaverGame({
                   ? '🎉 Bạn đã hoàn thiện trọn vẹn tập truyện này!'
                   : `Chọn từ phù hợp cho ô trống #${activeBlankIdx + 1}:`}
               </span>
-              <span className="font-bold text-slate-500">
+              <span className="font-bold text-slate-500 dark:text-slate-400">
                 {Object.keys(filledMap).length}/{beats.length} ô
               </span>
             </div>
@@ -786,8 +872,8 @@ export function StoryWeaverGame({
                     }}
                     className={`rounded-xl border-2 px-3 py-1.5 text-xs font-extrabold transition active:scale-95 ${
                       alreadyUsed
-                        ? 'border-emerald-200 bg-emerald-50 text-emerald-600 line-through opacity-50 dark:border-emerald-900 dark:bg-emerald-950/30'
-                        : 'border-indigo-200 bg-white text-slate-900 shadow-2xs hover:border-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 dark:border-indigo-800 dark:bg-slate-900 dark:text-white'
+                        ? 'border-emerald-200 bg-emerald-50 text-emerald-600 line-through opacity-50 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-400'
+                        : 'border-indigo-200 bg-white text-slate-900 shadow-2xs hover:border-indigo-500 hover:bg-indigo-50 dark:border-indigo-800 dark:bg-slate-900 dark:text-white dark:hover:bg-indigo-950/60'
                     }`}
                   >
                     {w.word}
@@ -804,7 +890,7 @@ export function StoryWeaverGame({
                     setActiveBlankIdx(0);
                     setClozeWon(false);
                   }}
-                  className="rounded-xl bg-white px-3 py-1.5 text-xs font-extrabold text-indigo-700 ring-1 ring-indigo-200 dark:bg-slate-900 dark:text-indigo-300"
+                  className="rounded-xl bg-white px-3 py-1.5 text-xs font-extrabold text-indigo-700 ring-1 ring-indigo-200 hover:bg-indigo-50 dark:bg-slate-900 dark:text-indigo-300 dark:ring-indigo-800 dark:hover:bg-indigo-950/60"
                 >
                   Làm lại tập này
                 </button>
@@ -857,7 +943,7 @@ export function StoryWeaverGame({
                   <button
                     type="button"
                     onClick={() => speakText(`${beat.bridgeEn} ${beat.sentenceEn}`, accent, 0.94)}
-                    className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-indigo-600 dark:hover:bg-slate-800"
+                    className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-indigo-600 dark:hover:bg-slate-800 dark:hover:text-indigo-300"
                     title="Nghe đoạn này"
                   >
                     <Volume2 className="h-3.5 w-3.5" />
@@ -902,14 +988,14 @@ export function StoryWeaverGame({
         <div className="mt-5 border-t border-slate-100 pt-4 dark:border-slate-800">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs font-extrabold text-slate-600 dark:text-slate-300">
-              Dàn từ vựng trong truyện #{activeStory.number} (chạm ✓ nếu đã nhớ sau khi đọc lặp lại):
+              Dàn từ vựng ({activeStory.topic}) trong tập này (chạm ✓ nếu đã nhớ sau khi đọc lặp lại):
             </p>
             <button
               type="button"
               onClick={handleNextStory}
               className="inline-flex items-center gap-1 text-xs font-extrabold text-amber-600 hover:underline dark:text-amber-400"
             >
-              Đọc truyện tiếp theo <ChevronRight className="h-3.5 w-3.5" />
+              Đọc truyện tiếp theo ({activeTopicMeta?.shortLabel}) <ChevronRight className="h-3.5 w-3.5" />
             </button>
           </div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -932,7 +1018,7 @@ export function StoryWeaverGame({
                     <button
                       type="button"
                       onClick={() => speakText(b.targetItem.word, accent)}
-                      className="rounded-lg bg-white p-1.5 text-slate-600 hover:text-indigo-600 dark:bg-slate-900 dark:text-slate-300"
+                      className="rounded-lg bg-white p-1.5 text-slate-600 hover:bg-slate-100 hover:text-indigo-600 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-indigo-300"
                     >
                       <Volume2 className="h-3.5 w-3.5" />
                     </button>
@@ -942,7 +1028,7 @@ export function StoryWeaverGame({
                       className={`inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold transition ${
                         isLearned
                           ? 'bg-emerald-600 text-white'
-                          : 'bg-white text-slate-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 hover:text-emerald-700 dark:hover:text-emerald-300 dark:bg-slate-900 dark:text-slate-300'
+                          : 'bg-white text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-emerald-950/60 dark:hover:text-emerald-300'
                       }`}
                     >
                       <Check className="h-3 w-3" /> {isLearned ? 'Đã thuộc' : 'Thuộc'}

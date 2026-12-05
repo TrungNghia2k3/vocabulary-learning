@@ -211,7 +211,7 @@ export function WordPuzzleGame({
     [accent, currentGuess, guesses, onEarnXp, streak, subMode, targetUpper, wordleStatus, wordleTarget]
   );
 
-  // Physical keyboard support for Wordle
+  // Physical keyboard support for Wordle (Enter #1 submits guess; Enter #2 advances to next word!)
   useEffect(() => {
     if (subMode !== 'wordle') return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -220,7 +220,11 @@ export function WordPuzzleGame({
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
       if (e.key === 'Enter') {
         e.preventDefault();
-        handleWordleKey('ENTER');
+        if (wordleStatus !== 'playing' && wordleTarget) {
+          startNewWordle(wordleTarget.id);
+        } else {
+          handleWordleKey('ENTER');
+        }
       } else if (e.key === 'Backspace') {
         e.preventDefault();
         handleWordleKey('BACK');
@@ -230,7 +234,7 @@ export function WordPuzzleGame({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [subMode, handleWordleKey]);
+  }, [subMode, handleWordleKey, wordleStatus, wordleTarget, startNewWordle]);
 
   const handleRevealOneLetter = () => {
     if (!wordleTarget || wordleStatus !== 'playing') return;
@@ -367,6 +371,49 @@ export function WordPuzzleGame({
       onEarnXp(15, streak);
     }
   };
+
+  // Physical keyboard support for Scramble (type matching tiles, Backspace to undo, Enter to advance when solved!)
+  useEffect(() => {
+    if (subMode !== 'scramble' || !scrambleTarget) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (scrambleStatus === 'won') {
+          startNewScramble(scrambleTarget.id);
+        }
+        return;
+      }
+      if (scrambleStatus === 'won') return;
+      if (e.key === 'Backspace') {
+        e.preventDefault();
+        const last = scramblePicked[scramblePicked.length - 1];
+        if (last) handleRemoveScrambleTile(last.uid);
+        return;
+      }
+      if (/^[a-zA-Z]$/.test(e.key)) {
+        const ch = e.key.toLowerCase();
+        const matchTile = scrambleBank.find(
+          (t) => !t.used && t.text.toLowerCase() === ch
+        );
+        if (matchTile) {
+          e.preventDefault();
+          handlePickScrambleTile(matchTile.uid);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [
+    subMode,
+    scrambleTarget,
+    scrambleStatus,
+    scramblePicked,
+    scrambleBank,
+    startNewScramble,
+  ]);
 
   return (
     <div className="space-y-4" style={{ overflowAnchor: 'none' }}>
@@ -585,7 +632,7 @@ export function WordPuzzleGame({
                       }}
                       className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-extrabold text-white hover:bg-indigo-700"
                     >
-                      Từ tiếp theo <ArrowRight className="h-3.5 w-3.5" />
+                      Từ tiếp theo (Enter) <ArrowRight className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 </div>
@@ -763,7 +810,7 @@ export function WordPuzzleGame({
                     }}
                     className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-1.5 text-xs font-extrabold text-white hover:bg-indigo-700"
                   >
-                    Từ tiếp theo <ArrowRight className="h-3.5 w-3.5" />
+                    Từ tiếp theo (Enter) <ArrowRight className="h-3.5 w-3.5" />
                   </button>
                 </>
               )}

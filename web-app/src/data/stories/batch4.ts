@@ -2,1109 +2,1217 @@ import type { RawStoryEntry, StoryBridge } from "./types";
 
 export const BATCH4_STORIES: RawStoryEntry[] = [
   // =========================================================================
-  // FOOD (30 stories)
+  // STORES / SHOPS (22 stories)
   // =========================================================================
   {
-    genre: "food",
-    emoji: "🍳",
-    titleEn: "Sunday Home Cook-Off",
-    titleVi: "Cuộc thi nấu ăn tại gia ngày Chủ nhật",
+    topic: "Stores / Shops",
+    emoji: "🛒",
+    titleEn: "Sunday Supermarket Sweep",
+    titleVi: "Chuyến Càn Quét Siêu Thị Ngày Chủ Nhật",
     speakers: ["Linh", "Minh"],
     introEn:
-      "Armed with matching aprons and a strict forty-minute timer, Linh and Minh turned their tiny kitchen into a friendly cooking arena. Every sizzle from the frying pan sparked playful trash talk and sudden bursts of inspiration.",
+      "Armed with a color-coded grocery list and three folded canvas totes, Linh and Minh rolled their cart into the buzzing neighborhood supermarket right as the doors opened. From the misty produce section to the crowded dairy aisle, they turned weekly stocking up into a cheerful race against the clock.",
     introVi:
-      "Với hai chiếc tạp dề giống nhau và đồng hồ bấm giờ bốn mươi phút nghiêm ngặt, Linh và Minh biến căn bếp nhỏ thành đấu trường nấu nướng vui nhộn. Mỗi tiếng xèo xèo trên chảo lại khơi mào những màn trêu chọc hào hứng và ý tưởng nêm nếm bất chợt.",
+      "Với danh sách đi chợ phân màu gọn gàng và ba chiếc túi vải gấp sẵn, Linh và Minh đẩy xe bước vào siêu thị khu phố nhộn nhịp ngay lúc vừa mở cửa. Từ quầy rau củ phun sương mát rượi đến dãy sữa đông đúc, cả hai biến buổi mua sắm tuần thành một cuộc đua vui vẻ với thời gian.",
     outroEn:
-      "In the end, they declared a tie and happily scraped both plates clean before tackling the mountain of dishes.",
+      "Rolling two packed bags out of the express lane before ten o'clock felt like winning a neighborhood gold medal.",
     outroVi:
-      "Cuối cùng cả hai tuyên bố hòa nhau và vét sạch cả hai đĩa thức ăn trước khi bắt tay xử lý núi chén bát.",
+      "Xách hai túi đồ căng đầy rời khỏi quầy thanh toán nhanh trước mười giờ sáng khiến cả hai thấy vui như vừa giành huy chương vàng.",
   },
   {
-    genre: "food",
-    emoji: "🍜",
-    titleEn: "The Hidden Alley Ramen Counter",
-    titleVi: "Quầy ramen giấu mình trong con hẻm nhỏ",
-    speakers: ["Kenji", "An"],
-    introEn:
-      "Down a lantern-lit alley barely wide enough for two umbrellas, Kenji and An squeezed onto wooden stools at an eight-seat ramen bar. Clouds of rich pork broth steam drifted over the counter as the chef timed each batch of noodles to the second.",
-    introVi:
-      "Đi sâu vào con hẻm treo đèn lồng chỉ vừa đủ hai chiếc ô tránh nhau, Kenji và An chen chân lên ghế gỗ ở quán ramen chỉ vỏn vẹn tám chỗ ngồi. Làn khói nghi ngút mùi nước dùng đậm đà lan tỏa khắp quầy trong lúc đầu bếp canh từng giây cho mẻ mì.",
-    outroEn:
-      "Warm from head to toe, they promised to keep the tiny shop their favorite rainy-night secret.",
-    outroVi:
-      "Ấm sực từ đầu đến chân, cả hai hẹn nhau giữ kín quán nhỏ này làm bí mật yêu thích cho những tối mưa.",
-  },
-  {
-    genre: "food",
-    emoji: "🍞",
-    titleEn: "First Sourdough Loaf From Scratch",
-    titleVi: "Ổ bánh mì men tự nhiên đầu tay",
-    speakers: ["Claire"],
-    introEn:
-      "After feeding a bubbling jar of starter for ten patient days, Claire finally slid her first scored dough ball into a piping-hot Dutch oven. She spent the next half hour peeking through the oven glass as the kitchen filled with a toasted, tangy aroma.",
-    introVi:
-      "Sau mười ngày kiên nhẫn nuôi hũ men cái sủi bọt, Claire cuối cùng cũng đưa khối bột đã rạch mặt đầu tiên vào chiếc nồi gang nóng rực. Suốt nửa tiếng sau, cô cứ thấp thỏm ngó qua cửa kính lò nướng khi cả căn bếp ngập mùi thơm chua dịu ấm áp.",
-    outroEn:
-      "Hearing the golden crust crackle as it cooled made every early morning fold completely worth it.",
-    outroVi:
-      "Nghe tiếng lớp vỏ vàng ruộm nổ lách tách khi nguội dần khiến mọi buổi sáng dậy sớm gập bột trở nên hoàn toàn xứng đáng.",
-  },
-  {
-    genre: "food",
-    emoji: "🧋",
-    titleEn: "Grand Opening of the Bubble-Tea Bar",
-    titleVi: "Ngày khai trương tiệm trà sữa mới",
-    speakers: ["Vy", "Tuan"],
-    introEn:
-      "The buy-one-get-one sign drew Vy and Tuan into a pastel bubble-tea shop humming with shakers and cheerful chatter. Comparing sugar levels, ice cubes, and warm brown-sugar pearls quickly turned into a serious debate.",
-    introVi:
-      "Tấm biển mua một tặng một kéo Vy và Tuấn bước vào tiệm trà sữa tông màu dịu mắt rộn rã tiếng lắc bình và chuyện trò. Chuyện chọn mức đường, lượng đá cùng trân châu đường đen nóng hổi nhanh chóng biến thành một cuộc tranh luận nghiêm túc.",
-    outroEn:
-      "One sip of the roasted oolong milk tea convinced them to grab a stamp card before heading out.",
-    outroVi:
-      "Chỉ một ngụm trà sữa ô long rang đã đủ thuyết phục cả hai xin ngay thẻ tích điểm trước khi ra về.",
-  },
-  {
-    genre: "food",
-    emoji: "🥩",
-    titleEn: "Breezy Rooftop Barbecue Night",
-    titleVi: "Tiệc nướng sân thượng lộng gió",
-    speakers: ["Huy", "Sam"],
-    introEn:
-      "String lights swayed above the balcony as Huy fanned glowing charcoal and Sam lined up skewers of marinated beef, bell peppers, and corn. The evening breeze carried smoky perfume across the rooftop while music hummed from a portable speaker.",
-    introVi:
-      "Dây đèn vàng đung đưa trên ban công khi Huy quạt hồng bếp than còn Sam xếp ngay ngắn những xiên thịt bò ướp, ớt chuông và bắp ngọt. Gió tối mang hương khói nướng thơm lừng khắp sân thượng hòa cùng giai điệu êm ái từ chiếc loa nhỏ.",
-    outroEn:
-      "By midnight, the grill was down to embers and everyone agreed rooftop dinners beat fancy restaurants any day.",
-    outroVi:
-      "Đến nửa đêm bếp than chỉ còn tro hồng, và ai nấy đều công nhận tiệc nướng sân thượng ăn đứt mọi nhà hàng sang trọng.",
-  },
-  {
-    genre: "food",
-    emoji: "🥐",
-    titleEn: "Under the Watch of a Strict Pastry Chef",
-    titleVi: "Dưới ánh mắt nghiêm khắc của bếp trưởng bánh ngọt",
-    speakers: ["Chef Luc", "Mai"],
-    introEn:
-      "Flour dusted every stainless-steel table at six in the morning while Chef Luc inspected each laminated dough sheet with a ruler. Mai held her breath, determined to fold butter layers crisp enough to earn a rare nod of approval.",
-    introVi:
-      "Bột mì phủ nhẹ mặt bàn inox từ sáu giờ sáng trong lúc bếp trưởng Luc cầm thước kiểm tra từng tấm bột ngàn lớp. Mai nín thở, quyết tâm cán những lớp bơ thật chuẩn để nhận được cái gật đầu hiếm hoi của thầy.",
-    outroEn:
-      "When the flaky croissants emerged honey-gold, even Chef Luc cracked a proud smile.",
-    outroVi:
-      "Khi mẻ bánh sừng bò giòn xốp vàng óng như mật ra lò, ngay cả bếp trưởng Luc cũng nở một nụ cười đầy tự hào.",
-  },
-  {
-    genre: "food",
-    emoji: "🍲",
-    titleEn: "Unlocking Grandma's Secret Broth",
-    titleVi: "Giải mã công thức nước dùng bí truyền của bà",
-    speakers: ["Trang", "Grandma"],
-    introEn:
-      "Grandma never used measuring spoons, so Trang stood beside the stove with a notebook trying to translate a pinch of salt and a splash of fish sauce into real numbers. Every charred shallot and cinnamon stick came with a story from decades ago.",
-    introVi:
-      "Bà chưa bao giờ dùng muỗng đong nên Trang phải đứng cạnh bếp cầm sổ tay cố quy đổi một nhúm muối hay một chút nước mắm thành định lượng cụ thể. Từng củ hành nướng xém hay thanh quế thơm đều gắn liền với kỷ niệm từ mấy chục năm trước.",
-    outroEn:
-      "Though Trang's notes looked messy, the fragrant pot tasted unmistakably like coming home.",
-    outroVi:
-      "Dù trang ghi chép của Trang chằng chịt chữ sửa, nồi nước dùng thơm lừng vẫn mang trọn hương vị thân thương của gia đình.",
-  },
-  {
-    genre: "food",
-    emoji: "🌶️",
-    titleEn: "The Level-7 Spicy Noodle Dare",
-    titleVi: "Thử thách mì cay cấp độ bảy",
+    topic: "Stores / Shops",
+    emoji: "🏪",
+    titleEn: "Midnight Convenience Store Stop",
+    titleVi: "Ghé Cửa Hàng Tiện Lợi Lúc Nửa Đêm",
     speakers: ["Khoa", "Ben"],
     introEn:
-      "Bragging about heat tolerance sounded harmless until two crimson bowls of level-seven spicy noodles hit the table. Khoa and Ben reached for their chopsticks with brave grins while quietly stacking extra napkins and iced milk nearby.",
+      "When late-night hunger struck after a long study session, Khoa and Ben walked down the quiet block toward the bright blue awning of the twenty-four-hour convenience store. The automatic door chimed cheerfully as they scanned shelves of hot buns, chilled tea, and crispy rice snacks.",
     introVi:
-      "Khoe khoang khả năng ăn cay nghe thật nhẹ nhàng cho đến khi hai tô mì đỏ rực cấp độ bảy được bưng ra bàn. Khoa và Ben cầm đũa cười đầy tự tin nhưng vẫn lặng lẽ xếp sẵn chồng khăn giấy và ly sữa đá kế bên.",
+      "Khi cơn đói đêm ập đến sau buổi học khuya kéo dài, Khoa và Ben tản bộ dọc dãy phố vắng hướng về mái hiên xanh sáng đèn của cửa hàng tiện lợi mở suốt hai mươi bốn giờ. Cửa tự động reo lên vui tai khi cả hai rảo mắt qua kệ bánh bao nóng, trà lạnh và đồ ăn vặt giòn rụm.",
     outroEn:
-      "With watery eyes and tingling lips, they celebrated surviving the challenge and swore to order level two next time.",
+      "Sitting by the window counter with warm noodle cups made the quiet midnight street feel strangely cozy.",
     outroVi:
-      "Mắt cay xè và môi tê rần, cả hai ăn mừng vì vượt qua thử thách rồi thề lần sau chỉ gọi cấp độ hai.",
+      "Ngồi bên quầy sát cửa kính cùng hai ly mì nóng hổi khiến con phố nửa đêm vắng lặng trở nên ấm cúng lạ thường.",
   },
   {
-    genre: "food",
-    emoji: "🧺",
-    titleEn: "A Lazy Picnic Under the Park Oaks",
-    titleVi: "Buổi dã ngoại thảnh thơi dưới tán sồi công viên",
-    speakers: ["Emma", "Duc"],
-    introEn:
-      "Emma spread a checkered blanket under a shady oak tree while Duc unpacked crusty sandwiches, chilled grapes, and homemade lemonade. Sunlight flickered through the leaves as passersby walked their dogs along the gravel path.",
-    introVi:
-      "Emma trải tấm khăn ca-rô dưới tán sồi râm mát trong khi Đức bày ra bánh mì kẹp giòn rụm, nho ướp lạnh và nước chanh tự pha. Nắng xuyên qua kẽ lá lấp lánh bên lối sỏi rộn tiếng bước chân người dắt cún đi dạo.",
-    outroEn:
-      "Nothing beats good snacks, fresh air, and an afternoon with zero alarms set.",
-    outroVi:
-      "Chẳng gì sánh bằng đồ ăn ngon, không khí trong lành và một buổi chiều không hề đặt báo thức.",
-  },
-  {
-    genre: "food",
-    emoji: "☕",
-    titleEn: "Slow Sips of Old Quarter Egg Coffee",
-    titleVi: "Nhâm nhi cà phê trứng phố cổ",
-    speakers: ["Ha", "Leo"],
-    introEn:
-      "Climbing a narrow wooden staircase above a souvenir shop, Ha introduced Leo to a tucked-away Old Quarter balcony famous for velvety egg coffee. Below them, motorbikes braided through tree-lined streets while tiny spoons clinked against warm ceramic cups.",
-    introVi:
-      "Leo lên cầu thang gỗ hẹp phía trên một cửa hàng lưu niệm, Hà dẫn Leo tới ban công nhỏ giữa phố cổ nổi tiếng với món cà phê trứng béo mịn. Bên dưới, dòng xe đan xen dưới tán cây xanh còn tiếng thìa nhỏ chạm tách sứ ấm vang lên khe khẽ.",
-    outroEn:
-      "Leo took one spoonful of the sweet golden foam and instantly understood why locals treasure this ritual.",
-    outroVi:
-      "Leo nếm thử một thìa lớp kem trứng vàng sánh ngọt dịu và lập tức hiểu vì sao người Hà Nội lại trân quý thức uống này đến vậy.",
-  },
-  {
-    genre: "food",
-    emoji: "🍚",
-    titleEn: "Midnight Wok Fried Rice Rescue",
-    titleVi: "Chảo cơm chiên cứu đói lúc nửa đêm",
-    speakers: ["Nam", "Kiet"],
-    introEn:
-      "When late-night hunger struck after a long study session, Nam and Kiet raided the fridge and found cold jasmine rice, two eggs, scallions, and leftover sausage. Within minutes, the cast-iron wok hissed with garlic oil and dancing grains of rice.",
-    introVi:
-      "Khi cơn đói bất ngờ ập tới sau buổi học khuya, Nam và Kiệt lục tủ lạnh thấy còn cơm nguội, hai quả trứng, hành lá và ít lạp xưởng. Chỉ vài phút sau, chiếc chảo gang đã xèo xèo thơm nức mùi tỏi phi cùng những hạt cơm nhảy lách tách.",
-    outroEn:
-      "Eating steaming fried rice straight by the counter felt like a five-star feast at one in the morning.",
-    outroVi:
-      "Đứng bên quầy bếp ăn chén cơm chiên nóng hổi lúc một giờ sáng mà thấy ngon chẳng kém gì đại tiệc năm sao.",
-  },
-  {
-    genre: "food",
-    emoji: "🍓",
-    titleEn: "Morning Tasting Walk at the Farmers Market",
-    titleVi: "Dạo chợ nông sản nếm thử buổi sáng",
-    speakers: ["Sophie", "Quynh"],
-    introEn:
-      "Dew still clung to baskets of strawberries and fragrant basil as Sophie and Quynh wandered past rows of cheerful local growers. Every stall offered a tiny sample—sun-ripened figs, wildflower honey, or warm rosemary focaccia.",
-    introVi:
-      "Sương sớm vẫn còn đọng trên những rổ dâu tây và bó húng quế thơm nồng khi Sophie và Quỳnh thong thả đi dọc các sạp hàng nông sản địa phương. Quầy nào cũng mời nếm thử một chút: sung chín nắng, mật ong hoa rừng hay bánh mì hương thảo ấm nóng.",
-    outroEn:
-      "Their canvas totes grew twice as heavy as planned, yet neither of them regretted a single berry.",
-    outroVi:
-      "Chiếc túi vải của cả hai nặng gấp đôi dự tính ban đầu, nhưng chẳng ai tiếc nuối lấy một quả dâu nào.",
-  },
-  {
-    genre: "food",
-    emoji: "🥟",
-    titleEn: "Dumpling-Folding Marathon With Friends",
-    titleVi: "Buổi tụ tập gói há cảo cùng hội bạn",
-    speakers: ["Mei", "Toby"],
-    introEn:
-      "Mei set out stacks of round wrappers and a giant bowl of ginger-scented filling, challenging Toby to match her neat crescent pleats. Half of Toby's dumplings leaned sideways like sleepy pillows, triggering nonstop laughter around the dining table.",
-    introVi:
-      "Mei bày ra từng chồng vỏ bánh tròn và tô nhân thơm mùi gừng, thách Toby xếp được những nếp gấp trăng khuyết đều tăm tắp như cô. Một nửa số bánh của Toby nghiêng ngả như những chiếc gối ngái ngủ khiến cả bàn ăn cười nghiêng ngả.",
-    outroEn:
-      "Once pan-fried to a crispy golden lace, even the lopsided dumplings disappeared in seconds.",
-    outroVi:
-      "Đến lúc áp chảo vàng giòn rụm, ngay cả những chiếc bánh méo mó nhất cũng biến mất chỉ trong chớp mắt.",
-  },
-  {
-    genre: "food",
-    emoji: "🌮",
-    titleEn: "Chasing the Best Night Market Tacos",
-    titleVi: "Săn lùng xe taco ngon nhất chợ đêm",
-    speakers: ["Carlos", "Nhi"],
-    introEn:
-      "Guided solely by the scent of charred lime and slow-roasted spices, Carlos and Nhi wove through a bustling night market until they spotted a glowing yellow food truck. Corn tortillas puffed on the griddle while bowls of bright salsa awaited their turn.",
-    introVi:
-      "Chỉ lần theo mùi chanh nướng và gia vị rang thơm phức, Carlos và Nhi len lỏi qua khu chợ đêm đông đúc cho đến khi thấy chiếc xe bán đồ ăn màu vàng rực. Bánh tortilla bắp phồng đều trên chảo phẳng bên cạnh những bát sốt salsa tươi rói.",
-    outroEn:
-      "Standing curb-side with lime juice on their fingers, they instantly ordered a second round.",
-    outroVi:
-      "Đứng ngay lề đường với tay còn vương mùi chanh tươi, cả hai lập tức gọi thêm ngay phần thứ hai.",
-  },
-  {
-    genre: "food",
-    emoji: "🍕",
-    titleEn: "Taming the Backyard Pizza Oven",
-    titleVi: "Chinh phục lò nướng pizza củi sau vườn",
-    speakers: ["Marco", "Liam"],
-    introEn:
-      "Launching a stretched pizza off a wooden peel looked effortless in videos, yet Marco and Liam nearly folded their first margherita into an accidental calzone. By the third pie, bubbling mozzarella and blistered crusts finally emerged right on cue.",
-    introVi:
-      "Đẩy đế bánh pizza từ xẻng gỗ vào lò nhìn trong video rõ dễ, vậy mà Marco và Liam suýt gập đôi chiếc bánh đầu tiên thành bánh gối bất đắc dĩ. Đến chiếc thứ ba, lớp phô mai sôi lăn tăn cùng viền bánh xém giòn cuối cùng cũng ra lò chuẩn chỉnh.",
-    outroEn:
-      "With smoky dough and fresh basil leaves on top, the backyard smelled like a corner pizzeria in Naples.",
-    outroVi:
-      "Với vỏ bánh thơm mùi củi và lá húng quế tươi bên trên, khoảng sân sau thơm lừng chẳng khác nào tiệm bánh góc phố ở Naples.",
-  },
-  {
-    genre: "food",
-    emoji: "🫕",
-    titleEn: "Steaming Hotpot on a Rainy Evening",
-    titleVi: "Nồi lẩu nghi ngút khói chiều mưa",
-    speakers: ["Phuong", "Dat"],
-    introEn:
-      "Rain tapped steadily against the windowpane while a bubbling tom yum broth painted the kitchen windows in soft mist. Phuong trimmed fresh mushrooms and greens as Dat arranged thin slices of beef and tofu around the portable burner.",
-    introVi:
-      "Mưa gõ nhịp đều đều ngoài ô cửa kính trong khi nồi nước lẩu chua cay sôi sùng sục phủ mờ cửa sổ bằng làn hơi ấm. Phương cắt nấm và rau xanh tươi ngon còn Đạt bày những lát thịt bò mỏng cùng đậu hũ quanh bếp nhỏ.",
-    outroEn:
-      "Passing bowls back and forth through the rising steam turned a dreary downpour into the coziest night of the week.",
-    outroVi:
-      "Chuyền tay nhau từng bát lẩu nóng giữa làn khói nghi ngút đã biến cơn mưa tầm tã thành buổi tối ấm cúng nhất tuần.",
-  },
-  {
-    genre: "food",
-    emoji: "🍨",
-    titleEn: "Too Many Flavors at the Gelato Shop",
-    titleVi: "Hoa mắt trước tủ kem gelato thủ công",
-    speakers: ["Nina", "Oli"],
-    introEn:
-      "Behind the curved glass counter, thirty pastel tubs of pistachio, blood orange, and salted caramel dared Nina and Oli to narrow their choices down to two scoops. Tiny tasting spoons flew back and forth as they debated sweet versus tart pairings.",
-    introVi:
-      "Sau tủ kính cong, ba mươi khay kem đủ sắc từ hạt dẻ cười, cam đỏ đến caramel muối thách thức Nina và Oli chọn ra chỉ hai viên. Những chiếc thìa nếm thử nhỏ xíu liên tục được đưa qua lại giữa màn cân nhắc vị ngọt béo hay chua thanh.",
-    outroEn:
-      "Melting drips raced down their waffle cones faster than they could finish praising the pistachio scoop.",
-    outroVi:
-      "Những giọt kem chảy dọc theo ốc quế nhanh hơn cả tốc độ hai người tấm tắc khen vị hạt dẻ cười.",
-  },
-  {
-    genre: "food",
-    emoji: "🍣",
-    titleEn: "Color-Coded Plates at the Sushi Bar",
-    titleVi: "Cuộc đua đĩa màu ở quán sushi băng chuyền",
-    speakers: ["Yuki", "Phong"],
-    introEn:
-      "Sitting beside a gliding sushi belt, Yuki and Phong watched salmon nigiri, crispy tempura rolls, and sweet tamago drift past like miniature parade floats. Every grab sparked a quick check of the colored rim to keep their dinner budget loosely intact.",
-    introVi:
-      "Ngồi cạnh dải băng chuyền trôi đều, Yuki và Phong ngắm những đĩa nigiri cá hồi, cuộn tempura giòn rụm và trứng cuộn ngọt lướt qua như đoàn diễu hành tí hon. Mỗi lần nhấc đĩa cả hai lại liếc nhanh màu viền để giữ ngân sách bữa tối khỏi vượt quá đà.",
-    outroEn:
-      "When the waiter counted their twin towers of empty plates, they laughed at how fast twenty bites had vanished.",
-    outroVi:
-      "Khi nhân viên đếm hai chồng đĩa cao ngất trước mặt, cả hai bật cười không ngờ mình vừa đánh bay nhanh đến thế.",
-  },
-  {
-    genre: "food",
-    emoji: "🥭",
-    titleEn: "Perfecting Mango Sticky Rice at Home",
-    titleVi: "Chinh phục món xôi xoài tại nhà",
-    speakers: ["Ploy", "Lan"],
-    introEn:
-      "Ploy showed Lan how a tiny pinch of sea salt transforms warm coconut cream into velvet magic over steamed glutinous rice. Together they sliced ripe golden mangoes into neat fans and toasted sesame seeds until they popped.",
-    introVi:
-      "Ploy chỉ cho Lan cách một nhúm muối biển nhỏ xíu biến nước cốt dừa ấm thành lớp sốt béo mượt hoàn hảo trên nền xôi nếp dẻo. Cả hai cùng cắt xoài chín vàng thành từng lát quạt đẹp mắt và rang mè thơm lừng đến khi nổ lách tách.",
-    outroEn:
-      "One spoonful of sweet mango, salty cream, and chewy rice left them plotting their next dessert experiment.",
-    outroVi:
-      "Chỉ một thìa xoài ngọt, cốt dừa mặn nhẹ cùng hạt nếp dẻo thơm đã khiến cả hai lập tức lên kế hoạch cho món tráng miệng tiếp theo.",
-  },
-  {
-    genre: "food",
-    emoji: "🥣",
-    titleEn: "Simmering Pho Bones All Afternoon",
-    titleVi: "Hầm xương nấu phở suốt cả buổi chiều",
-    speakers: ["Thao", "Chris"],
-    introEn:
-      "Star anise, toasted cardamom, and charred ginger filled the entire apartment with perfume while Thao patiently skimmed the shimmering stockpot. Chris kept sneaking into the kitchen to test the broth, amazed at how deeper the flavor grew every hour.",
-    introVi:
-      "Hoa hồi, thảo quả rang và gừng nướng thơm ngào ngạt khắp căn hộ trong lúc Thảo kiên nhẫn hớt bọt nồi nước dùng trong veo. Chris cứ lén vào bếp nếm thử, ngạc nhiên thấy vị ngọt thanh cứ đậm đà hơn sau mỗi tiếng đồng hồ.",
-    outroEn:
-      "Ladling the finished broth over silky rice noodles felt like unveiling a culinary masterpiece.",
-    outroVi:
-      "Chan muôi nước dùng hoàn chỉnh lên bát bánh phở trắng mềm mang lại cảm giác như vừa trình làng một kiệt tác ẩm thực.",
-  },
-  {
-    genre: "food",
-    emoji: "🍫",
-    titleEn: "The Blindfold Dark Chocolate Taste Test",
-    titleVi: "Màn bịt mắt đoán vị sô-cô-la đen",
-    speakers: ["Chloe", "Hieu"],
-    introEn:
-      "Chloe lined up five single-origin chocolate bars ranging from fruity seventy percent to smoky sea-salt crunch and challenged Hieu to guess each note blindfolded. Concentrating with closed eyes turned ordinary snacking into a miniature sensory adventure.",
-    introVi:
-      "Chloe bày ra năm thanh sô-cô-la đơn vùng từ loại bảy mươi phần trăm hương trái cây đến vị muối biển giòn nhẹ rồi thách Hiếu bịt mắt đoán từng tầng hương. Nhắm mắt tập trung cảm nhận biến buổi ăn vặt bình thường thành chuyến phiêu lưu vị giác thú vị.",
-    outroEn:
-      "Hieu missed two origins completely, yet happily claimed the leftover squares as his consolation prize.",
-    outroVi:
-      "Hiếu đoán trật hai vùng trồng nhưng vẫn vui vẻ gom hết những viên còn lại làm giải khuyến khích.",
-  },
-  {
-    genre: "food",
+    topic: "Stores / Shops",
     emoji: "🥖",
-    titleEn: "Early-Morning Queue at the Banh Mi Cart",
-    titleVi: "Xếp hàng sáng sớm trước xe bánh mì giòn",
-    speakers: ["Tuan", "Alex"],
+    titleEn: "Early Morning at the Corner Bakery",
+    titleVi: "Sáng Sớm Ở Tiệm Bánh Góc Phố",
+    speakers: ["Mai", "Claire"],
     introEn:
-      "Before seven in the morning, a cheerful line already curved down the sidewalk beside a glowing glass cart stacked with crackling baguettes. Tuan translated Alex's exact request—extra pickled carrots, rich pate, cilantro, and a dash of chili sauce.",
+      "The scent of toasted butter and crusty baguettes drifted half a block down the sidewalk, pulling Mai and Claire straight into the corner bakery before seven. Behind the fogged glass display, trays of golden croissants and cinnamon rolls were still crackling softly from the oven.",
     introVi:
-      "Chưa tới bảy giờ sáng mà hàng người vui vẻ đã xếp dài trên vỉa hè cạnh tủ kính chất đầy bánh mì giòn rụm. Tuấn nhanh nhẹn dịch hộ Alex đúng yêu cầu: thêm đồ chua, nhiều pa-tê béo ngậy, rau mùi và một chút tương ớt cay.",
+      "Hương bơ nướng và bánh mì giòn lan xa nửa con phố, kéo ngay Mai và Claire bước vào tiệm bánh góc phố từ trước bảy giờ sáng. Sau tủ kính còn vương hơi ấm, những khay bánh sừng bò vàng ươm và bánh cuộn quế vẫn khẽ nổ lách tách vừa ra lò.",
     outroEn:
-      "Crumbs dusted their jackets on the walk to the bus stop, proving it was the best breakfast in town.",
+      "They walked home hugging two warm paper bags, already breaking off the crisp tip of a fresh loaf.",
     outroVi:
-      "Vụn bánh giòn rơi lấm tấm trên áo trên đường ra trạm xe buýt, chứng minh đây đúng là bữa sáng đỉnh nhất thành phố.",
+      "Cả hai ôm hai túi giấy ấm nóng đi về nhà, chưa kịp tới cổng đã bẻ ngay đầu ổ bánh mì mới nướng giòn tan.",
   },
   {
-    genre: "food",
-    emoji: "🍵",
-    titleEn: "Whisking Ceremonial Matcha From Scratch",
-    titleVi: "Tự tay đánh bát matcha nghi lễ",
-    speakers: ["Hana", "Ngoc"],
+    topic: "Stores / Shops",
+    emoji: "🥩",
+    titleEn: "Picking Cuts at the Butcher Shop",
+    titleVi: "Chọn Thịt Tươi Ở Tiệm Thịt Quen",
+    speakers: ["Huy", "Mr. Thanh"],
     introEn:
-      "Using a delicate bamboo chasen, Hana guided Ngoc's wrist in brisk M-shaped strokes until bright jade powder bloomed into creamy microfoam. The quiet rhythm of whisking slowed the noisy afternoon down to a single peaceful breath.",
+      "Planning a slow-cooked Sunday stew meant skipping prepackaged trays and visiting Mr. Thanh's spotless neighborhood butcher shop. Across the chilled marble counter, Huy asked about marbled beef chuck, trimmed pork ribs, and freshly ground shoulder for meatballs.",
     introVi:
-      "Cầm chiếc chổi tre tinh xảo, Hana hướng dẫn Ngọc lắc cổ tay nhanh theo hình chữ M cho đến khi lớp bột xanh ngọc nổi bọt mịn mượt. Nhịp đánh trà đều đặn làm buổi chiều ồn ã chậm lại chỉ còn một nhịp thở thật êm.",
+      "Lên kế hoạch nấu nồi thịt hầm cho ngày Chủ nhật đồng nghĩa với việc bỏ qua khay đóng sẵn để ghé tiệm thịt sạch bong quen thuộc của chú Thành. Qua quầy đá cẩm thạch mát lạnh, Huy hỏi kỹ về nạc vai bò có vân mỡ, sườn heo lọc gọn và thịt xay tươi để làm thịt viên.",
     outroEn:
-      "Balanced with a tiny square of sweet bean jelly, the earthy tea tasted smoother than any cafe latte.",
+      "Mr. Thanh wrapped every cut tightly in white butcher paper and tossed in two marrow bones for extra flavor.",
     outroVi:
-      "Thưởng thức cùng miếng thạch đậu ngọt thanh, bát trà đượm hương đất ấy êm dịu hơn mọi ly latte ngoài tiệm.",
+      "Chú Thành gói từng phần thịt thật gọn trong giấy trắng chuyên dụng rồi còn tặng thêm hai khúc xương ống cho ngọt nước.",
   },
   {
-    genre: "food",
-    emoji: "🥞",
-    titleEn: "Cast-Iron Pancakes by the Campfire",
-    titleVi: "Bánh kếp chảo gang bên bếp lửa trại",
-    speakers: ["Jake", "Nga"],
+    topic: "Stores / Shops",
+    emoji: "🐟",
+    titleEn: "Dawn Deals at the Fishmonger",
+    titleVi: "Săn Hải Sản Sớm Tại Hàng Cá Tươi",
+    speakers: ["Trang", "Grandma"],
     introEn:
-      "Crisp mountain air drifted over the campsite as Jake poured buttermilk batter onto a sizzling cast-iron skillet balanced over glowing logs. Nga watched for tiny bubbles to pop before flipping each golden pancake with a dramatic flick of the wrist.",
+      "Grandma insisted that the freshest seafood always disappears before eight, so Trang trailed behind her to the bustling fishmonger stall near the market gate. Silver mackerel, glossy tiger prawns, and live clams sparkled across beds of crushed ice under bright hanging bulbs.",
     introVi:
-      "Làn gió núi se lạnh lướt qua bãi cắm trại khi Jake rót bột lên chảo gang nóng đặt trên bếp củi hồng. Nga chăm chú chờ những bọt khí nhỏ vỡ ra rồi lật từng chiếc bánh kếp vàng ươm bằng cú hất cổ tay đầy điệu nghệ.",
+      "Bà ngoại khẳng định hải sản tươi nhất lúc nào cũng hết sạch trước tám giờ, nên Trang theo chân bà ra sạp cá nhộn nhịp gần cổng chợ. Cá thu bạc óng, tôm sú bóng mẩy và nghêu tươi lấp lánh trên lớp đá bào dưới ánh đèn treo sáng rực.",
     outroEn:
-      "Drizzled with maple syrup and wild blueberries, the smoky pancakes vanished before the coffee even cooled.",
+      "With cleaned fillets tucked neatly into an insulated bag, Grandma grinned knowing dinner was already a guaranteed hit.",
     outroVi:
-      "Rưới thêm si-rô phong và việt quất rừng, đĩa bánh kếp thoảng mùi khói củi đã hết veo trước cả khi cà phê kịp nguội.",
+      "Với mấy lát cá đã làm sạch xếp gọn trong túi giữ nhiệt, bà cười rạng rỡ vì biết bữa tối nay chắc chắn sẽ ngon tuyệt.",
   },
   {
-    genre: "food",
-    emoji: "🦐",
-    titleEn: "Fresh Seafood Straight From the Pier",
-    titleVi: "Hải sản nướng tươi rói ngay bến cảng",
-    speakers: ["Son", "Maya"],
+    topic: "Stores / Shops",
+    emoji: "💊",
+    titleEn: "Quick Errand to the Pharmacy",
+    titleVi: "Chạy Vội Ra Hiệu Thuốc Đầu Ngõ",
+    speakers: ["An", "Lan"],
     introEn:
-      "Waves lapped gently against wooden boats while Son and Maya picked tiger prawns, clams, and squid straight from ice-filled baskets by the pier. Minutes later, green scallion oil crackled over charcoal flames beside their plastic seaside table.",
+      "A stubborn seasonal sniffle sent An rushing to the neighborhood pharmacy with a short list of essentials before heading to work. Pharmacist Lan calmly checked the dosage labels, comparing soothing throat lozenges, vitamin C fizz tablets, and a fresh box of fabric bandages.",
     introVi:
-      "Sóng vỗ nhè nhẹ vào mạn thuyền gỗ trong lúc Sơn và Maya chọn tôm sú, nghêu và mực tươi rói từ những thau đá ngay bến cảng. Vài phút sau, mỡ hành xanh mướt đã sôi xèo xèo trên bếp than hồng ngay cạnh chiếc bàn nhựa sát biển.",
+      "Cơn sổ mũi trái mùa cứng đầu khiến An vội ghé hiệu thuốc đầu ngõ với danh sách vài món cần thiết trước khi đi làm. Dược sĩ Lan điềm tĩnh xem kỹ hướng dẫn liều dùng, so sánh từng loại viên ngậm dịu họng, viên sủi vitamin C và hộp băng cá nhân vải mới.",
     outroEn:
-      "Dipping sweet grilled shrimp into chili-lime salt with salt breeze in their hair felt like pure vacation magic.",
+      "Leaving the bright green cross behind with clear instructions written on the box gave An instant peace of mind.",
     outroVi:
-      "Chấm con tôm nướng ngọt thịt vào chén muối ớt xanh giữa làn gió biển mát rượi mang lại cảm giác kỳ nghỉ trọn vẹn nhất.",
+      "Rời khỏi hiệu thuốc với chữ thập xanh sáng rõ cùng lời dặn liều uống ghi nắn nót trên hộp khiến An thấy yên tâm hẳn.",
   },
   {
-    genre: "food",
-    emoji: "🍋",
-    titleEn: "Saving the Collapsed Lemon Tart",
-    titleVi: "Giải cứu chiếc bánh tart chanh bị xẹp",
-    speakers: ["Julie", "Khanh"],
+    topic: "Stores / Shops",
+    emoji: "📚",
+    titleEn: "Losing Track of Time in the Bookstore",
+    titleVi: "Quên Cả Thời Gian Trong Hiệu Sách Nhỏ",
+    speakers: ["Vy", "Noah"],
     introEn:
-      "Ten minutes before guests arrived, Julie opened the fridge to find her lemon tart crust cracked right down the center. Refusing to panic, Khanh whisked whipped cream and arranged fresh raspberries into an artful disguise across the bright yellow curd.",
+      "What started as a five-minute stop for a single travel guide quickly stretched into an entire rainy afternoon inside the wooden-floored bookstore. Vy and Noah wandered past handwritten staff-pick cards, whispering over mystery novels, illustrated cookbooks, and crisp hardcover classics.",
     introVi:
-      "Mười phút trước khi khách đến, Julie mở tủ lạnh và phát hiện đế bánh tart chanh bị nứt đôi ngay chính giữa. Không hề hoảng loạn, Khánh lập tức đánh kem tươi và xếp phúc bồn tử thành lớp trang trí nghệ thuật phủ khéo lên mặt nhân chanh vàng óng.",
+      "Chuyến ghé năm phút chỉ định mua đúng một cuốn cẩm nang du lịch bỗng kéo dài thành trọn buổi chiều mưa trong hiệu sách sàn gỗ ấm áp. Vy và Noah dạo qua những tấm thẻ gợi ý viết tay của nhân viên, rì rầm bàn tán bên kệ tiểu thuyết trinh thám, sách nấu ăn có hình minh họa và sách bìa cứng kinh điển.",
     outroEn:
-      "Everyone asked for seconds and never guessed the dessert had survived an emergency kitchen rescue.",
+      "They finally stepped out at dusk carrying three unexpected books each and fresh cardboard bookmarks tucked inside.",
     outroVi:
-      "Ai nấy đều xin thêm miếng thứ hai mà chẳng hề hay biết chiếc bánh vừa trải qua một màn giải cứu ngoạn mục trong bếp.",
+      "Cuối cùng cả hai bước ra lúc chạng vạng, mỗi người ôm thêm ba cuốn sách ngoài dự tính cùng mấy chiếc kẹp sách mới tinh.",
   },
   {
-    genre: "food",
-    emoji: "🥗",
-    titleEn: "Surprised by a Plant-Based Tasting Menu",
-    titleVi: "Bất ngờ với thực đơn chay cao cấp",
-    speakers: ["Grace", "Long"],
+    topic: "Stores / Shops",
+    emoji: "🧥",
+    titleEn: "Treasure Hunting at the Thrift Store",
+    titleVi: "Săn Đồ Độc Ở Cửa Hàng Đồ Cũ",
+    speakers: ["Chloe", "Duc"],
     introEn:
-      "Long walked into the cozy plant-based bistro expecting plain salads, yet the first course arrived as crispy lotus-root chips paired with smoky cashew cream. Course by course, Grace watched his skepticism melt into genuine amazement.",
+      "Every weekend, the narrow thrift store on Elm Street hides surprising gems between packed racks of retro jackets, ceramic mugs, and vinyl records. Chloe and Duc split up to comb the aisles, texting blurry photos whenever someone spotted a bargain under ten dollars.",
     introVi:
-      "Long bước vào nhà hàng chay ấm cúng với suy nghĩ chỉ toàn rau trộn nhạt nhẽo, thế nhưng món khai vị lại là lát củ sen giòn rụm ăn kèm sốt hạt điều hun khói. Hết món này tới món khác, Grace nhìn sự nghi ngờ của anh tan biến thành vẻ trầm trồ thật sự.",
+      "Cuối tuần nào, cửa hàng đồ cũ nhỏ nhắn trên phố Elm cũng giấu những món hời bất ngờ giữa các giá áo khoác cổ điển, cốc gốm và đĩa than. Chloe và Đức chia nhau lục từng dãy kệ, nhắn tin gửi ảnh vội vàng mỗi khi ai đó tìm thấy món đồ chất lượng dưới mười đô.",
     outroEn:
-      "By the roasted-fig dessert, Long was already asking the chef how to recreate the mushroom glaze at home.",
+      "Duc scored a perfectly broken-in denim jacket while Chloe walked away triumphant with a brass desk clock.",
     outroVi:
-      "Đến món tráng miệng sung nướng mật, Long đã vội hỏi đầu bếp bí quyết làm nước sốt nấm tại nhà.",
+      "Đức rinh được chiếc áo khoác jean cũ vừa vặn hoàn hảo còn Chloe hả hê mang về một chiếc đồng hồ để bàn bằng đồng.",
   },
   {
-    genre: "food",
-    emoji: "🫙",
-    titleEn: "Bottling Our First Batch of Chili Oil",
-    titleVi: "Làm mẻ sa tế ớt chưng đầu tiên",
-    speakers: ["Binh", "Owen"],
+    topic: "Stores / Shops",
+    emoji: "💐",
+    titleEn: "Choosing Blooms at the Flower Shop",
+    titleVi: "Chọn Hoa Tươi Tại Tiệm Hoa Nhỏ",
+    speakers: ["Thao", "Sam"],
     introEn:
-      "Armed with dried chili flakes, crispy shallots, garlic chips, and toasted sesame, Binh and Owen prepared to pour shimmering hot oil over their spice bowl. The instant the oil hit the chilies, an irresistible ruby-red sizzle perfumed the entire room.",
+      "Cool mist hung in the air inside the flower shop as Thao and Sam stepped past tin buckets brimming with sunflowers, pale roses, and fragrant eucalyptus stems. Wanting a bright anniversary bouquet that felt personal, they watched the florist trim each stem at a crisp angle.",
     introVi:
-      "Chuẩn bị sẵn ớt khô, hành phi giòn, tỏi lát và mè rang, Bình và Owen sẵn sàng rưới chảo dầu nóng bóng lên tô gia vị. Khoảnh khắc dầu chạm ớt, tiếng xèo giòn tan cùng sắc đỏ ruby thơm nức lập tức lan khắp căn phòng.",
+      "Hơi sương mát lành phảng phất khắp tiệm hoa khi Thảo và Sam bước qua những xô thiếc cắm đầy hoa hướng dương, hoa hồng phấn và cành bạch đàn thơm dịu. Muốn chọn một bó hoa kỷ niệm rực rỡ mà thật riêng, cả hai chăm chú xem cô chủ tiệm cắt vát từng cành hoa thật khéo.",
     outroEn:
-      "They labeled two glass jars with pride, knowing every future noodle bowl had just been upgraded.",
+      "Wrapped in brown kraft paper and tied with twine, the finished bouquet brightened the entire walk home.",
     outroVi:
-      "Cả hai tự hào dán nhãn lên hai hũ thủy tinh, biết chắc mọi tô mì sau này đều vừa được nâng tầm hương vị.",
+      "Được gói trong giấy kraft nâu mộc mạc và thắt dây thừng nhỏ, bó hoa thành phẩm làm rạng rỡ cả đoạn đường về nhà.",
   },
   {
-    genre: "food",
-    emoji: "🥢",
-    titleEn: "Last Bowls at the Sidewalk Pho Stall",
-    titleVi: "Những tô phở cuối cùng ở quán vỉa hè",
-    speakers: ["Cuong", "Dan"],
+    topic: "Stores / Shops",
+    emoji: "🧰",
+    titleEn: "Aisle Seven at the Hardware Store",
+    titleVi: "Lối Đi Số Bảy Ở Tiệm Kim Khí",
+    speakers: ["Tuan", "Dave"],
     introEn:
-      "After a late concert let out, Cuong led Dan down a quiet boulevard where a single glowing bulb marked a beloved midnight pho stall. Sitting on low plastic stools, they squeezed fresh lime over tender beef slices while city traffic faded to a hush.",
+      "A wobbly curtain rod and peeling hallway paint sent Tuan straight into the towering aisles of the local hardware store on Saturday morning. Dave, a veteran clerk with a pencil tucked behind his ear, guided him straight to heavy-duty wall hooks, fine sandpaper, and a drip-free paint roller.",
     introVi:
-      "Sau buổi hòa nhạc tan muộn, Cường dẫn Dan dọc đại lộ vắng nơi bóng đèn vàng đơn độc báo hiệu quán phở đêm quen thuộc. Ngồi trên ghế nhựa thấp, cả hai vắt chanh tươi lên những lát thịt bò mềm ngọt giữa nhịp phố đã chìm vào tĩnh lặng.",
+      "Thanh treo rèm lung lay cùng mảng sơn hành lang bong tróc đưa Tuấn thẳng vào những dãy kệ cao ngất của tiệm kim khí sáng thứ Bảy. Chú Dave, nhân viên kỳ cựu cài sẵn bút chì sau tai, dẫn cậu đi thẳng tới quầy móc treo chịu lực, giấy nhám mịn và con lăn sơn chống nhỏ giọt.",
     outroEn:
-      "Finishing the last warm spoonful of broth felt like the gentlest lullaby before heading home.",
+      "With every fitting matched to the exact millimeter, Tuan left feeling ready to tackle the whole apartment.",
     outroVi:
-      "Húp cạn thìa nước dùng nóng hổi cuối cùng chẳng khác nào khúc hát ru dịu êm trước khi về nhà nghỉ ngơi.",
+      "Với từng phụ kiện chọn chuẩn đến từng mi-li-mét, Tuấn rời cửa hàng với tâm thế sẵn sàng tân trang cả căn hộ.",
   },
   {
-    genre: "food",
-    emoji: "🧇",
-    titleEn: "Building a Towering Sunday Waffle Brunch",
-    titleVi: "Tháp bánh quế cho bữa brunch Chủ nhật",
-    speakers: ["Ruby", "Bao"],
+    topic: "Stores / Shops",
+    emoji: "🥬",
+    titleEn: "Fresh Picks at the Neighborhood Grocery",
+    titleVi: "Chọn Rau Củ Ở Cửa Hàng Thực Phẩm Gần Nhà",
+    speakers: ["Nga", "Mom"],
     introEn:
-      "Steam puffed from the waffle iron every four minutes as Ruby and Bao stacked crisp pockets high with sliced bananas, toasted pecans, and a swirl of yogurt. Sunlight streamed across the kitchen counter while a pot of fresh filter coffee dripped steadily.",
+      "Right beside the bus stop stood a cheerful family-run grocery store where every crate of greens arrived straight from nearby farms at dawn. Nga and her mom gently tested ripe avocados, weighed clusters of sweet cherry tomatoes, and picked up a carton of brown free-range eggs.",
     introVi:
-      "Hơi nóng phả ra từ máy nướng bánh cứ mỗi bốn phút khi Ruby và Bảo xếp chồng những miếng bánh quế giòn lên cao cùng chuối cắt lát, hồ đào rang và sữa chua mịn. Nắng sớm rọi khắp bàn bếp bên cạnh bình cà phê phin đang nhỏ giọt đều đặn.",
+      "Ngay cạnh trạm xe buýt là cửa hàng thực phẩm gia đình tươi sáng nơi từng sọt rau xanh đều được chuyển từ nông trại lân cận lúc rạng sáng. Nga và mẹ nhẹ tay kiểm tra mấy quả bơ chín tới, cân chùm cà chua bi ngọt lịm và chọn thêm một vỉ trứng gà thả vườn vỏ nâu.",
     outroEn:
-      "Their towering brunch barely stood for a quick photo before forks dove straight in from both sides.",
+      "The shopkeeper slipped a fresh sprig of cilantro into their basket and waved goodbye by name.",
     outroVi:
-      "Tháp bánh brunch hoành tráng chỉ kịp đứng vững đúng một kiểu ảnh trước khi hai chiếc nĩa đồng loạt tấn công từ hai phía.",
+      "Chú chủ tiệm dúi thêm một nhành ngò rí tươi vào giỏ rồi gọi tên vẫy tay chào hai mẹ con.",
+  },
+  {
+    topic: "Stores / Shops",
+    emoji: "☕",
+    titleEn: "Bean Shopping at the Coffee Roastery",
+    titleVi: "Mua Hạt Rang Tại Tiệm Cà Phê Rang Xay",
+    speakers: ["Kenji", "Hannah"],
+    introEn:
+      "Rich notes of roasted hazelnut and dark cocoa greeted Kenji and Hannah the second they pushed open the door of the tiny coffee shop and roastery. Curious to upgrade their home brew, they smelled sample jars of single-origin beans and asked the barista to grind one bag for pour-over.",
+    introVi:
+      "Hương hạt phỉ rang và ca cao đậm đà chào đón Kenji và Hannah ngay khoảnh khắc cả hai đẩy cửa tiệm cà phê rang xay nhỏ nhắn. Muốn nâng cấp ly cà phê tự pha ở nhà, họ ngửi thử từng lọ hạt đơn vùng rồi nhờ nhân viên xay giúp một túi cỡ vừa cho phễu lọc giấy.",
+    outroEn:
+      "They left with two foil-sealed bags and a fresh stamp card that already promised a free latte next week.",
+    outroVi:
+      "Cả hai ra về với hai túi hạt đóng van kín khí cùng tấm thẻ tích điểm đã hứa hẹn một ly latte miễn phí tuần tới.",
+  },
+  {
+    topic: "Stores / Shops",
+    emoji: "🧀",
+    titleEn: "Sampling Delights at the Cheese Deli",
+    titleVi: "Nếm Thử Phô Mai Tại Quầy Thực Phẩm Nhập",
+    speakers: ["Alex", "Sofia"],
+    introEn:
+      "Hosting movie night for six friends gave Alex and Sofia the perfect excuse to visit the corner delicatessen and cheese shop. Behind the gleaming slicer, the clerk offered paper-thin samples of sharp cheddar, smoky gouda, and cured turkey alongside jars of green olives.",
+    introVi:
+      "Tổ chức tối xem phim cho sáu người bạn là cái cớ tuyệt vời để Alex và Sofia ghé tiệm đồ nguội và phô mai góc phố. Sau chiếc máy thái bóng loáng, anh bán hàng mời họ nếm thử những lát cheddar đậm vị, gouda xông khói và thịt gà tây nguội kèm mấy hũ ô liu xanh.",
+    outroEn:
+      "Their woven basket soon overflowed with crisp crackers, fig jam, and enough cheese for a midnight feast.",
+    outroVi:
+      "Giỏ mây của họ chẳng mấy chốc đã đầy ắp bánh quy giòn, mứt sung và đủ loại phô mai cho bữa tiệc khuya.",
+  },
+  {
+    topic: "Stores / Shops",
+    emoji: "👟",
+    titleEn: "Trying Sizes at the Shoe Store",
+    titleVi: "Thử Giày Ở Cửa Hàng Thể Thao Cuối Tuần",
+    speakers: ["Nam", "Ryan"],
+    introEn:
+      "After his old running shoes finally wore smooth at the heel, Nam dragged Ryan into a bright athletic shoe store lined with colorful displays. Stacks of cardboard boxes quickly formed around their bench as Nam tested arch support, heel cushioning, and half sizes up and down the carpeted strip.",
+    introVi:
+      "Sau khi đôi giày chạy cũ mòn vẹt cả phần gót, Nam kéo Ryan vào cửa hàng giày thể thao sáng rực trưng bày đủ sắc màu. Những chồng hộp các-tông nhanh chóng mọc lên quanh băng ghế khi Nam thử độ nâng vòm chân, đệm gót và đổi từng nửa cỡ giày dọc dải thảm thử.",
+    outroEn:
+      "One brisk test jog across the store sealed the deal on a featherlight navy pair.",
+    outroVi:
+      "Một nhịp chạy thử ngắn ngang cửa hàng đã chốt gọn đôi giày xanh navy nhẹ như không.",
+  },
+  {
+    topic: "Stores / Shops",
+    emoji: "✏️",
+    titleEn: "Stocking Up at the Stationery Shop",
+    titleVi: "Sắm Đồ Dùng Ở Cửa Hàng Văn Phòng Phẩm",
+    speakers: ["Hanh", "Emma"],
+    introEn:
+      "Nothing lifts a rainy afternoon quite like a neat wall of gel pens, pastel highlighters, and dotted notebooks at the local stationery shop. Hanh and Emma scribbled rainbow test lines on the counter notepad, comparing smooth ink flow, sturdy paper weight, and tiny brass paperclips.",
+    introVi:
+      "Chẳng gì nâng tâm trạng một buổi chiều mưa nhanh bằng bức tường trưng bày bút gel, bút dạ quang màu phấn và sổ chấm bi ở tiệm văn phòng phẩm gần nhà. Hạnh và Emma gạch đủ vệt thử cầu vồng trên tập giấy nháp tại quầy để so sánh độ mượt của mực, định lượng giấy dày và mấy chiếc kẹp giấy đồng bé xíu.",
+    outroEn:
+      "Walking out with crisp notebooks and a fresh planner made Monday morning suddenly look almost exciting.",
+    outroVi:
+      "Bước ra khỏi tiệm với mấy cuốn sổ phẳng phiu và quyển sổ kế hoạch mới khiến sáng thứ Hai bỗng trở nên đáng mong chờ lạ.",
+  },
+  {
+    topic: "Stores / Shops",
+    emoji: "🍰",
+    titleEn: "Picking a Cake at the Patisserie",
+    titleVi: "Chọn Bánh Kem Ở Tiệm Bánh Ngọt",
+    speakers: ["Quynh", "Leo"],
+    introEn:
+      "With their sister's birthday dinner only three hours away, Quynh and Leo pressed close to the chilled showcase at the neighborhood patisserie. Glossy berry tarts, pistachio mousse squares, and dark chocolate ganache cakes made narrowing down a single centerpiece wonderfully difficult.",
+    introVi:
+      "Chỉ còn ba tiếng nữa là tới bữa tiệc sinh nhật chị gái, Quỳnh và Leo chăm chú đứng sát tủ kính mát tại tiệm bánh ngọt gần khu nhà. Những chiếc bánh tart dâu bóng bẩy, bánh mousse hạt dẻ cười và bánh phủ sô-cô-la đen đậm đà khiến việc chọn ra đúng một chiếc bánh chính trở nên thật khó khăn.",
+    outroEn:
+      "They settled on a mango passionfruit cake tied with a satin ribbon and carried the box like precious glass.",
+    outroVi:
+      "Cả hai chốt một chiếc bánh xoài chanh dây thắt ruy-băng lụa rồi nâng niu hộp bánh cẩn thận như báu vật bằng thủy tinh.",
+  },
+  {
+    topic: "Stores / Shops",
+    emoji: "🍎",
+    titleEn: "Saturday Morning at the Farmers Market",
+    titleVi: "Sáng Thứ Bảy Ở Phiên Chợ Nông Sản",
+    speakers: ["Phuc", "Aunt Hoa"],
+    introEn:
+      "Canvas tents fluttered across the leafy square as Phuc and Aunt Hoa strolled past wooden crates bursting with crisp orchard apples, fresh mint, and golden jars of wild honey. Every stall offered a cheerful sample and a quick cooking tip straight from the grower.",
+    introVi:
+      "Những mái lều vải phấp phới khắp quảng trường rợp bóng cây khi Phúc và cô Hoa dạo qua các thùng gỗ đầy ắp táo vườn giòn tan, lá bạc hà tươi và hũ mật ong rừng vàng óng. Sạp nào cũng nhiệt tình mời ăn thử và chia sẻ vài mẹo nấu nướng trực tiếp từ người trồng.",
+    outroEn:
+      "By noon, both woven baskets were heavy with seasonal produce and warm country bread.",
+    outroVi:
+      "Đến trưa, cả hai chiếc giỏ đan đều nặng trĩu nông sản đúng mùa cùng ổ bánh mì quê còn âm ấm.",
+  },
+  {
+    topic: "Stores / Shops",
+    emoji: "🐕",
+    titleEn: "Treats and Toys at the Pet Shop",
+    titleVi: "Mua Bánh Thưởng Và Đồ Chơi Ở Tiệm Thú Cưng",
+    speakers: ["Bao", "Mia"],
+    introEn:
+      "A gentle bell jingled as Bao and Mia stepped into the colorful pet shop, greeted immediately by the resident ginger cat napping beside the register. They browsed aisles of braided rope toys, reflective dog collars, and crunchy salmon treats while checking ingredient lists carefully.",
+    introVi:
+      "Tiếng chuông cửa leng keng khi Bảo và Mia bước vào tiệm thú cưng đầy sắc màu, lập tức được chú mèo cam của tiệm đang ngủ gật cạnh máy tính tiền chào đón. Cả hai dạo qua dãy đồ chơi dây thừng bện, vòng cổ chó phản quang và bánh thưởng cá hồi giòn trong lúc đọc kỹ bảng thành phần.",
+    outroEn:
+      "The squeaky rubber duck they picked out earned ecstatic tail wags the moment they got home.",
+    outroVi:
+      "Chú vịt cao su kêu chít chít mà họ chọn đã nhận ngay những cái vẫy đuôi cuồng nhiệt vừa lúc về tới cửa.",
+  },
+  {
+    topic: "Stores / Shops",
+    emoji: "👓",
+    titleEn: "New Frames at the Optical Shop",
+    titleVi: "Chọn Gọng Kính Mới Tại Cửa Hàng Mắt Kính",
+    speakers: ["Kien", "Rachel"],
+    introEn:
+      "After squinting at spreadsheets all month, Kien booked an eye check at the sleek optical shop downtown and brought Rachel along for an honest second opinion. Tray after tray of thin titanium rims and warm tortoiseshell frames soon lined the mirrored counter.",
+    introVi:
+      "Sau cả tháng trời nheo mắt nhìn bảng tính, Kiên đặt lịch đo mắt tại cửa hàng mắt kính hiện đại ở trung tâm và rủ Rachel đi cùng để xin nhận xét thẳng thắn. Hết khay này đến khay khác gồm gọng titan mảnh và gọng đồi mồi ấm áp nhanh chóng xếp kín bàn gương.",
+    outroEn:
+      "The optician adjusted the nose pads in seconds, and Kien stepped outside seeing street signs sharper than ever.",
+    outroVi:
+      "Kỹ thuật viên chỉnh lại đệm mũi chỉ trong vài giây, và Kiên bước ra phố thấy biển tên đường sắc nét hơn bao giờ hết.",
+  },
+  {
+    topic: "Stores / Shops",
+    emoji: "🛍️",
+    titleEn: "Holiday Rush at the Department Store",
+    titleVi: "Nhịp Mua Sắm Mùa Lễ Tại Trung Tâm Thương Mại",
+    speakers: ["Tam", "Grace"],
+    introEn:
+      "Festive garlands draped every escalator inside the five-story department store as Tam and Grace navigated seasonal markdowns for family gifts. Moving steadily from kitchenware on level four down to wool scarves on the ground floor kept their shopping plan right on schedule.",
+    introVi:
+      "Dây thông trang trí giăng khắp các thang cuốn trong trung tâm thương mại năm tầng khi Tâm và Grace len lỏi săn ưu đãi mùa lễ mua quà cho gia đình. Đi gọn gàng từ quầy đồ bếp tầng bốn xuống tới khu khăn len tầng trệt giúp kế hoạch mua sắm của cả hai đúng tiến độ răm rắp.",
+    outroEn:
+      "Dropping everything off at the complimentary gift-wrap counter saved them hours of wrestling with tape at home.",
+    outroVi:
+      "Gửi trọn bộ quà tại quầy gói quà miễn phí giúp họ tiết kiệm hàng giờ loay hoay với băng keo ở nhà.",
+  },
+  {
+    topic: "Stores / Shops",
+    emoji: "🚲",
+    titleEn: "Weekend Errands on One Shopping List",
+    titleVi: "Một Danh Sách Mua Sắm Cho Cả Sáng Cuối Tuần",
+    speakers: ["Long", "Nhi"],
+    introEn:
+      "Instead of making five separate trips all week, Long and Nhi mapped out one clever neighborhood loop covering the bakery, grocer, pharmacy, and hardware store. Crossing off each item on a clipped notepad gave their Saturday morning errands an unexpectedly satisfying rhythm.",
+    introVi:
+      "Thay vì chạy lắt nhắt năm chuyến suốt tuần, Long và Nhi vạch sẵn một vòng đi khéo léo quanh khu phố qua tiệm bánh, cửa hàng thực phẩm, hiệu thuốc và tiệm kim khí. Gạch bỏ từng món trên tờ giấy kẹp bìa tạo nên một nhịp điệu đầy sảng khoái cho sáng thứ Bảy làm việc vặt.",
+    outroEn:
+      "They rolled back home with full saddlebags and plenty of afternoon left to relax.",
+    outroVi:
+      "Cả hai đạp xe về nhà với túi treo hai bên đầy ắp mà vẫn còn nguyên buổi chiều thảnh thơi nghỉ ngơi.",
+  },
+  {
+    topic: "Stores / Shops",
+    emoji: "🧾",
+    titleEn: "Self-Checkout Surprise at the Mart",
+    titleVi: "Tình Huống Bất Ngờ Ở Quầy Tự Thanh Toán",
+    speakers: ["Phat", "Jenny"],
+    introEn:
+      "Choosing the self-checkout lane at the neighborhood mart looked like the fastest route out until a stubborn bunch of bananas refused to scan. Phat tapped through the produce lookup menu while Jenny carefully balanced reusable bags on the finicky weight sensor.",
+    introVi:
+      "Chọn làn tự thanh toán ở siêu thị mini tưởng là lối ra nhanh nhất cho đến khi nải chuối cứng đầu nhất quyết không hiện mã. Phát bấm tìm trong danh mục trái cây còn Jenny khéo léo đặt mấy chiếc túi tái sử dụng lên bàn cân cảm biến cực kỳ nhạy.",
+    outroEn:
+      "A friendly clerk cleared the blinking light with one quick badge tap, sending them out smiling with a crisp receipt.",
+    outroVi:
+      "Cô nhân viên thân thiện quẹt thẻ xử lý chiếc đèn nhấp nháy trong tích tắc, tiễn cả hai ra cửa cười tươi cùng tờ hóa đơn mới in.",
   },
 
   // =========================================================================
-  // HEALTH (30 stories)
+  // DEPARTMENT (21 stories)
   // =========================================================================
   {
-    genre: "health",
-    emoji: "🏋️",
-    titleEn: "First Nervous Hour at the Gym",
-    titleVi: "Giờ đầu tiên đầy bỡ ngỡ ở phòng gym",
-    speakers: ["Minh", "Coach Ray"],
+    topic: "Department",
+    emoji: "🏢",
+    titleEn: "First-Day Tour of Every Department",
+    titleVi: "Chuyến Tham Quan Các Phòng Ban Ngày Đầu Đi Làm",
+    speakers: ["Linh", "Hoa"],
     introEn:
-      "Rows of gleaming dumbbells and unfamiliar cable machines made Minh freeze near the locker room door on his very first visit. Luckily, Coach Ray walked over with an easy smile and broke the workout down into four simple, friendly movements.",
+      "Clutching a shiny new lanyard and a spiral notebook, Linh followed HR coordinator Hoa across all four glass-walled floors of the company headquarters. Each stop introduced a different rhythm, from the energetic buzz of Marketing to the quiet focus of Finance and Engineering.",
     introVi:
-      "Những dãy tạ sáng bóng và dàn máy kéo cáp lạ lẫm khiến Minh chững lại ngay cửa phòng thay đồ trong buổi tập đầu tiên. May mắn thay, huấn luyện viên Ray bước tới mỉm cười thân thiện và chia nhỏ buổi tập thành bốn động tác đơn giản dễ nhớ.",
+      "Cầm chắc thẻ nhân viên mới bóng loáng cùng cuốn sổ lò xo, Linh theo chân điều phối viên nhân sự Hoa đi qua cả bốn tầng tường kính của trụ sở công ty. Mỗi điểm dừng lại mang một nhịp sống khác biệt, từ không khí sôi nổi của phòng Marketing đến sự tập trung tĩnh lặng của Tài chính và Kỹ thuật.",
     outroEn:
-      "Walking out with shaky arms and a huge boost of confidence, Minh already booked his Wednesday session.",
+      "By lunchtime, Linh finally knew which floor to visit for every question without checking the office map.",
     outroVi:
-      "Bước ra khỏi phòng với cánh tay hơi run nhưng tràn đầy tự tin, Minh lập tức đặt luôn lịch tập thứ Tư.",
+      "Đến giờ nghỉ trưa, Linh cuối cùng cũng nhớ rõ cần lên tầng nào cho từng đầu việc mà không phải tra sơ đồ văn phòng nữa.",
   },
   {
-    genre: "health",
-    emoji: "🏃",
-    titleEn: "Crossing the Finish Line of My First 5K",
-    titleVi: "Về đích trong giải chạy 5 km đầu tiên",
-    speakers: ["Linh", "Noah"],
+    topic: "Department",
+    emoji: "🤝",
+    titleEn: "Human Resources Onboarding Workshop",
+    titleVi: "Buổi Hội Nhập Nhân Sự Cho Nhân Viên Mới",
+    speakers: ["Minh", "Claire"],
     introEn:
-      "Cool dawn air filled their lungs as Linh and Noah pinned paper race bibs to their shirts and jogged into the starting corral. At kilometer four their legs begged to walk, yet cheering volunteers and steady pacing carried them around the final bend.",
+      "Inside the sunlit training room on floor two, Claire from Human Resources welcomed six new hires with hot coffee and crisp welcome folders. Minh listened intently as she walked through health benefits, leave requests, mentorship pairings, and annual performance check-ins.",
     introVi:
-      "Không khí rạng sáng mát lành tràn vào lồng ngực khi Linh và Noah ghim số báo danh lên áo rồi bước vào vạch xuất phát. Đến cây số thứ tư đôi chân đã muốn bỏ cuộc đi bộ, nhưng tiếng cổ vũ của tình nguyện viên cùng nhịp chạy đều đã đẩy họ qua khúc cua cuối.",
+      "Trong phòng đào tạo ngập nắng ở tầng hai, chị Claire thuộc phòng Nhân sự đón sáu nhân viên mới bằng cà phê nóng và bộ hồ sơ chào mừng phẳng phiu. Minh chăm chú lắng nghe chị hướng dẫn về bảo hiểm sức khỏe, quy trình xin nghỉ phép, chương trình cố vấn và kỳ đánh giá hằng năm.",
     outroEn:
-      "Clinking shiny finisher medals over cold bananas, they realized the hardest part had been signing up.",
+      "Walking out with a signed handbook and a paired buddy made the big company feel immediately approachable.",
     outroVi:
-      "Cụng hai tấm huy chương hoàn thành lấp lánh bên quả chuối mát, cả hai nhận ra phần khó nhất hóa ra chỉ là lúc dám đăng ký.",
+      "Bước ra khỏi phòng với cuốn sổ tay đã ký nhận và một người bạn đồng hành khiến công ty lớn bỗng trở nên gần gũi ngay lập tức.",
   },
   {
-    genre: "health",
-    emoji: "🧘",
-    titleEn: "Breathing Into a Sunrise Yoga Flow",
-    titleVi: "Hít thở sâu trong lớp yoga đón bình minh",
-    speakers: ["An", "Priya"],
+    topic: "Department",
+    emoji: "📊",
+    titleEn: "Quarter-End Crunch in Finance",
+    titleVi: "Tuần Chốt Sổ Cuối Quý Tại Phòng Tài Chính",
+    speakers: ["Trang", "David"],
     introEn:
-      "Mats lined the sunlit terrace overlooking the park as Priya guided the morning group from gentle stretches into balanced tree poses. An wobbled twice at first, then fixed her gaze on a distant treetop and let her shoulders drop.",
+      "Dual monitors glowed with neat columns of figures across the Finance department as Trang and David raced to finalize the third-quarter closing report. Every forecast variance, department budget line, and cash-flow chart had to match down to the very last cent.",
     introVi:
-      "Những tấm thảm xếp đều trên sân thượng ngập nắng nhìn ra công viên khi Priya dẫn dắt cả lớp từ động tác giãn cơ nhẹ đến tư thế cái cây giữ thăng bằng. An hơi chao đảo hai lần lúc đầu, rồi tập trung ánh nhìn vào ngọn cây xa và thả lỏng đôi vai.",
+      "Hai màn hình kép sáng rực những cột số liệu ngay ngắn khắp phòng Tài chính khi Trang và David chạy đua hoàn thiện báo cáo chốt quý ba. Từng khoản chênh lệch dự báo, hạn mức ngân sách phòng ban và biểu đồ dòng tiền đều phải khớp chính xác tới từng xu lẻ.",
     outroEn:
-      "Rolling up her mat at seven-thirty, An felt calmer and taller than she had all month.",
+      "When the final green reconciliation check appeared on screen, the whole row broke out in tired applause.",
     outroVi:
-      "Cuộn tấm thảm lại lúc bảy giờ rưỡi, An cảm thấy tinh thần thư thái và dáng người nhẹ nhõm hơn hẳn cả tháng qua.",
+      "Khi dấu tích xanh đối chiếu cuối cùng hiện lên màn hình, cả dãy bàn cùng vỗ tay ăn mừng dù ai nấy đều thấm mệt.",
   },
   {
-    genre: "health",
-    emoji: "🥾",
-    titleEn: "Climbing the Misty Ridge Trail",
-    titleVi: "Leo con đường mòn sương mù cuối tuần",
-    speakers: ["Khoa", "Elena"],
+    topic: "Department",
+    emoji: "🧾",
+    titleEn: "Expense Audit with Accounting",
+    titleVi: "Đối Chiếu Chứng Từ Cùng Phòng Kế Toán",
+    speakers: ["Huy", "Ms. Nga"],
     introEn:
-      "Pine needles cushioned every uphill step as Khoa and Elena traded city noise for switchbacks winding into cool mountain mist. Whenever the climb grew steep, they paused to sip water and admire valleys peeking through drifting clouds.",
+      "Returning from a three-city client trip left Huy with a thick envelope of hotel bills, train stubs, and lunch receipts ready for the Accounting department. Ms. Nga calmly sorted each slip by date, explaining how clean coding keeps reimbursements fast and audit-ready.",
     introVi:
-      "Lá thông rụng êm ái nâng từng bước chân lên dốc khi Khoa và Elena đổi sự ồn ào phố thị lấy những khúc cua uốn lượn giữa sương núi mát lạnh. Mỗi đoạn dốc gắt, cả hai lại dừng uống ngụm nước và ngắm thung lũng ẩn hiện sau mây trôi.",
+      "Trở về sau chuyến công tác gặp khách hàng qua ba thành phố, Huy mang theo phong bì dày cộm hóa đơn khách sạn, vé tàu và phiếu ăn trưa nộp cho phòng Kế toán. Chị Nga điềm tĩnh phân loại từng chứng từ theo ngày, giải thích cách mã hóa rõ ràng để duyệt hoàn ứng nhanh và chuẩn kiểm toán.",
     outroEn:
-      "Reaching the sunlit summit winded yet grinning proved that sore calves fade while mountain views stay forever.",
+      "Huy left with an approved reimbursement form and a firm promise to scan receipts the same day from now on.",
     outroVi:
-      "Chạm đỉnh núi ngập nắng với hơi thở gấp gáp nhưng nụ cười rạng rỡ chứng minh cơn mỏi chân rồi sẽ qua, còn cảnh đẹp thì ở lại mãi.",
+      "Huy rời bàn kế toán với phiếu hoàn ứng đã duyệt cùng lời tự hứa từ nay sẽ quét hóa đơn ngay trong ngày.",
   },
   {
-    genre: "health",
-    emoji: "😴",
-    titleEn: "The Seven-Day Early Bedtime Pact",
-    titleVi: "Giao kèo đi ngủ sớm trong bảy ngày",
-    speakers: ["Vy", "Sam"],
+    topic: "Department",
+    emoji: "📣",
+    titleEn: "Campaign Pitch in the Marketing Room",
+    titleVi: "Buổi Trình Bày Chiến Dịch Tại Phòng Marketing",
+    speakers: ["Vy", "Noah"],
     introEn:
-      "Tired of groggy mornings and endless midnight scrolling, Vy and Sam made a seven-day pact to park their phones in the hallway by ten-thirty. Night one felt strangely quiet, yet by night four their eyes started closing right on schedule.",
+      "Sticky notes in four bright colors covered the whiteboard inside the Marketing department as Vy and Noah refined their autumn campaign pitch. They debated headline tone, social video budgets, and customer survey quotes until every slide told one cohesive story.",
     introVi:
-      "Chán ngấy những buổi sáng lờ đờ vì lướt điện thoại thâu đêm, Vy và Sam lập giao kèo bảy ngày đặt điện thoại ngoài hành lang trước mười giờ rưỡi. Đêm đầu tiên thấy yên ắng đến lạ, nhưng tới đêm thứ tư mí mắt cả hai đã tự động khép lại đúng giờ.",
+      "Giấy ghi chú bốn màu rực rỡ phủ kín bảng trắng trong phòng Marketing khi Vy và Noah hoàn thiện bản trình bày chiến dịch mùa thu. Cả hai tranh luận về giọng điệu tiêu đề, ngân sách video mạng xã hội và trích dẫn khảo sát khách hàng cho tới khi từng trang chiếu kết nối thành một câu chuyện liền mạch.",
     outroEn:
-      "Waking up five minutes before the alarm on day seven felt like unlocking a brand-new superpower.",
+      "The marketing director approved the pilot launch on the spot and booked the studio shoot for Tuesday.",
     outroVi:
-      "Tự tỉnh giấc trước chuông báo thức năm phút vào ngày thứ bảy đem lại cảm giác như vừa mở khóa một siêu năng lực mới.",
+      "Giám đốc Marketing duyệt chạy thử nghiệm ngay tại chỗ và đặt lịch quay phim trường cho thứ Ba tới.",
   },
   {
-    genre: "health",
-    emoji: "🚴",
-    titleEn: "Two Laps Around West Lake at Dawn",
-    titleVi: "Hai vòng đạp xe quanh Hồ Tây lúc rạng sáng",
-    speakers: ["Duc", "Tom"],
+    topic: "Department",
+    emoji: "💼",
+    titleEn: "Pipeline Review with the Sales Team",
+    titleVi: "Họp Rà Soát Doanh Số Cùng Phòng Kinh Doanh",
+    speakers: ["Khoa", "Sarah"],
     introEn:
-      "Before morning traffic woke the avenues, Duc and Tom clipped into their pedals and glided along the breezy lakeside road. Lotus scent drifted over the water while joggers waved from the shaded promenade.",
+      "Every Monday morning at nine sharp, the Sales department gathers around a giant dashboard tracking active proposals, renewal dates, and regional quotas. Khoa and Sarah reviewed two hesitant enterprise accounts and mapped out tailored product demos for the week ahead.",
     introVi:
-      "Trước khi dòng xe sáng đánh thức các con phố, Đức và Tom đạp những vòng bánh đầu tiên lướt êm dọc cung đường ven hồ lộng gió. Hương sen thoang thoảng mặt nước trong khi những người chạy bộ vẫy tay chào dọc lối đi rợp bóng cây.",
+      "Đúng chín giờ sáng thứ Hai hằng tuần, phòng Kinh doanh lại quây quần trước bảng điều khiển lớn theo dõi các đề xuất đang mở, lịch gia hạn và chỉ tiêu từng khu vực. Khoa và Sarah rà lại hai khách hàng doanh nghiệp còn phân vân rồi vạch kế hoạch trình diễn sản phẩm riêng cho tuần mới.",
     outroEn:
-      "Stopping for iced lemon tea after thirty kilometers made every pedal stroke feel effortlessly rewarding.",
+      "Before Friday afternoon rolled around, both signed contracts pushed the team cleanly past its monthly target.",
     outroVi:
-      "Dừng chân bên ly trà chanh mát lạnh sau ba mươi cây số khiến từng vòng đạp đều trở nên nhẹ nhàng và xứng đáng.",
+      "Chưa tới chiều thứ Sáu, cả hai hợp đồng đã ký xong giúp cả nhóm vượt gọn mục tiêu tháng.",
   },
   {
-    genre: "health",
-    emoji: "🏸",
-    titleEn: "Tie-Break Drama on the Badminton Court",
-    titleVi: "Pha giằng co nghẹt thở trên sân cầu lông",
-    speakers: ["Huy", "Quang"],
+    topic: "Department",
+    emoji: "💻",
+    titleEn: "Emergency Ticket for the IT Department",
+    titleVi: "Yêu Cầu Khẩn Gửi Tới Phòng Công Nghệ Thông Tin",
+    speakers: ["An", "Kevin"],
     introEn:
-      "Sneakers squeaked across the polished court as Huy and Quang traded razor-sharp smashes and delicate net drops at twenty points apiece. Sweat dripped from both brows while friends along the sideline cheered every desperate dive.",
+      "Ten minutes before a regional video conference, An's company laptop froze on a stubborn VPN error and refused to reconnect. One urgent ticket brought Kevin from the IT department straight to her desk with a diagnostic drive and calm, practiced speed.",
     introVi:
-      "Tiếng giày rít vang khắp mặt sân bóng loáng khi Huy và Quang ăn miếng trả miếng bằng những cú đập cầu uy lực và pha bỏ nhỏ sát lưới ở tỉ số hai mươi đều. Mồ hôi lăn dài trên trán cả hai trong tiếng hò reo của bạn bè bên ngoài đường biên.",
+      "Mười phút trước cuộc họp trực tuyến khu vực, máy tính công ty của An bỗng treo cứng vì lỗi VPN khó hiểu và không thể kết nối lại. Một phiếu hỗ trợ khẩn lập tức đưa Kevin từ phòng Công nghệ thông tin tới thẳng bàn cô cùng chiếc USB chẩn đoán và thao tác điềm tĩnh chuyên nghiệp.",
     outroEn:
-      "Win or lose, they fist-bumped across the net and agreed that nothing torches stress faster than a fierce rally.",
+      "Kevin patched the network certificate with three minutes to spare and earned a heartfelt coffee voucher.",
     outroVi:
-      "Dù thắng hay thua, cả hai chạm tay qua lưới và đồng ý chẳng gì đốt cháy căng thẳng nhanh bằng một trận cầu nảy lửa.",
+      "Kevin sửa xong chứng chỉ mạng khi vẫn còn dư ba phút và nhận ngay một phiếu cà phê cảm ơn đầy chân thành.",
   },
   {
-    genre: "health",
-    emoji: "🕊️",
-    titleEn: "Ten Quiet Minutes Before the Rush",
-    titleVi: "Mười phút thiền tĩnh lặng trước giờ cao điểm",
-    speakers: ["Mai"],
+    topic: "Department",
+    emoji: "🧪",
+    titleEn: "Prototype Demo in the R&D Lab",
+    titleVi: "Trình Diễn Mẫu Thử Tại Phòng Nghiên Cứu Và Phát Triển",
+    speakers: ["Kenji", "Mai"],
     introEn:
-      "Instead of checking emails the second she woke up, Mai sat cross-legged beside an open window and set a gentle ten-minute bell. Her to-do list tried to barge in three times, yet each slow exhale nudged the noise back outside.",
+      "Behind badge-locked doors in the Research and Development wing, Kenji and Mai unveiled the third working prototype of a quieter smart thermostat. Engineers crowded around the test bench, measuring response lag and jotting down tiny tweaks for the next sprint.",
     introVi:
-      "Thay vì mở hộp thư ngay khi vừa tỉnh giấc, Mai ngồi khoanh chân bên khung cửa sổ mở rộng và hẹn tiếng chuông nhẹ sau mười phút. Danh sách việc cần làm ba lần chực chờ chen vào tâm trí, nhưng mỗi hơi thở ra chậm rãi lại nhẹ nhàng đẩy sự ồn ã lùi xa.",
+      "Đằng sau cánh cửa quẹt thẻ của khu Nghiên cứu và Phát triển, Kenji và Mai trình làng mẫu thử hoạt động thứ ba của bộ điều nhiệt thông minh vận hành êm hơn. Các kỹ sư quây quanh bàn thử nghiệm, đo độ trễ phản hồi và ghi nhanh từng tinh chỉnh nhỏ cho chu kỳ tới.",
     outroEn:
-      "When the soft chime rang, the busy day ahead suddenly looked manageable instead of overwhelming.",
+      "Passing the thermal stress test without a single glitch sparked genuine cheers across the lab.",
     outroVi:
-      "Khi tiếng chuông dịu êm vang lên, ngày làm việc bận rộn phía trước bỗng trở nên gọn gàng thay vì ngợp thở.",
+      "Vượt qua bài kiểm tra chịu nhiệt không một lỗi nhỏ khiến cả phòng thí nghiệm reo hò đầy phấn khởi.",
   },
   {
-    genre: "health",
-    emoji: "⚽",
-    titleEn: "Patience After a Minor Ankle Sprain",
-    titleVi: "Kiên nhẫn hồi phục sau pha lật cổ chân nhẹ",
-    speakers: ["Nam", "Dr. Hoa"],
+    topic: "Department",
+    emoji: "🚚",
+    titleEn: "Route Planning in Operations",
+    titleVi: "Lên Kế Hoạch Vận Hành Tại Phòng Điều Phối",
+    speakers: ["Tuan", "Marcus"],
     introEn:
-      "A clumsy pivot during weekend soccer left Nam on the sidelines with an ice pack and a swollen ankle. Dr. Hoa mapped out a sensible rehab plan of gentle balance drills and resistance bands so he would heal properly without rushing back.",
+      "Inside the Operations department, wall maps and live dispatch charts hummed with morning updates from three regional warehouses. Tuan and Marcus spotted a delivery bottleneck near the port and shifted two afternoon packing crews to keep same-day orders moving smoothly.",
     introVi:
-      "Pha xoay người hụt nhịp trong trận bóng cuối tuần khiến Nam phải ngồi ngoài với túi chườm đá và cổ chân sưng nhẹ. Bác sĩ Hoa vạch ra lộ trình hồi phục hợp lý gồm bài tập thăng bằng nhẹ và dây kháng lực để anh lành hẳn mà không nóng vội.",
+      "Trong phòng Vận hành, bản đồ tường và biểu đồ điều phối trực tiếp liên tục cập nhật tin sáng từ ba kho khu vực. Tuấn và Marcus phát hiện điểm nghẽn giao hàng gần khu cảng nên điều chuyển ngay hai tổ đóng gói ca chiều để đơn giao trong ngày chạy thông suốt.",
     outroEn:
-      "Three weeks of steady rehab taught Nam that respecting recovery is just as athletic as scoring goals.",
+      "By closing time, on-time dispatch rates climbed back above ninety-eight percent.",
     outroVi:
-      "Ba tuần kiên trì tập phục hồi dạy Nam rằng trân trọng giai đoạn nghỉ ngơi cũng đòi hỏi bản lĩnh thể thao không kém gì lúc ghi bàn.",
+      "Đến giờ tan ca, tỷ lệ xuất hàng đúng hẹn đã bật tăng trở lại trên chín mươi tám phần trăm.",
   },
   {
-    genre: "health",
-    emoji: "🥗",
-    titleEn: "Color-Coded Containers on Meal-Prep Sunday",
-    titleVi: "Ngày Chủ nhật chuẩn bị hộp cơm lành mạnh",
-    speakers: ["Trang", "Chloe"],
+    topic: "Department",
+    emoji: "📦",
+    titleEn: "Supplier Call with Supply Chain",
+    titleVi: "Cuộc Gọi Nhà Cung Cấp Của Phòng Chuỗi Cung Ứng",
+    speakers: ["Duc", "Elena"],
     introEn:
-      "With upbeat music playing, Trang roasted trays of sweet potatoes and broccoli while Chloe seasoned lemon-herb chicken for five weekday lunches. Lining up neat glass containers across the counter turned healthy eating from a chore into an art project.",
+      "When stormy weather delayed a container ship carrying key packaging rolls, the Supply Chain department moved into action before factory lines felt a ripple. Duc and Elena hopped on an early call with a backup vendor to lock in air-freight pallets and steady inventory buffers.",
     introVi:
-      "Bật danh sách nhạc vui tươi, Trang nướng khay khoai lang và bông cải xanh còn Chloe ướp ức gà thảo mộc chanh cho năm bữa trưa trong tuần. Xếp ngay ngắn những hộp thủy tinh đầy màu sắc lên bàn biến chuyện ăn lành mạnh thành một dự án đầy hứng khởi.",
+      "Khi thời tiết xấu làm chậm tàu hàng chở cuộn bao bì chủ chốt, phòng Chuỗi cung ứng lập tức hành động trước khi dây chuyền nhà máy bị ảnh hưởng. Đức và Elena gọi sớm cho nhà cung cấp dự phòng để chốt ngay kiện hàng đường bay và giữ vững lượng tồn kho an toàn.",
     outroEn:
-      "Opening the fridge on Monday morning felt like having a personal nutritionist cheering them on.",
+      "Production kept rolling without a single idle hour, proving why smart contingency planning matters.",
     outroVi:
-      "Mở tủ lạnh sáng thứ Hai mang lại cảm giác như có hẳn một chuyên gia dinh dưỡng đang âm thầm tiếp sức cho cả hai.",
+      "Dây chuyền sản xuất vẫn chạy đều không nghỉ một giờ nào, chứng minh giá trị của kế hoạch dự phòng bài bản.",
   },
   {
-    genre: "health",
-    emoji: "🍎",
-    titleEn: "Breaking Up With Midnight Sugar Cravings",
-    titleVi: "Chia tay cơn thèm đồ ngọt lúc nửa đêm",
-    speakers: ["Kiet", "Ben"],
+    topic: "Department",
+    emoji: "🎧",
+    titleEn: "Peak-Hour Sprint in Customer Support",
+    titleVi: "Giờ Cao Điểm Tại Phòng Chăm Sóc Khách Hàng",
+    speakers: ["Thao", "Ben"],
     introEn:
-      "Every night around eleven, the cookie jar used to call Kiet's name until he and Ben decided to swap sugary snacks for crisp apples, yogurt, and herbal tea. The first three evenings tested their willpower, especially while watching late-night movies.",
+      "Right after a major app update rolled out, the Customer Support department lit up with dozens of live chat bubbles and incoming phone calls. Thao and Ben stayed remarkably steady, sharing quick troubleshooting macros and calming frustrated users one ticket at a time.",
     introVi:
-      "Cứ tầm mười một giờ đêm hũ bánh quy lại vẫy gọi Kiệt cho đến khi anh và Ben quyết định đổi đồ ngọt sang táo giòn, sữa chua và trà thảo mộc. Ba tối đầu thực sự thử thách ý chí, nhất là lúc ngồi xem phim khuya.",
+      "Ngay sau khi bản cập nhật ứng dụng lớn vừa phát hành, phòng Chăm sóc khách hàng sáng rực hàng chục cửa sổ trò chuyện trực tuyến và cuộc gọi đổ về. Thảo và Ben giữ phong thái điềm tĩnh đáng nể, chia sẻ nhanh mẫu hướng dẫn xử lý và trấn an khách hàng đang sốt ruột qua từng phiếu hỗ trợ.",
     outroEn:
-      "Two weeks later, steady daytime energy made both of them wonder why they had waited so long to switch.",
+      "Clearing the entire queue before dusk brought in a wave of five-star thank-you notes.",
     outroVi:
-      "Hai tuần sau, nguồn năng lượng ổn định suốt cả ngày khiến cả hai tự hỏi sao mình không thay đổi thói quen này sớm hơn.",
+      "Giải quyết sạch hàng chờ trước lúc chiều muộn mang về cả loạt lời cảm ơn đánh giá năm sao.",
   },
   {
-    genre: "health",
-    emoji: "🏊",
-    titleEn: "Finding a Rhythm in the Lap Pool",
-    titleVi: "Tìm lại nhịp thở trong làn bơi đầu tiên",
-    speakers: ["Nhi", "Coach Lan"],
+    topic: "Department",
+    emoji: "🏛️",
+    titleEn: "Quarterly Briefing for the Board of Directors",
+    titleVi: "Báo Cáo Quý Trước Hội Đồng Quản Trị",
+    speakers: ["Hung", "Rachel"],
     introEn:
-      "Splashing awkwardly across the shallow lane, Nhi kept lifting her head too high every time she tried to breathe. Coach Lan tapped the pool deck in a calm three-stroke beat, helping her glide smoothly through the cool turquoise water.",
+      "Silence settled over the mahogany table on the top floor as department heads prepared to present annual expansion figures to the Board of Directors. Director Hung and Rachel double-checked every appendix chart so they could field tough governance questions with total clarity.",
     introVi:
-      "Đạp nước khá lúng túng ở làn bơi nông, Nhi cứ ngẩng đầu quá cao mỗi lần lấy hơi. Huấn luyện viên Lan gõ nhịp ba sải tay đều đặn trên thành bể, giúp cô lướt êm qua làn nước xanh mát.",
+      "Không khí trang nghiêm bao trùm bàn gỗ lớn trên tầng cao nhất khi các trưởng phòng chuẩn bị trình bày số liệu mở rộng năm trước Hội đồng quản trị. Giám đốc Hùng và Rachel kiểm tra kỹ từng biểu đồ phụ lục để trả lời mạch lạc mọi câu hỏi quản trị sắc bén.",
     outroEn:
-      "Completing her first nonstop fifty-meter lap left Nhi grinning behind her foggy goggles.",
+      "After forty brisk minutes of discussion, the board unanimously backed the new regional office plan.",
     outroVi:
-      "Hoàn thành trọn vẹn năm mươi mét bơi không nghỉ đầu tiên khiến Nhi cười rạng rỡ sau cặp kính bơi mờ hơi nước.",
+      "Sau bốn mươi phút thảo luận sôi nổi, hội đồng đã nhất trí thông qua kế hoạch mở văn phòng khu vực mới.",
   },
   {
-    genre: "health",
-    emoji: "🪑",
-    titleEn: "Fixing Desk Slouch One Stretch at a Time",
-    titleVi: "Chỉnh lại dáng ngồi làm việc từng động tác giãn cơ",
-    speakers: ["Tuan", "Sara"],
+    topic: "Department",
+    emoji: "⚖️",
+    titleEn: "Contract Review with the Legal Department",
+    titleVi: "Rà Soát Hợp Đồng Cùng Phòng Pháp Chế",
+    speakers: ["Nam", "Olivia"],
     introEn:
-      "After noticing both of them hunched toward their laptops like turtles, Tuan and Sara set an hourly chime to stand up, roll their shoulders, and open their chests. Coworkers chuckled on day one, yet half the team joined in by Friday.",
+      "Before signing a promising distribution partnership, Nam sent the forty-page draft straight to Olivia in the Legal department for a careful line-by-line review. Sitting side by side, they flagged vague renewal clauses, tightened confidentiality terms, and balanced the liability cap.",
     introVi:
-      "Sau khi nhận ra cả hai cứ khom lưng nhìn màn hình như rùa rụt cổ, Tuấn và Sara đặt chuông mỗi tiếng để đứng dậy xoay vai và mở ngực. Đồng nghiệp bật cười vào ngày đầu tiên, nhưng đến thứ Sáu thì nửa văn phòng đã tập cùng.",
+      "Trước khi đặt bút ký thỏa thuận phân phối đầy triển vọng, Nam chuyển thẳng bản thảo bốn mươi trang sang cho Olivia ở phòng Pháp chế rà soát kỹ từng dòng. Ngồi cạnh nhau, cả hai đánh dấu các điều khoản gia hạn còn mơ hồ, siết chặt cam kết bảo mật và cân đối lại giới hạn trách nhiệm.",
     outroEn:
-      "Leaving the office without a stiff neck felt like the easiest health upgrade of the year.",
+      "Both sides accepted the crisp redlines the very next morning, protecting the company without slowing the deal.",
     outroVi:
-      "Rời công ty mà cổ vai không còn căng cứng thực sự là nâng cấp sức khỏe nhẹ nhàng nhất trong năm.",
+      "Cả hai bên đều đồng ý với phần chỉnh sửa gọn gàng ngay sáng hôm sau, vừa bảo vệ công ty vừa không làm chậm thương vụ.",
   },
   {
-    genre: "health",
-    emoji: "🪢",
-    titleEn: "Thirty Days of Rooftop Jump Rope",
-    titleVi: "Ba mươi ngày nhảy dây trên sân thượng",
-    speakers: ["Phong", "Max"],
+    topic: "Department",
+    emoji: "🚀",
+    titleEn: "Cross-Department Product Launch Sync",
+    titleVi: "Cuộc Họp Liên Phòng Ban Cho Ngày Ra Mắt Sản Phẩm",
+    speakers: ["Chloe", "Phat"],
     introEn:
-      "At first, the rope clipped Phong's ankles every fifteen skips while Max coached him to stay light on the balls of his feet. Ten minutes a day on the breezy rooftop gradually turned clumsy hops into a crisp, rhythmic cardio groove.",
+      "Getting a flagship product out the door takes every department pulling on the exact same rope, so Chloe and Phat hosted a weekly cross-functional war room. Product, Marketing, Sales, and Support aligned launch dates, FAQ guides, and live server capacity on one shared board.",
     introVi:
-      "Lúc mới tập, sợi dây cứ vướng cổ chân Phong sau mỗi mười lăm nhịp trong khi Max nhắc anh tiếp đất thật nhẹ bằng mũi chân. Mười phút mỗi ngày trên sân thượng lộng gió dần biến những cú nhảy lóng ngóng thành nhịp cardio gọn gàng đầy hứng khởi.",
+      "Đưa một sản phẩm chủ lực ra thị trường đòi hỏi mọi phòng ban cùng kéo chung một hướng, nên Chloe và Phát mở cuộc họp điều phối liên phòng ban hằng tuần. Sản phẩm, Marketing, Kinh doanh và Chăm sóc khách hàng đồng bộ lịch ra mắt, bộ câu hỏi thường gặp và năng lực máy chủ trên cùng một bảng theo dõi.",
     outroEn:
-      "By day thirty, a simple piece of cord had doubled Phong's stamina without a single gym fee.",
+      "When launch morning arrived, every handoff clicked smoothly like clockwork.",
     outroVi:
-      "Đến ngày thứ ba mươi, chỉ một sợi dây nhảy đơn giản đã giúp sức bền của Phong tăng gấp đôi mà chẳng tốn đồng phí phòng tập nào.",
+      "Khi sáng ngày ra mắt đến, từng khâu chuyển giao vận hành ăn khớp trơn tru như một cỗ máy đồng hồ.",
   },
   {
-    genre: "health",
-    emoji: "💧",
-    titleEn: "Actually Drinking Eight Glasses a Day",
-    titleVi: "Thử thách uống đủ hai lít nước mỗi ngày",
-    speakers: ["Ha", "Emma"],
+    topic: "Department",
+    emoji: "🛒",
+    titleEn: "Vendor Bidding in Procurement",
+    titleVi: "Đánh Giá Báo Giá Tại Phòng Mua Hàng",
+    speakers: ["Long", "Sofia"],
     introEn:
-      "Realizing she often ran on nothing but iced coffee until afternoon, Ha bought a time-marked bottle and challenged Emma to hit their daily hydration goals together. Fresh cucumber and mint slices made every refill feel like a mini spa break.",
+      "Upgrading sixty ergonomic office chairs meant the Procurement department had to compare proposals from three competing manufacturers fairly and transparently. Long and Sofia scored warranty length, delivery timelines, and bulk unit pricing side by side on an evaluation sheet.",
     introVi:
-      "Nhận ra mình thường chỉ uống toàn cà phê đá cho tới tận chiều, Hà sắm bình nước chia vạch giờ rồi rủ Emma cùng chinh phục mục tiêu uống đủ nước mỗi ngày. Vài lát dưa leo và lá bạc hà tươi khiến mỗi lần châm nước giống như phút thư giãn ở spa.",
+      "Nâng cấp sáu mươi chiếc ghế văn phòng công thái học khiến phòng Mua hàng phải so sánh hồ sơ chào giá từ ba nhà sản xuất một cách công bằng và minh bạch. Long và Sofia chấm điểm thời hạn bảo hành, tiến độ giao hàng và đơn giá số lượng lớn song song trên bảng đánh giá.",
     outroEn:
-      "Clearer focus and fewer afternoon headaches proved how much difference simple water can make.",
+      "Their careful negotiation trimmed twelve percent off the quote while adding free on-site assembly.",
     outroVi:
-      "Đầu óc tỉnh táo hơn và bớt hẳn cơn đau đầu buổi chiều đã chứng minh nước lọc đơn giản lợi hại đến mức nào.",
+      "Cuộc thương lượng kỹ lưỡng giúp họ giảm được mười hai phần trăm chi phí mà vẫn có thêm lắp đặt miễn phí tận nơi.",
   },
   {
-    genre: "health",
-    emoji: "🧗",
-    titleEn: "Gripping the First Bouldering Wall",
-    titleVi: "Lần đầu bám tường leo núi trong nhà",
-    speakers: ["Long", "Zoe"],
+    topic: "Department",
+    emoji: "🛡️",
+    titleEn: "Quality Assurance Sign-Off Day",
+    titleVi: "Ngày Nghiệm Thu Tại Phòng Đảm Bảo Chất Lượng",
+    speakers: ["Bao", "Ryan"],
     introEn:
-      "Chalk puffed into the air as Zoe pointed out a beginner route of bright yellow holds zigzagging up the angled wall. Long realized halfway up that bouldering was less about brute arm strength and more about clever footwork and calm problem-solving.",
+      "Nothing ships to customers until the Quality Assurance department gives its final stamp, and Friday afternoon was full regression testing day. Bao and Ryan walked systematically through edge cases, safety checklists, and packaging durability tests without skipping a single step.",
     introVi:
-      "Bột phấn bay lơ lửng khi Zoe chỉ tuyến leo cơ bản gồm những mấu bám màu vàng tươi uốn lượn lên bức tường nghiêng. Leo được nửa đường, Long nhận ra leo núi trong nhà không chỉ cần sức tay mà quan trọng hơn là cách đặt chân khéo léo và bình tĩnh giải bài toán.",
+      "Không sản phẩm nào được giao tới khách nếu chưa có dấu duyệt cuối cùng của phòng Đảm bảo chất lượng, và chiều thứ Sáu là ngày kiểm thử tổng thể. Bảo và Ryan đi tuần tự qua từng trường hợp ngoại lệ, bảng kiểm an toàn và bài thử độ bền bao bì mà không bỏ sót bước nào.",
     outroEn:
-      "Tapping the top hold before dropping softly onto the thick mat gave him an instant rush of triumph.",
+      "Catching one tiny labeling typo before printing saved thousands of boxes from a costly recall.",
     outroVi:
-      "Chạm tay vào mấu đỉnh rồi thả mình xuống tấm nệm dày mang lại cho anh cảm giác vỡ òa chiến thắng.",
+      "Phát hiện kịp một lỗi chính tả nhỏ trên nhãn trước khi in đã cứu hàng nghìn thùng hàng khỏi đợt thu hồi tốn kém.",
   },
   {
-    genre: "health",
-    emoji: "🏓",
-    titleEn: "Fast Rallies at the Office Ping-Pong Table",
-    titleVi: "Trận bóng bàn nảy lửa sau giờ tan làm",
-    speakers: ["Bao", "Nick"],
+    topic: "Department",
+    emoji: "🌐",
+    titleEn: "Press Release Draft in Public Relations",
+    titleVi: "Soạn Thông Cáo Báo Chí Ở Phòng Truyền Thông",
+    speakers: ["Quynh", "Hannah"],
     introEn:
-      "The rhythmic pop-pop of a spinning ping-pong ball echoed through the lounge as Bao and Nick turned their post-work break into a lightning-fast reflex workout. Sideways footwork and tricky backspin serves kept both players laughing and breathless.",
+      "Announcing the company's green energy milestone kept the Public Relations department humming with drafts, fact-checks, and media inquiries. Quynh and Hannah polished the CEO's quote, verified solar savings data, and assembled high-resolution photos for local journalists.",
     introVi:
-      "Tiếng bóng bàn nảy đều vang vọng khắp khu nghỉ giải lao khi Bảo và Nick biến giờ tan làm thành buổi luyện phản xạ siêu tốc. Những bước di chuyển ngang và cú giao bóng xoáy hóc búa khiến cả hai vừa cười vừa thở dốc.",
+      "Công bố cột mốc năng lượng xanh của công ty khiến phòng Truyền thông tất bật với bản thảo, kiểm chứng số liệu và câu hỏi từ báo chí. Quỳnh và Hannah trau chuốt lời phát biểu của tổng giám đốc, xác minh số liệu tiết kiệm điện mặt trời và tổng hợp bộ ảnh sắc nét gửi phóng viên.",
     outroEn:
-      "Twenty lively minutes at the table cleared away screen fatigue faster than any energy drink.",
+      "The next morning's headlines captured the exact spirit of the project with zero misquotes.",
     outroVi:
-      "Hai mươi phút sôi nổi bên bàn bóng xua tan cảm giác mỏi mắt vì màn hình nhanh hơn bất kỳ loại nước tăng lực nào.",
+      "Những tít báo sáng hôm sau truyền tải trọn vẹn tinh thần dự án mà không hề có một trích dẫn sai lệch nào.",
   },
   {
-    genre: "health",
-    emoji: "🚿",
-    titleEn: "Testing a One-Minute Cold Shower Routine",
-    titleVi: "Thử thách tắm nước lạnh một phút buổi sáng",
-    speakers: ["Son"],
+    topic: "Department",
+    emoji: "🗂️",
+    titleEn: "Office Move Led by Administration",
+    titleVi: "Phòng Hành Chính Điều Phối Ngày Chuyển Văn Phòng",
+    speakers: ["Hanh", "Leo"],
     introEn:
-      "Taking a deep breath at the end of his warm shower, Son bravely turned the handle all the way to cold and counted sixty steady seconds. The first ten seconds made him gasp aloud, yet slowing his exhale turned shock into crisp alertness.",
+      "Relocating eighty staff members to a brighter wing required military precision from the Administration department. Hanh and Leo color-coded desk labels, tested every meeting room projector, and ensured fresh keycards and coffee pods were waiting before Monday morning.",
     introVi:
-      "Hít một hơi thật sâu vào cuối buổi tắm nước ấm, Sơn mạnh dạn gạt vòi sang hẳn chế độ lạnh và đếm đều sáu mươi giây. Mười giây đầu khiến anh giật mình kêu khẽ, nhưng khi thở chậm lại thì cảm giác buốt chuyển thành sự tỉnh táo sảng khoái.",
+      "Di dời tám mươi nhân sự sang khu văn phòng sáng sủa hơn đòi hỏi sự chuẩn xác tuyệt đối từ phòng Hành chính. Hạnh và Leo đánh dấu nhãn bàn theo màu, thử từng máy chiếu phòng họp và chuẩn bị sẵn thẻ từ mới cùng viên nén cà phê trước sáng thứ Hai.",
     outroEn:
-      "Stepping out buzzing with energy, Son felt wide awake before his kettle even started to boil.",
+      "Colleagues walked in to find their monitors plugged in and plants watered, marveling at the seamless move.",
     outroVi:
-      "Bước ra với nguồn năng lượng bừng tỉnh, Sơn đã hoàn toàn sảng khoái trước cả khi ấm nước kịp sôi.",
+      "Đồng nghiệp bước vào thấy màn hình đã cắm sẵn và cây xanh được tưới mát, ai cũng trầm trồ trước màn chuyển văn phòng êm ru.",
   },
   {
-    genre: "health",
-    emoji: "🚶",
-    titleEn: "Phone-Free Sunset Stroll Around the Block",
-    titleVi: "Đi bộ ngắm hoàng hôn không mang điện thoại",
-    speakers: ["Phuong", "Leo"],
+    topic: "Department",
+    emoji: "📈",
+    titleEn: "Forecasting Session with Business Analytics",
+    titleVi: "Phiên Dự Báo Số Liệu Cùng Phòng Phân Tích Dữ Liệu",
+    speakers: ["Kien", "Maya"],
     introEn:
-      "Leaving their phones charging on the kitchen table felt oddly daring as Phuong and Leo headed out for a forty-minute sunset walk. Without notifications buzzing in their pockets, they noticed jasmine blooming over garden fences and kids racing scooters.",
+      "Curiosity brought product managers into the Business Analytics department, where Kien and Maya transformed raw transaction logs into clear visual stories. Together they traced seasonal retention curves, regional sign-up spikes, and subtle shifts in mobile checkout habits.",
     introVi:
-      "Để điện thoại sạc lại trên bàn bếp nghe có vẻ hơi mạo hiểm khi Phương và Leo ra ngoài đi bộ bốn mươi phút lúc hoàng hôn. Không có tiếng thông báo rung trong túi, cả hai chợt thấy hoa nhài nở thơm trên hàng rào và lũ trẻ vui đùa lướt xe trượt.",
+      "Sự tò mò kéo các quản lý sản phẩm ghé phòng Phân tích dữ liệu, nơi Kiên và Maya biến những tệp giao dịch thô thành câu chuyện trực quan dễ hiểu. Họ cùng lần theo đường cong giữ chân khách theo mùa, nhịp tăng đăng ký từng vùng và thay đổi tinh tế trong thói quen thanh toán di động.",
     outroEn:
-      "Returning home with rosy cheeks and unhurried minds, they vowed to make sunset walks a daily habit.",
+      "One clean insight from their dashboard reshaped the entire holiday strategy in under an hour.",
     outroVi:
-      "Trở về nhà với đôi má ửng hồng và tâm trí thong dong, cả hai hứa sẽ biến buổi đi bộ hoàng hôn thành thói quen mỗi ngày.",
+      "Chỉ một phát hiện sắc bén từ bảng biểu của họ đã định hình lại toàn bộ chiến lược mùa lễ trong chưa đầy một giờ.",
   },
   {
-    genre: "health",
-    emoji: "🦵",
-    titleEn: "Surviving the Soreness After Leg Day",
-    titleVi: "Vượt qua cơn đau cơ sau buổi tập chân",
-    speakers: ["Dat", "Jake"],
+    topic: "Department",
+    emoji: "🎓",
+    titleEn: "Annual Skills Fair by Learning and Development",
+    titleVi: "Ngày Hội Đào Tạo Của Phòng Phát Triển Nhân Lực",
+    speakers: ["Tam", "Alex"],
     introEn:
-      "Every staircase felt like Mount Everest forty-eight hours after Dat followed Jake through a heavy squat and lunge routine. Armed with foam rollers and plenty of water, they spent half an hour groaning and stretching on the living-room rug.",
+      "Banners and sign-up booths turned the atrium into a lively campus for the Learning and Development department's annual skills fair. Tam and Alex signed up for public-speaking coaching, spreadsheet shortcuts, and a cross-department job-shadowing afternoon.",
     introVi:
-      "Mỗi bậc cầu thang bỗng cao như đỉnh Everest sau bốn mươi tám giờ Đạt tập bài squat và chùng chân nặng cùng Jake. Cầm theo con lăn giãn cơ và chai nước lớn, cả hai dành nửa tiếng vừa xuýt xoa vừa ép dẻo trên thảm phòng khách.",
+      "Biểu ngữ và các gian đăng ký biến sảnh chính thành một khuôn viên sôi động cho ngày hội kỹ năng thường niên của phòng Phát triển nhân lực. Tâm và Alex đăng ký lớp luyện thuyết trình, mẹo bảng tính nhanh và buổi trải nghiệm quan sát công việc ở phòng ban khác.",
     outroEn:
-      "By evening their legs felt looser already, proving that smart recovery keeps momentum alive.",
+      "Seeing accountants trade tips with designers proved that curiosity thrives across every team.",
     outroVi:
-      "Đến tối đôi chân đã nhẹ nhõm hơn hẳn, chứng tỏ phục hồi đúng cách chính là chìa khóa giữ vững phong độ.",
+      "Nhìn nhân viên kế toán trao đổi mẹo hay với đội thiết kế cho thấy tinh thần học hỏi lan tỏa ở mọi phòng ban.",
   },
   {
-    genre: "health",
-    emoji: "🤸",
-    titleEn: "Discovering Muscles I Never Knew in Pilates",
-    titleVi: "Đánh thức nhóm cơ lõi trong buổi tập Pilates",
-    speakers: ["Quynh", "Kate"],
+    topic: "Department",
+    emoji: "☕",
+    titleEn: "Friday Mixer Between Different Departments",
+    titleVi: "Buổi Giao Lưu Thứ Sáu Giữa Các Phòng Ban",
+    speakers: ["Nhi", "Sam"],
     introEn:
-      "Slow, tiny leg pulses looked deceptively easy until Quynh felt her core quivering just three minutes into Kate's mat Pilates class. Controlled breathing and crisp alignment turned quiet, low-impact moves into a surprisingly deep workout.",
+      "Usually Engineering and Sales only met over urgent email threads, so the Friday afternoon office mixer in the sunny pantry felt like a breath of fresh air. Over iced tea and fruit tarts, Nhi and Sam swapped funny project stories and discovered how much their daily goals actually overlapped.",
     introVi:
-      "Những nhịp nhấp chân chậm rãi trông tưởng nhẹ hều cho đến khi Quỳnh cảm nhận cơ bụng run lên chỉ sau ba phút trong lớp Pilates thảm của Kate. Hơi thở có kiểm soát cùng tư thế chuẩn xác biến các động tác êm ái thành bài tập thấm sâu bất ngờ.",
+      "Bình thường phòng Kỹ thuật và Kinh doanh chỉ chạm mặt qua những chuỗi email gấp gáp, nên buổi giao lưu chiều thứ Sáu ở khu bếp tràn nắng thật mát lành. Bên ly trà đá và bánh tart trái cây, Nhi và Sam kể nhau nghe mấy chuyện hậu trường hài hước và nhận ra mục tiêu hằng ngày của hai bên gắn kết đến bất ngờ.",
     outroEn:
-      "Walking out with steadier balance and zero joint strain, Quynh was officially hooked.",
+      "Monday's collaboration started with friendly waves instead of stiff formal tickets.",
     outroVi:
-      "Bước ra khỏi lớp với cảm giác thăng bằng vững vàng mà khớp không hề đau mỏi, Quỳnh chính thức mê tít bộ môn này.",
+      "Sáng thứ Hai sau đó, sự phối hợp giữa hai bên bắt đầu bằng những cái vẫy tay thân thiện thay vì phiếu yêu cầu khô khan.",
+  },
+
+  // =========================================================================
+  // ELECTRIC / MECHANIC (22 stories)
+  // =========================================================================
+  {
+    topic: "Electric / Mechanic",
+    emoji: "🧰",
+    titleEn: "Organizing the Weekend Toolbox",
+    titleVi: "Sắp Xếp Lại Hộp Dụng Cụ Cuối Tuần",
+    speakers: ["Minh", "Dad"],
+    introEn:
+      "Every home repair used to start with ten minutes of digging through a jumbled red metal box for one missing driver bit. On Sunday morning, Minh and his dad spread an old canvas tarp across the porch and sorted every screwdriver, wrench, plier, and hex key by size.",
+    introVi:
+      "Mọi lần sửa đồ trong nhà trước đây đều bắt đầu bằng mười phút lục tung chiếc hộp sắt đỏ lộn xộn chỉ để tìm đúng một đầu vít. Sáng Chủ nhật, Minh và bố trải tấm bạt cũ ngoài hiên rồi phân loại từng chiếc tua vít, cờ lê, kìm và lục giác theo đúng kích cỡ.",
+    outroEn:
+      "Snapping the freshly lined trays back inside made the whole toolbox look ready for any household emergency.",
+    outroVi:
+      "Đặt lại các khay dụng cụ xếp gọn gàng vào hộp khiến cả bộ đồ nghề trông sẵn sàng cho mọi tình huống sửa chữa trong nhà.",
   },
   {
-    genre: "health",
-    emoji: "🏀",
-    titleEn: "Friendly Three-on-Three at the Park Hoop",
-    titleVi: "Trận bóng rổ ba đấu ba ở sân công viên",
-    speakers: ["Hieu", "Ryan"],
+    topic: "Electric / Mechanic",
+    emoji: "🔩",
+    titleEn: "Tightening Loose Bolts on the Bicycle",
+    titleVi: "Siết Lại Ốc Lỏng Trên Chiếc Xe Đạp",
+    speakers: ["Khoa", "Ryan"],
     introEn:
-      "Orange streetlamps flickered on around the asphalt court as Hieu and Ryan joined a pickup game of half-court basketball. Crisp bounce passes and lucky bank shots kept the score neck-and-neck until the very last possession.",
+      "A rhythmic metallic rattle near the rear wheel warned Khoa not to take his commuter bike out for another kilometer. Flipping the frame upside down on the patio, he and Ryan grabbed an adjustable wrench and metric Allen keys to tighten the fender bolts and center the brake pads.",
     introVi:
-      "Ánh đèn vàng quanh sân nhựa bật sáng khi Hiếu và Ryan nhập cuộc trận bóng rổ nửa sân ngẫu hứng. Những đường chuyền đập đất sắc nét cùng vài pha ném bảng may mắn giữ tỉ số bám đuổi sát nút đến tận lượt bóng cuối cùng.",
+      "Tiếng lạch cạch đều đặn gần bánh sau nhắc Khoa không nên đạp chiếc xe đi làm thêm một cây số nào nữa. Lật ngược khung xe ngoài sân, cậu và Ryan lấy cờ lê mỏ lết cùng bộ lục giác hệ mét để siết chặt ốc chắn bùn và căn chỉnh lại má phanh.",
     outroEn:
-      "Dripping with sweat and high-fiving strangers who felt like teammates, they remembered why play is the best exercise.",
+      "One smooth spin around the block confirmed the squeak was gone and the chain glided silently.",
     outroVi:
-      "Mồ hôi ướt đẫm và đập tay cùng những người bạn mới quen như đồng đội lâu năm, cả hai nhớ ra vui chơi chính là cách rèn sức khỏe tuyệt nhất.",
+      "Đạp thử một vòng êm ái quanh khu nhà xác nhận tiếng kêu cót két đã biến mất và dây xích chạy mượt không tiếng động.",
   },
   {
-    genre: "health",
-    emoji: "👀",
-    titleEn: "Saving Tired Eyes With the 20-20-20 Rule",
-    titleVi: "Cứu đôi mắt mỏi bằng quy tắc 20-20-20",
-    speakers: ["Ngoc", "Dan"],
+    topic: "Electric / Mechanic",
+    emoji: "🔌",
+    titleEn: "Testing Outlets with a Multimeter",
+    titleVi: "Kiểm Tra Ổ Cắm Điện Bằng Đồng Hồ Vạn Năng",
+    speakers: ["Huy", "Dave"],
     introEn:
-      "After hours of spreadsheets left their eyes dry and strained, Ngoc taught Dan the simple rule of gazing twenty feet away for twenty seconds every twenty minutes. Watching clouds drift past the office tower became their favorite micro-break.",
+      "When the study desk lamp flickered off for the third time in a week, Huy switched off the room breaker before opening the wall faceplate. Beside him, Dave set a digital multimeter to check voltage and continuity until they spotted a slightly loose neutral screw.",
     introVi:
-      "Sau nhiều giờ nhìn bảng tính khiến mắt khô rát, Ngọc chỉ cho Dan quy tắc đơn giản: cứ hai mươi phút lại nhìn xa sáu mét trong hai mươi giây. Ngắm mây trôi qua tòa nhà đối diện bỗng trở thành khoảng nghỉ ngắn yêu thích của cả hai.",
+      "Khi chiếc đèn bàn học vụt tắt lần thứ ba trong tuần, Huy ngắt ngay cầu dao phòng trước khi tháo mặt nạ ổ cắm trên tường. Đứng bên cạnh, anh Dave chỉnh đồng hồ vạn năng điện tử đo điện áp và thông mạch cho tới khi phát hiện con ốc dây nguội hơi lỏng.",
     outroEn:
-      "By the end of the week, evening eye strain had faded almost completely.",
+      "Tightening the terminal and flipping the breaker back on brought steady, safe power right back to the desk.",
     outroVi:
-      "Đến cuối tuần, cảm giác nhức mỏi mắt vào buổi tối đã gần như biến mất hoàn toàn.",
+      "Siết chặt lại cực nối và gạt cầu dao lên mang nguồn điện ổn định, an toàn trở lại ngay góc bàn làm việc.",
   },
   {
-    genre: "health",
-    emoji: "🌅",
-    titleEn: "Ten Minutes of Joint Mobility Before Coffee",
-    titleVi: "Mười phút khởi động khớp trước ly cà phê sáng",
-    speakers: ["Thao"],
+    topic: "Electric / Mechanic",
+    emoji: "🪛",
+    titleEn: "Flat-Pack Bookshelf Assembly Marathon",
+    titleVi: "Cuộc Đua Lắp Kệ Sách Bằng Tua Vít",
+    speakers: ["Linh", "Tuan"],
     introEn:
-      "Before reaching for the kettle each morning, Thao began rolling her ankles, circling her hips, and twisting gently through her spine on a sunny patch of floor. Creaky stiffness melted away with every slow, deliberate circle.",
+      "A giant cardboard parcel dumped forty identical screws, wooden dowels, and two cryptic instruction sheets across Linh's living-room rug. With Tuan holding the side panels square and Linh spinning a magnetic Phillips screwdriver, the tall bookcase slowly took shape.",
     introVi:
-      "Trước khi chạm vào ấm đun nước mỗi sáng, Thảo tập thói quen xoay cổ chân, mở khớp hông và vặn nhẹ cột sống ngay trên khoảng sàn đón nắng. Cảm giác cứng khớp buổi sớm tan biến dần theo từng vòng xoay chậm rãi, có chủ đích.",
+      "Thùng các-tông khổng lồ đổ ra bốn mươi con vít giống hệt nhau, chốt gỗ và hai tờ hướng dẫn đầy ký hiệu lên tấm thảm phòng khách nhà Linh. Tuấn giữ vuông góc tấm hông còn Linh xoay đều chiếc tua vít bốn cạnh đầu nam châm, từng tầng kệ sách cao dần hiện hình.",
     outroEn:
-      "That humble ten-minute ritual made her whole body feel oiled and ready before the day even began.",
+      "Not a single spare bolt was left on the floor, and the finished shelf stood rock-solid without a wobble.",
     outroVi:
-      "Nghi thức mười phút giản dị ấy giúp cả cơ thể như được tra dầu trơn tru và sẵn sàng trước khi ngày mới kịp bắt đầu.",
+      "Chẳng còn sót một con ốc thừa nào trên sàn, và chiếc kệ hoàn thiện đứng vững chãi không hề rung lắc.",
   },
   {
-    genre: "health",
-    emoji: "🚣",
-    titleEn: "Holding a Steady Stroke on the Rowing Machine",
-    titleVi: "Giữ nhịp chèo đều trên máy tập chèo thuyền",
-    speakers: ["Cuong", "Alex"],
+    topic: "Electric / Mechanic",
+    emoji: "⚡",
+    titleEn: "Soldering a Broken Headphone Jack",
+    titleVi: "Hàn Lại Giắc Tai Nghe Bị Đứt Mạch",
+    speakers: ["Kenji", "An"],
     introEn:
-      "The whoosh of the flywheel kept steady time as Alex showed Cuong how to drive with his legs first before pulling the handle smoothly to his ribs. Focusing on clean rhythm turned a grueling two-thousand-meter piece into moving meditation.",
+      "Instead of tossing his favorite studio headphones when the left ear went silent, Kenji heated up a fine-tip soldering iron on his workbench. An held the tiny wire strands steady with tweezers while he stripped the insulation, dabbed gleaming solder onto the new plug, and shrank protective tubing over the joint.",
     introVi:
-      "Tiếng gió rít đều từ bánh đà giữ nhịp khi Alex hướng dẫn Cường đạp mạnh bằng chân trước rồi mới kéo tay cầm mượt về phía sườn. Tập trung vào nhịp điệu gọn gàng biến chặng chèo hai nghìn mét căng thẳng thành một bài thiền chuyển động.",
+      "Thay vì vứt bỏ chiếc tai nghe phòng thu yêu thích khi bên tai trái mất tiếng, Kenji làm nóng mỏ hàn đầu nhọn trên bàn kỹ thuật. An dùng nhíp giữ cố định những sợi dây đồng mảnh trong lúc cậu tuốt vỏ, chấm thiếc hàn sáng bóng lên giắc mới rồi hơ ống co nhiệt bọc gọn mối nối.",
     outroEn:
-      "Checking the monitor for a brand-new personal best left both of them breathless and beaming.",
+      "Plugging the jack into a music player filled both channels with crisp stereo sound again.",
     outroVi:
-      "Nhìn màn hình hiện kỷ lục cá nhân mới khiến cả hai thở dốc nhưng cười tươi không ngớt.",
+      "Cắm giắc vào máy nghe nhạc khiến âm thanh nổi trong trẻo vang đều trở lại ở cả hai bên tai.",
   },
   {
-    genre: "health",
-    emoji: "🌧️",
-    titleEn: "Splashing Through a Soft-Rain Trail Run",
-    titleVi: "Chạy đường mòn dưới cơn mưa phùn dịu mát",
-    speakers: ["Khanh", "Liam"],
+    topic: "Electric / Mechanic",
+    emoji: "🚗",
+    titleEn: "Saturday Oil Change in the Garage",
+    titleVi: "Tự Thay Nhớt Xe Hơi Trong Ga-ra Sáng Thứ Bảy",
+    speakers: ["Duc", "Uncle Bao"],
     introEn:
-      "Instead of canceling when drizzle misted the park, Khanh and Liam laced up trail shoes and jogged along the quiet earthen loop. Wet leaves smelled crisp and earthy while every puddle splash brought back carefree childhood energy.",
+      "With the hatchback safely resting on sturdy jack stands, Duc slid under the bumper on a wheeled creeper while Uncle Bao handed down a socket ratchet and drain pan. Together they loosened the drain plug, swapped out the clogged oil filter, and poured four fresh liters of synthetic oil.",
     introVi:
-      "Thay vì hủy buổi chạy khi mưa phùn giăng nhẹ trên công viên, Khánh và Liam xỏ giày địa hình rồi chạy dọc cung đường đất vắng. Lá ướt tỏa mùi đất tươi mát còn mỗi bước dẫm vũng nước lại gợi về nguồn năng lượng hồn nhiên thuở nhỏ.",
+      "Khi chiếc xe đã kê chắc chắn trên cặp mễ kê chịu lực, Đức trượt tấm ván lăn xuống gầm còn chú Bảo đưa tay chuyển cờ lê đầu khẩu và khay hứng nhớt. Hai chú cháu tháo ốc xả, thay lọc nhớt cũ bám cặn rồi châm bốn lít dầu tổng hợp mới tinh.",
     outroEn:
-      "Warming up with ginger tea afterward made them feel unstoppable in any forecast.",
+      "Checking the clean golden mark on the dipstick gave Duc a quiet rush of mechanical pride.",
     outroVi:
-      "Làm ấm người bằng tách trà gừng sau đó khiến cả hai cảm thấy thời tiết nào cũng chẳng thể cản bước.",
+      "Nhìn vệt nhớt vàng óng sạch sẽ trên que thăm dầu khiến Đức dâng lên niềm tự hào đậm chất dân cơ khí.",
   },
   {
-    genre: "health",
-    emoji: "🍵",
-    titleEn: "Swapping Late Espresso for Chamomile Tea",
-    titleVi: "Đổi cà phê tối lấy tách trà hoa cúc thư giãn",
-    speakers: ["Lan", "Ruby"],
+    topic: "Electric / Mechanic",
+    emoji: "🦺",
+    titleEn: "Safety Gear Check Before Firing Up the Saw",
+    titleVi: "Kiểm Tra Đồ Bảo Hộ Trước Khi Bật Máy Cưa",
+    speakers: ["Tuan", "Marcus"],
     introEn:
-      "For months, afternoon espresso had kept Lan staring at the ceiling past midnight until Ruby gifted her a tin of golden chamomile blossoms. Watching petals swirl in hot water slowly became her favorite signal that the workday was truly over.",
+      "Rule number one in Marcus's backyard workshop is that no power tool plugs in until every piece of protective gear is on properly. Before trimming thick cedar planks, Tuan slipped on clear safety goggles, foam earplugs, heavy work gloves, and a snug dust mask.",
     introVi:
-      "Suốt nhiều tháng, ly espresso buổi chiều khiến Lan trằn trọc nhìn trần nhà quá nửa đêm cho đến khi Ruby tặng cô hộp hoa cúc vàng khô. Ngắm những cánh hoa nở xoáy trong nước nóng dần trở thành tín hiệu yêu thích báo hiệu ngày làm việc đã thật sự khép lại.",
+      "Nguyên tắc số một trong xưởng sân sau của Marcus là tuyệt đối không cắm điện máy cầm tay khi chưa mang đủ đồ bảo hộ đúng cách. Trước lúc xẻ những tấm gỗ tuyết tùng dày, Tuấn đeo kính bảo hộ trong suốt, nút tai chống ồn, găng tay dày và khẩu trang lọc bụi ôm khít.",
     outroEn:
-      "Deeper sleep arrived within days, and her mornings suddenly needed half as much caffeine.",
+      "Fine sawdust swirled harmlessly across the bench while every clean cut landed right on the pencil line.",
     outroVi:
-      "Giấc ngủ sâu quay lại chỉ sau vài ngày, và buổi sáng của cô bỗng chỉ cần một nửa lượng cà phê như trước.",
+      "Bụi mùn cưa mịn bay qua bàn vô hại trong khi từng đường cưa ngọt lịm đi chuẩn xác theo vạch bút chì.",
   },
   {
-    genre: "health",
-    emoji: "🥊",
-    titleEn: "Punching Away a Long Week at Boxing Class",
-    titleVi: "Xả hết căng thẳng cả tuần cùng bao cát boxing",
-    speakers: ["Binh", "Mia"],
+    topic: "Electric / Mechanic",
+    emoji: "🔋",
+    titleEn: "Jumping a Dead Car Battery",
+    titleVi: "Câu Bình Ắc Quy Xe Hơi Bị Hết Điện",
+    speakers: ["Nam", "Ben"],
     introEn:
-      "Wrapping their knuckles tightly, Binh and Mia stepped up to the heavy bags ready to trade desk tension for crisp jab-cross combinations. Each three-minute round flew by in a blur of footwork, focused breathing, and satisfying leather thuds.",
+      "Leaving the dome light on overnight reduced Nam's sedan to a single sad click in the driveway right before work. Ben pulled his truck nose-to-nose, popped both hoods, and double-checked the red positive and black ground jumper cable clamps before turning the ignition key.",
     introVi:
-      "Quấn băng bảo vệ tay gọn gàng, Bình và Mia đứng trước bao cát nặng sẵn sàng đổi mọi căng thẳng văn phòng lấy những tổ hợp đấm thẳng dứt khoát. Từng hiệp ba phút trôi vèo trong bước di chuyển linh hoạt, nhịp thở gọn và tiếng găng chạm bao đầy đã tai.",
+      "Quên tắt đèn trần qua đêm khiến chiếc sedan của Nam chỉ phát ra đúng một tiếng tạch yếu ớt ngoài sân trước giờ đi làm. Ben đánh xe bán tải đậu đối đầu, mở cả hai nắp ca-pô rồi kiểm tra kỹ cặp kẹp cáp câu bình cực dương đỏ và cực âm đen trước khi vặn chìa đề máy.",
     outroEn:
-      "Unlacing their gloves afterward, both felt lighter, sharper, and ready for a peaceful weekend.",
+      "The engine roared straight back to life on the first try, saving Nam from missing his morning meeting.",
     outroVi:
-      "Tháo găng ra sau buổi tập, cả hai thấy người nhẹ tênh, đầu óc sắc bén hơn và sẵn sàng cho cuối tuần thảnh thơi.",
+      "Động cơ gầm vang trở lại ngay lần đề đầu tiên, cứu Nam thoát khỏi cảnh trễ buổi họp sáng.",
   },
   {
-    genre: "health",
-    emoji: "👟",
-    titleEn: "The Friendly Ten-Thousand-Step Rivalry",
-    titleVi: "Cuộc đua mười nghìn bước chân vui nhộn",
-    speakers: ["Nga", "Chris"],
+    topic: "Electric / Mechanic",
+    emoji: "🔨",
+    titleEn: "Hanging Heavy Shelves with a Power Drill",
+    titleVi: "Khoan Tường Treo Kệ Nặng Bằng Máy Khoan Cầm Tay",
+    speakers: ["Claire", "Long"],
     introEn:
-      "A lighthearted smartwatch challenge soon had Nga taking the stairs to the fifth floor and Chris pacing the courtyard during phone calls. Every evening at eight, screenshots of their step rings sparked cheerful banter and last-minute living-room laps.",
+      "Mounting floating oak shelves onto a concrete apartment wall required more muscle than ordinary nails could offer. Long checked the bubble level and marked neat pencil crosses while Claire fitted a masonry bit into the cordless drill, tapped in plastic wall anchors, and drove each steel screw flush.",
     introVi:
-      "Thử thách vui trên đồng hồ thông minh nhanh chóng khiến Nga chọn leo thang bộ lên tầng năm còn Chris đi dạo quanh sân mỗi khi nghe điện thoại. Cứ tám giờ tối, ảnh chụp vòng bước chân của cả hai lại châm ngòi cho màn trêu chọc và vài vòng đi bộ phút chót quanh phòng khách.",
+      "Gắn kệ gỗ sồi chịu lực lên bức tường bê tông căn hộ đòi hỏi độ chắc chắn mà đinh thường không thể gánh nổi. Long căn thước thủy đánh dấu chữ thập bằng bút chì còn Claire lắp mũi khoan bê tông vào máy khoan pin, đóng tắc kê nhựa rồi bắt từng con vít thép sát mặt tường.",
     outroEn:
-      "By the end of the month, both had built an effortless walking streak neither wanted to break.",
+      "Stepping back to stack ten hardcover books on the level shelf confirmed their measurements were spot-on.",
     outroVi:
-      "Đến cuối tháng, cả hai đều đã hình thành chuỗi ngày đi bộ tự nhiên mà chẳng ai nỡ làm đứt quãng.",
+      "Lùi lại xếp thử mười cuốn sách bìa cứng lên chiếc kệ thẳng tắp chứng tỏ phép đo của cả hai chuẩn không lệch ly nào.",
   },
   {
-    genre: "health",
-    emoji: "🛶",
-    titleEn: "Steady Paddles Across the Calm Reservoir",
-    titleVi: "Chèo kayak rèn sức bền giữa hồ nước phẳng lặng",
-    speakers: ["Grace", "Owen"],
+    topic: "Electric / Mechanic",
+    emoji: "🔧",
+    titleEn: "Replacing a Stripped Bolt Under the Sink",
+    titleVi: "Thay Con Bu-lông Trờn Ren Dưới Bồn Rửa",
+    speakers: ["Phat", "Sam"],
     introEn:
-      "Life jackets buckled snug, Grace and Owen launched a tandem kayak across mirror-smooth water framed by green hills. Syncing left-and-right strokes took ten comical zigzags before their boat finally sliced straight ahead like an arrow.",
+      "A slow drip beneath the kitchen basin led Phat and Sam straight to a rusty, half-stripped mounting bolt tucked behind the drain trap. After spraying penetrating oil and clamping firmly with locking pliers, they finally broke the stubborn nut free and sealed the new fitting with fresh thread tape.",
     introVi:
-      "Cài chặt áo phao, Grace và Owen đẩy chiếc kayak đôi ra mặt hồ phẳng lặng như gương giữa vòng tay đồi xanh. Đồng bộ nhịp chèo trái phải mất đúng mười cú lượn hình chữ chi hài hước trước khi con thuyền lướt thẳng tắp như mũi tên.",
+      "Giọt nước rỉ chậm dưới chậu rửa bếp dẫn Phát và Sam tới ngay con bu-lông rỉ sét trờn ren nằm khuất sau ống xi-phông. Sau khi xịt dầu chống rỉ và kẹp chặt bằng kìm chết, cả hai cuối cùng cũng vặn bung được đai ốc cứng đầu rồi quấn băng tan mới cho khớp nối thay thế.",
     outroEn:
-      "With tired shoulders and sun-warmed smiles, they agreed outdoor workouts never feel like a chore.",
+      "Running the tap at full blast left the cardboard test sheet underneath completely bone-dry.",
     outroVi:
-      "Đôi vai hơi mỏi nhưng nụ cười rạng rỡ nắng gió, cả hai đồng tình vận động ngoài trời chưa bao giờ mang cảm giác ép buộc.",
+      "Mở vòi xả hết cỡ mà tờ bìa lót thử bên dưới vẫn khô cong không một giọt nước.",
+  },
+  {
+    topic: "Electric / Mechanic",
+    emoji: "💡",
+    titleEn: "Rewiring a Vintage Desk Lamp",
+    titleVi: "Đi Lại Dây Điện Cho Chiếc Đèn Bàn Cổ",
+    speakers: ["Mai", "Noah"],
+    introEn:
+      "The brass desk lamp Mai found at a flea market looked gorgeous, yet its frayed fabric cord was far too risky to plug into any wall. At the kitchen table, she and Noah threaded a fresh braided cable through the curved neck, stripped clean copper ends, and secured both leads beneath the brass socket screws.",
+    introVi:
+      "Chiếc đèn bàn bằng đồng Mai săn được ngoài chợ đồ cũ trông tuyệt đẹp, nhưng đoạn dây vải sờn rách thì quá nguy hiểm để cắm điện. Ngay tại bàn ăn, cô và Noah luồn sợi cáp bọc dù mới qua thân đèn cong, tuốt gọn đầu lõi đồng rồi siết chặt hai cực dưới ốc đui đồng.",
+    outroEn:
+      "Clicking the pull-chain sent a warm amber glow spilling safely across the desk once more.",
+    outroVi:
+      "Kéo nhẹ dây công tắc làm ánh sáng vàng ấm lan tỏa an toàn khắp mặt bàn một lần nữa.",
+  },
+  {
+    topic: "Electric / Mechanic",
+    emoji: "🏍️",
+    titleEn: "Tuning the Motorbike Engine in the Alley",
+    titleVi: "Canh Chỉnh Động Cơ Xe Máy Trong Xưởng Nhỏ",
+    speakers: ["Huy", "Son"],
+    introEn:
+      "Huy's trusty motorbike had been idling roughly at red lights, so he rolled it into mechanic Son's open-air garage for a proper tune-up. Using a spark plug socket, feeler gauge, and slim flathead driver, Son cleaned the carbon buildup and dialed in the air-fuel mixture screw by ear.",
+    introVi:
+      "Chiếc xe máy gắn bó lâu năm của Huy dạo này cứ nổ cà giật lúc dừng đèn đỏ, nên cậu dắt xe vào tiệm sửa thoáng đãng của anh Sơn để canh chỉnh kỹ. Dùng tuýp mở bugi, thước lá đo khe hở và tua vít dẹt mảnh, anh Sơn vệ sinh muội than rồi lắng nghe tiếng máy để chỉnh lại ốc gió xăng.",
+    outroEn:
+      "When Huy twisted the throttle, the engine purred evenly like it had just left the showroom.",
+    outroVi:
+      "Khi Huy nhích nhẹ tay ga, động cơ nổ đều êm ru như thể vừa mới dắt ra từ cửa hàng.",
+  },
+  {
+    topic: "Electric / Mechanic",
+    emoji: "🧵",
+    titleEn: "Crimping Fresh Cables in the Tech Corner",
+    titleVi: "Bấm Đầu Dây Cáp Mới Ở Góc Kỹ Thuật",
+    speakers: ["Kien", "Alex"],
+    introEn:
+      "Tangled cords snaking behind the studio desk pushed Kien and Alex to build custom-length Ethernet and power runs from scratch. With a sharp cable stripper, heavy crimping pliers, and a blinking pinout tester, they clipped neat connectors onto every line and bundled them inside a slim wall conduit.",
+    introVi:
+      "Đống dây rối rắm bò lổm ngổm sau bàn làm việc thôi thúc Kiên và Alex tự cắt bấm dây mạng và dây nguồn đúng chiều dài chuẩn. Với kìm tuốt vỏ sắc, kìm bấm đầu cáp chắc tay và hộp kiểm tra tín hiệu nhấp nháy, cả hai bấm gọn từng đầu nối rồi bó đẹp vào máng dây áp tường.",
+    outroEn:
+      "Seeing all eight tester lights flash in order brought deep satisfaction to every wire-loving nerve.",
+    outroVi:
+      "Nhìn cả tám đèn kiểm tra sáng tuần tự theo hàng mang lại cảm giác thỏa mãn khó tả cho dân mê dây cáp.",
+  },
+  {
+    topic: "Electric / Mechanic",
+    emoji: "⚙️",
+    titleEn: "Greasing a Jammed Garage Door Track",
+    titleVi: "Tra Mỡ Cho Ray Cửa Ga-ra Bị Kẹt",
+    speakers: ["Long", "Dad"],
+    introEn:
+      "Every time the metal garage door rolled halfway up, a harsh scraping sound echoed down the entire driveway. Long held a bright work light while his dad nudged a bent guide bracket straight with a pry bar, tightened the loose hinge bolts, and sprayed silicone grease along every steel roller.",
+    introVi:
+      "Mỗi lần cánh cửa sắt ga-ra cuốn lên lưng chừng, một tiếng rít chói tai lại vang khắp cả lối vào. Long rọi đèn pin cầm tay trong lúc bố dùng xà beng nhỏ nắn thẳng chiếc giá đỡ bị cong, siết chặt ốc bản lề lỏng rồi xịt mỡ silicon dọc từng con lăn thép.",
+    outroEn:
+      "Testing the remote sent the heavy door gliding smoothly upward without waking the neighbors.",
+    outroVi:
+      "Bấm thử điều khiển từ xa làm cánh cửa nặng trượt lên nhẹ tênh mà chẳng còn làm phiền hàng xóm.",
+  },
+  {
+    topic: "Electric / Mechanic",
+    emoji: "🔦",
+    titleEn: "Tracing a Tripped Switch in the Breaker Panel",
+    titleVi: "Dò Công Tắc Ngắt Trong Tủ Điện Tổng",
+    speakers: ["Trang", "Kevin"],
+    introEn:
+      "Running the microwave and electric kettle together suddenly plunged half the kitchen into silence, tripping a switch inside the hallway fuse box. Wearing a bright LED headlamp, Trang read off each faded circuit label while Kevin tested the panel with a non-contact voltage pen.",
+    introVi:
+      "Bật cùng lúc lò vi sóng và ấm siêu tốc bất ngờ làm nửa gian bếp im bặt vì nhảy công tắc trong tủ điện hành lang. Đeo đèn pin đội đầu sáng rõ, Trang đọc từng nhãn mạch điện đã mờ còn Kevin dùng bút thử điện không tiếp xúc kiểm tra toàn bộ bảng cầu dao.",
+    outroEn:
+      "Relabeling every breaker cleanly with printed tape ensured nobody would ever play fuse-box roulette again.",
+    outroVi:
+      "Dán lại nhãn in rõ ràng cho từng aptomat giúp từ nay không ai phải đoán mò trong tủ điện nữa.",
+  },
+  {
+    topic: "Electric / Mechanic",
+    emoji: "🪚",
+    titleEn: "Building a Sturdy Workbench from Scratch",
+    titleVi: "Tự Đóng Bàn Làm Việc Cơ Khí Chắc Chắn",
+    speakers: ["Bao", "Leo"],
+    introEn:
+      "Tired of clamping projects onto wobbly folding tables, Bao and Leo dedicated a sunny weekend to building a real timber-and-steel workbench. Armed with bar clamps, a carpenter's square, a circular saw, and heavy lag bolts, they framed legs sturdy enough to hold an engine block.",
+    introVi:
+      "Chán cảnh phải kẹp đồ sửa chữa lên chiếc bàn gấp lung lay, Bảo và Leo dành trọn một cuối tuần nắng đẹp tự đóng bàn cơ khí gỗ khung thép thực thụ. Với cặp cảo kẹp, thước vuông thợ mộc, máy cưa đĩa và bu-lông lớn, họ dựng bộ chân bàn chắc khỏe đủ gánh cả khối động cơ.",
+    outroEn:
+      "Mounting a cast-iron vise on the front corner officially turned the dusty garage into a real workshop.",
+    outroVi:
+      "Bắt xong chiếc ê-tô gang vào góc trước bàn chính thức biến nhà kho bụi bặm thành một xưởng chế tác đúng nghĩa.",
+  },
+  {
+    topic: "Electric / Mechanic",
+    emoji: "🛞",
+    titleEn: "Patching a Punctured Scooter Tire",
+    titleVi: "Vá Lốp Xe Tay Ga Bị Cán Đinh",
+    speakers: ["Phuc", "Uncle Hai"],
+    introEn:
+      "A shiny roofing nail wedged squarely into the rear tread turned Phuc's scooter tire pancake-flat right outside Uncle Hai's yard. Pulling out needle-nose pliers, a tubeless rubber plug kit, and a compact electric air pump, they extracted the nail, sealed the puncture, and checked the gauge to thirty-two PSI.",
+    introVi:
+      "Chiếc đinh lợp mái bóng loáng cắm thẳng vào rãnh lốp sau làm bánh xe tay ga của Phúc xẹp lép ngay trước sân nhà chú Hai. Lấy kìm mũi nhọn, bộ vá dùi lốp không săm và máy bơm điện cầm tay, hai chú cháu rút đinh, nhét dây cao su bít lỗ thủng rồi kiểm tra đồng hồ áp suất chuẩn ba mươi hai PSI.",
+    outroEn:
+      "A quick soap-bubble spray proved the patch held airtight for the entire ride home.",
+    outroVi:
+      "Xịt thử ít nước xà phòng xác nhận mối vá kín hơi tuyệt đối cho trọn chặng đường về nhà.",
+  },
+  {
+    topic: "Electric / Mechanic",
+    emoji: "🧲",
+    titleEn: "Rescuing a Dropped Screw Inside the Engine Bay",
+    titleVi: "Giải Cứu Con Ốc Rơi Sâu Trong Khoang Máy",
+    speakers: ["Duc", "Khoa"],
+    introEn:
+      "Installing a new air filter looked like a five-minute job until one tiny ten-millimeter bolt slipped from Duc's fingers and vanished deep beneath the radiator hoses. Refusing to give up, Khoa extended a telescopic magnetic pickup wand and guided it beside a slim inspection flashlight until a crisp metallic click echoed upward.",
+    introVi:
+      "Thay lọc gió mới tưởng chỉ mất năm phút cho tới khi một con ốc mười ly nhỏ xíu tuột khỏi ngón tay Đức rồi lọt sâu dưới mấy ống nước tản nhiệt. Không chịu bỏ cuộc, Khoa kéo dài cây gậy hút nam châm rút gọn rồi rọi đèn kiểm tra mảnh dò từng khe hẹp cho tới khi tiếng tách kim loại giòn tan vang lên.",
+    outroEn:
+      "Lifting the rescued bolt into the sunlight felt like landing a trophy fish on a tiny steel rod.",
+    outroVi:
+      "Nhấc con ốc vừa cứu lên dưới ánh nắng thấy phấn khích y như vừa câu được con cá lớn bằng chiếc cần thép bé xíu.",
+  },
+  {
+    topic: "Electric / Mechanic",
+    emoji: "🌀",
+    titleEn: "Fixing a Slow Ceiling Fan Motor",
+    titleVi: "Sửa Mô-tơ Quạt Trần Quay Chậm",
+    speakers: ["Minh", "Uncle Thanh"],
+    introEn:
+      "Even on its highest setting, the bedroom ceiling fan barely stirred the humid summer air, humming softly like a tired bee. After cutting power at the breaker, Minh climbed the stepladder while Uncle Thanh passed up wire strippers, electrical tape, and a fresh start capacitor.",
+    introVi:
+      "Ngay cả khi bật số lớn nhất, chiếc quạt trần phòng ngủ vẫn quay lờ đờ chẳng đủ xua hơi nóng mùa hè, chỉ rền nhẹ như chú ong mệt mỏi. Sau khi ngắt điện cầu dao, Minh leo thang chữ A còn chú Thanh đưa lên kìm tuốt dây, băng keo điện và một chiếc tụ khởi động mới tinh.",
+    outroEn:
+      "Swapping the worn capacitor restored a crisp, cool breeze across the entire room in under fifteen minutes.",
+    outroVi:
+      "Thay xong chiếc tụ cũ yếu mang luồng gió mát rượi quay trở lại khắp căn phòng trong chưa đầy mười lăm phút.",
+  },
+  {
+    topic: "Electric / Mechanic",
+    emoji: "⚙️",
+    titleEn: "Restoring Rusty Chisels and Hand Tools",
+    titleVi: "Phục Chế Bộ Đục Và Dụng Cụ Cầm Tay Bị Rỉ Sét",
+    speakers: ["Kenji", "Dave"],
+    introEn:
+      "Inside an attic chest, Kenji uncovered his grandfather's vintage box of carbon-steel chisels and brass calipers coated in decades of orange rust. Over a quiet afternoon, he and Dave scrubbed away flakes with a stiff wire brush, soaked the steel in rust remover, and honed every bevel on a wet sharpening stone.",
+    introVi:
+      "Trong chiếc rương trên gác mái, Kenji tìm thấy hộp đục thép cacbon và thước kẹp đồng cổ của ông nội phủ đầy lớp rỉ cam sau mấy chục năm. Suốt buổi chiều yên tĩnh, cậu và anh Dave chà sạch mảng rỉ bằng bàn chải sắt, ngâm thép trong dung dịch tẩy rỉ rồi mài sắc từng lưỡi vát trên viên đá mài nước.",
+    outroEn:
+      "A light coat of machine oil left the gleaming blades sharp enough to shave curling wood ribbons effortlessly.",
+    outroVi:
+      "Lớp dầu máy mỏng phủ lên những lưỡi thép sáng bóng giờ sắc bén tới mức bào ra từng dải gỗ xoăn nhẹ tênh.",
+  },
+  {
+    topic: "Electric / Mechanic",
+    emoji: "🎛️",
+    titleEn: "Calibrating a DIY Bluetooth Speaker Kit",
+    titleVi: "Lắp Ráp Và Cân Chỉnh Bộ Loa Tự Chế",
+    speakers: ["An", "Chloe"],
+    introEn:
+      "Scattered across the anti-static mat sat two miniature speakers, a green amplifier circuit board, brass standoffs, and a shiny metal toggle switch. An and Chloe followed the wiring schematic step by step, checking resistor polarity with a multimeter before tightening the acrylic casing screws.",
+    introVi:
+      "Trải khắp tấm thảm chống tĩnh điện là hai củ loa nhỏ, bảng mạch khuếch đại xanh lá, trụ đồng đỡ mạch và công tắc gạt kim loại sáng bóng. An và Chloe làm theo sơ đồ đấu dây từng bước, kiểm tra cực điện trở bằng đồng hồ đo trước khi siết ốc vỏ mica trong suốt.",
+    outroEn:
+      "When the tiny blue LED blinked on and warm bass filled the garage, they celebrated with an impromptu dance.",
+    outroVi:
+      "Khi chiếc đèn LED xanh tí hon bật sáng và âm trầm ấm áp vang lên khắp xưởng, cả hai nhảy nhót ăn mừng ngay tại chỗ.",
+  },
+  {
+    topic: "Electric / Mechanic",
+    emoji: "🧤",
+    titleEn: "End-of-Day Workshop Cleanup Routine",
+    titleVi: "Nghi Thức Dọn Xưởng Cuối Ngày Của Thợ Cơ Khí",
+    speakers: ["Tuan", "Nam"],
+    introEn:
+      "Good mechanics know a job is never finished until the bench is spotless and every tool returns to its proper hook on the pegboard. As evening settled outside the garage door, Tuan wiped oil smudges off the chrome wrenches while Nam coiled heavy extension cords and swept metal shavings off the concrete floor.",
+    introVi:
+      "Người thợ giỏi hiểu rằng công việc chỉ thực sự xong khi mặt bàn sạch bóng và mọi món đồ nghề đã về đúng móc trên bảng treo. Khi màn tối buông ngoài cửa ga-ra, Tuấn lau sạch vết dầu trên bộ cờ lê mạ crôm còn Nam cuộn gọn dây điện nối dài và quét sạch mạt sắt trên nền bê tông.",
+    outroEn:
+      "Hanging their work gloves and goggles side by side left the whole shop ready for next Saturday's build.",
+    outroVi:
+      "Treo gọn găng tay và kính bảo hộ cạnh nhau khiến cả căn xưởng tinh tươm sẵn sàng cho dự án thứ Bảy tuần sau.",
   },
 ];
 
-export const BATCH4_BRIDGES: Record<"food" | "health", StoryBridge[]> = {
-  food: [
+export const BATCH4_BRIDGES: Record<
+  "Stores / Shops" | "Department" | "Electric / Mechanic",
+  StoryBridge[]
+> = {
+  "Stores / Shops": [
     {
-      en: "Right as the first aromatic dish landed on the table, someone chimed in:",
-      vi: "Đúng lúc món thơm lừng đầu tiên vừa được bưng ra bàn, có người liền lên tiếng:",
+      en: "Pushing our cart slowly down the crowded aisle, I pointed out:",
+      vi: "Vừa đẩy xe chậm rãi dọc lối đi đông người, mình vừa chỉ tay nói:",
     },
     {
-      en: "Between crunchy bites, the conversation drifted straight to this:",
-      vi: "Giữa những miếng nhai giòn rụm, câu chuyện liền chuyển thẳng sang chuyện này:",
+      en: "Checking the next item off our weekend shopping list, someone remarked:",
+      vi: "Gạch bỏ món tiếp theo trên danh sách đi chợ cuối tuần, có người liền nhận xét:",
     },
     {
-      en: "While waiting for the broth to come to a gentle simmer, I remarked:",
-      vi: "Trong lúc chờ nồi nước dùng sôi lăn tăn, mình buột miệng nhận xét:",
+      en: "While waiting our turn at the busy shop counter, we talked about this:",
+      vi: "Trong lúc đứng chờ tới lượt tại quầy cửa hàng đông khách, tụi mình bàn sang chuyện này:",
     },
     {
-      en: "After one curious taste test from the wooden spoon, we laughed and said:",
-      vi: "Sau một lần nếm thử đầy tò mò từ chiếc thìa gỗ, cả hai bật cười rồi nói:",
+      en: "Comparing prices on two shelves right beside the display case, I added:",
+      vi: "So sánh giá trên hai kệ hàng ngay cạnh tủ kính trưng bày, mình nói thêm:",
     },
     {
-      en: "Passing the dipping sauce across the counter, I couldn't help adding:",
-      vi: "Chuyền chén nước chấm qua mặt bàn, mình không nhịn được mà nói thêm:",
+      en: "Before we leave this neighborhood shop, listen to what the clerk reminded us:",
+      vi: "Trước khi rời khỏi cửa hàng quen trong khu phố này, nghe xem anh bán hàng nhắc tụi mình câu gì:",
     },
     {
-      en: "Just as the kitchen timer buzzed, a funny thought popped up:",
-      vi: "Ngay khi đồng hồ hẹn giờ bếp kêu tít tít, một ý nghĩ thú vị chợt nảy ra:",
+      en: "Tucking another fresh item neatly into our canvas tote bag, I laughed and said:",
+      vi: "Xếp gọn thêm một món tươi mới vào chiếc túi vải, mình bật cười bảo:",
     },
     {
-      en: "Savoring the warm steam rising from the bowl, we started talking about it:",
-      vi: "Tận hưởng làn khói ấm bốc lên từ bát ăn, tụi mình bắt đầu bàn tán:",
+      en: "Right as the shop door bell jingled behind a new customer, we noticed:",
+      vi: "Đúng lúc chuông cửa tiệm reo leng keng sau lưng vị khách mới, tụi mình chợt nhận ra:",
     },
     {
-      en: "Honestly, good food always makes people open up—listen to this:",
-      vi: "Thật sự đấy, đồ ăn ngon lúc nào cũng khiến người ta dễ mở lòng — nghe này:",
+      en: "Looking over the colorful storefront display on our morning errand run, someone said:",
+      vi: "Ngắm qua gian trưng bày bắt mắt trước cửa tiệm trên đường đi mua sắm sáng, có người nói:",
     },
     {
-      en: "While chopping fresh herbs side by side, I shared a quick thought:",
-      vi: "Trong lúc đứng cạnh nhau thái rau thơm tươi, mình chia sẻ nhanh một suy nghĩ:",
+      en: "Hold on—before heading straight to the checkout lane, keep this in mind:",
+      vi: "Khoan đã — trước khi đi thẳng ra quầy tính tiền, nhớ lấy điều này nhé:",
     },
     {
-      en: "Before ordering a second round for the table, someone reminded us:",
-      vi: "Trước khi gọi thêm lượt món thứ hai cho cả bàn, có người liền nhắc:",
+      en: "Between picking up groceries and stopping by the bakery, we chatted about this:",
+      vi: "Giữa lúc ghé cửa hàng thực phẩm và tạt qua tiệm bánh, tụi mình trò chuyện về điều này:",
     },
     {
-      en: "Taking a slow sip to balance the spice, I smiled and replied:",
-      vi: "Nhấp một ngụm chậm rãi cho dịu vị cay, mình mỉm cười đáp lại:",
+      en: "Scanning the neat rows of stocked shelves from top to bottom, I mentioned:",
+      vi: "Rảo mắt nhìn dọc những dãy kệ xếp đầy hàng từ trên xuống dưới, mình nhắc tới:",
     },
     {
-      en: "That crispy first crunch immediately sparked a lively debate:",
-      vi: "Tiếng cắn giòn tan đầu tiên lập tức châm ngòi cho cuộc bàn luận sôi nổi:",
+      en: "Speaking of finding the best local stores around the block, think about this:",
+      vi: "Nhắc chuyện tìm những cửa hàng địa phương chất lượng quanh khu nhà, cứ nghĩ xem:",
     },
     {
-      en: "Wiping a smudge of flour off the apron, I jokingly pointed out:",
-      vi: "Phủi vệt bột mì bám trên tạp dề, mình đùa vui chỉ ra rằng:",
+      en: "Glancing at our paper receipt while stepping back onto the sidewalk, I admitted:",
+      vi: "Liếc qua tờ hóa đơn giấy khi bước trở ra vỉa hè, mình thật thà thừa nhận:",
     },
     {
-      en: "Over clinking glasses and shared plates, we kept the story rolling:",
-      vi: "Bên tiếng cụng ly và những đĩa đồ ăn gọi chung, tụi mình tiếp tục câu chuyện:",
+      en: "Wait a second—while we are already browsing this section of the store, remember:",
+      vi: "Chờ một chút — sẵn đang dạo ngay khu vực này của cửa hàng, hãy nhớ:",
     },
     {
-      en: "Wait until you hear what came up right before dessert arrived:",
-      vi: "Chờ nghe xem chuyện gì vừa được nhắc tới ngay trước khi món tráng miệng ra nhé:",
+      en: "Chatting warmly with the friendly shopkeeper behind the counter brought this up:",
+      vi: "Trò chuyện rôm rả với bác chủ tiệm thân thiện sau quầy khiến tụi mình nhớ tới chuyện này:",
     },
     {
-      en: "Carefully tasting the seasoning one last time, I nodded and said:",
-      vi: "Nếm kỹ lại độ đậm đà lần cuối, mình gật gù rồi nói:",
+      en: "Balancing two full shopping bags on the walk to our next stop, someone chuckled:",
+      vi: "Xách cân hai túi đồ nặng trĩu trên đường đi tới điểm ghé kế tiếp, có người cười khẽ:",
     },
     {
-      en: "Looking over the colorful spread on the table, it hit me:",
-      vi: "Ngắm nhìn bàn đồ ăn rực rỡ sắc màu trước mặt, mình chợt nghĩ ra:",
+      en: "Every weekend errand loop teaches you a clever shopping habit—for instance:",
+      vi: "Mỗi vòng đi mua sắm cuối tuần lại dạy mình thêm một thói quen khéo léo — ví dụ như:",
     },
     {
-      en: "Even the chef behind the counter chuckled when we mentioned this:",
-      vi: "Ngay cả đầu bếp sau quầy cũng bật cười khi tụi mình nhắc đến điều này:",
-    },
-    {
-      en: "Folding the menu shut with a satisfied grin, I brought up another point:",
-      vi: "Gấp thực đơn lại với nụ cười mãn nguyện, mình nêu thêm một ý nữa:",
-    },
-    {
-      en: "As the sweet aroma filled the whole room, someone leaned in and said:",
-      vi: "Khi hương thơm ngọt dịu lan tỏa khắp phòng, có người ghé lại nói nhỏ:",
-    },
-    {
-      en: "Nothing brings friends together like a shared skillet—speaking of which,",
-      vi: "Chẳng gì gắn kết bạn bè bằng một chảo đồ ăn chung — nhắc mới nhớ,",
-    },
-    {
-      en: "Halfway through comparing our favorite flavors, we noticed something neat:",
-      vi: "Đang dở chừng so sánh những hương vị yêu thích thì tụi mình chợt nhận ra điều hay ho:",
-    },
-    {
-      en: "Setting down the chopsticks for a quick breather, I admitted:",
-      vi: "Đặt đũa xuống nghỉ lấy hơi một chút, mình thật thà thừa nhận:",
-    },
-    {
-      en: "Before taking the very last bite on the plate, let's remember this:",
-      vi: "Trước khi gắp miếng cuối cùng trên đĩa, nhớ lấy câu này nhé:",
+      en: "Before we wrap up our neighborhood market trip for the day, note this down:",
+      vi: "Trước khi khép lại chuyến đi chợ quanh khu phố hôm nay, ghi nhớ câu này nhé:",
     },
   ],
-  health: [
+  Department: [
     {
-      en: "Catching our breath right after the warm-up, someone jumped in with:",
-      vi: "Vừa lấy lại nhịp thở ngay sau phần khởi động, có người liền tiếp lời:",
+      en: "Walking out of the weekly cross-department sync, a colleague leaned over and said:",
+      vi: "Bước ra khỏi cuộc họp phối hợp liên phòng ban hằng tuần, một đồng nghiệp ghé lại nói:",
     },
     {
-      en: "Between steady sets and quick sips of water, we talked about this:",
-      vi: "Giữa những hiệp tập đều đặn và vài ngụm nước nhanh, tụi mình bàn sang chuyện này:",
+      en: "Before finalizing the quarterly update for the other teams, we noted:",
+      vi: "Trước khi chốt bản cập nhật quý gửi sang các bộ phận khác, tụi mình ghi chú:",
     },
     {
-      en: "Shaking out our arms during a thirty-second rest, I laughed and said:",
-      vi: "Thả lỏng cánh tay trong ba mươi giây nghỉ giữa hiệp, mình bật cười nói:",
+      en: "Looking over the company org chart during onboarding, I quickly realized:",
+      vi: "Xem qua sơ đồ cơ cấu công ty trong buổi hội nhập nhân sự, mình nhanh chóng nhận ra:",
     },
     {
-      en: "Halfway through the morning route, the crisp air brought this to mind:",
-      vi: "Đi được nửa cung đường buổi sáng, bầu không khí trong lành làm mình chợt nhớ:",
+      en: "Between reviewing department budgets and answering client emails, someone pointed out:",
+      vi: "Giữa lúc rà soát ngân sách phòng ban và trả lời thư khách hàng, có người liền chỉ ra:",
     },
     {
-      en: "Checking our pace on the watch, we kept our spirits high:",
-      vi: "Liếc nhìn nhịp độ trên đồng hồ, tụi mình tiếp tục giữ tinh thần hào hứng:",
+      en: "While grabbing coffee by the pantry between back-to-back meetings, we talked about this:",
+      vi: "Trong lúc lấy cà phê ở khu bếp giữa hai cuộc họp nối tiếp nhau, tụi mình bàn sang chuyện này:",
     },
     {
-      en: "While stretching our shoulders gently on the mat, I remarked:",
-      vi: "Trong lúc nhẹ nhàng giãn vai trên thảm tập, mình buột miệng nói:",
+      en: "Checking the shared project timeline across departments, I added:",
+      vi: "Kiểm tra tiến độ dự án chung giữa các phòng ban, mình bổ sung thêm:",
     },
     {
-      en: "Even when our legs started to burn, we smiled and reminded each other:",
-      vi: "Ngay cả khi đôi chân bắt đầu mỏi nhừ, tụi mình vẫn cười và nhắc nhau:",
+      en: "Right before sending our proposal upstairs for leadership approval, remember:",
+      vi: "Ngay trước khi gửi bản đề xuất lên tầng trên chờ ban lãnh đạo duyệt, hãy nhớ:",
     },
     {
-      en: "Wait—before starting the next round, listen to this quick tip:",
-      vi: "Khoan đã — trước khi bắt đầu hiệp tiếp theo, nghe mẹo nhỏ này đã:",
+      en: "Every well-run company depends on clear handoffs between teams—speaking of which:",
+      vi: "Công ty nào vận hành trơn tru cũng nhờ bàn giao rõ ràng giữa các phòng ban — nhắc mới nhớ:",
     },
     {
-      en: "Wiping sweat off our brows at the water fountain, someone shared:",
-      vi: "Lau mồ hôi trên trán bên trụ nước uống, có người liền chia sẻ:",
+      en: "Flipping to the next slide of our quarterly department briefing, someone shared:",
+      vi: "Chuyển sang trang chiếu tiếp theo trong buổi báo cáo quý của phòng, có người chia sẻ:",
     },
     {
-      en: "Finding a calm, steady breathing rhythm made me realize something:",
-      vi: "Tìm được nhịp thở êm và đều khiến mình chợt nhận ra một điều:",
+      en: "Hold on—before we forward that request to another department, check this first:",
+      vi: "Khoan đã — trước khi chuyển yêu cầu đó sang phòng ban khác, kiểm tra ý này trước đã:",
     },
     {
-      en: "As the cool-down music softly faded in, we reflected out loud:",
-      vi: "Khi tiếng nhạc giãn cơ dịu nhẹ vang lên, tụi mình cùng chia sẻ thành tiếng:",
+      en: "During a quick desk-side chat with the team lead, it became obvious:",
+      vi: "Trong cuộc trao đổi nhanh ngay tại bàn làm việc cùng trưởng nhóm, điều này hiện lên thật rõ:",
     },
     {
-      en: "Honestly, showing up is half the victory—and speaking of which,",
-      vi: "Thật lòng mà nói, chịu bước ra tập đã là thắng một nửa rồi — nhắc mới nhớ,",
+      en: "Comparing notes from HR, Finance, and Operations reminded me of something:",
+      vi: "Đối chiếu ghi chú từ Nhân sự, Tài chính và Vận hành làm mình chợt nhớ ra một điều:",
     },
     {
-      en: "Lacing up our sneakers a little tighter, I jokingly added:",
-      vi: "Buộc chặt dây giày thể thao hơn một chút, mình đùa vui nói thêm:",
+      en: "Closing our laptops after a productive cross-functional workshop, I remarked:",
+      vi: "Gập máy tính lại sau buổi thảo luận liên phòng ban đầy hiệu quả, mình buột miệng nói:",
     },
     {
-      en: "Walking slowly to let our heart rates settle, we chatted about it:",
-      vi: "Đi bộ chậm rãi để nhịp tim hạ xuống, tụi mình thong thả trò chuyện:",
+      en: "When deadlines tighten at the end of the quarter, everyone in the office learns this:",
+      vi: "Khi hạn chót cuối quý dồn dập hơn, ai làm văn phòng cũng thấm thía điều này:",
     },
     {
-      en: "Right before the final sprint to the finish, someone shouted:",
-      vi: "Ngay trước cú bứt tốc cuối cùng về đích, có người hô vang:",
+      en: "Stepping into the elevator with colleagues from two different floors, we laughed over:",
+      vi: "Bước vào thang máy cùng đồng nghiệp từ hai tầng khác nhau, tụi mình cười vui khi nhắc tới:",
     },
     {
-      en: "Rolling out tight muscles after the session, I admitted honestly:",
-      vi: "Lăn giãn nhóm cơ đang căng sau buổi tập, mình thật lòng thú nhận:",
+      en: "To keep every department aligned on the same launch goal, let's keep in mind:",
+      vi: "Để giữ mọi phòng ban đi đúng một hướng cho mục tiêu ra mắt, tụi mình cùng nhớ:",
     },
     {
-      en: "Seeing our weekly streak grow longer sparked a cheerful thought:",
-      vi: "Thấy chuỗi ngày tập đều trong tuần dài thêm khiến một suy nghĩ vui nảy ra:",
+      en: "Updating the status board before our afternoon stand-up, someone chimed in:",
+      vi: "Cập nhật bảng tiến độ ngay trước buổi họp đứng đầu giờ chiều, có người tiếp lời:",
     },
     {
-      en: "Taking a deep inhale of fresh park air, we agreed right away:",
-      vi: "Hít một hơi thật sâu bầu không khí công viên mát lành, cả hai đồng tình ngay:",
+      en: "Before wrapping up the workday and logging out of the team channel, remember this:",
+      vi: "Trước khi kết thúc ngày làm việc và thoát khỏi kênh trò chuyện nhóm, nhớ lấy câu này nhé:",
+    },
+  ],
+  "Electric / Mechanic": [
+    {
+      en: "Reaching into the red toolbox for the right-sized wrench, I remarked:",
+      vi: "Thò tay vào hộp dụng cụ màu đỏ tìm chiếc cờ lê đúng cỡ, mình buột miệng nói:",
     },
     {
-      en: "During the quick water break on the sideline, we laughed over this:",
-      vi: "Trong phút nghỉ uống nước nhanh ngoài đường biên, tụi mình cười rộ vì chuyện này:",
+      en: "Before plugging in any power tool on the workbench, we always remind each other:",
+      vi: "Trước khi cắm điện bất kỳ máy cầm tay nào trên bàn kỹ thuật, tụi mình luôn nhắc nhau:",
     },
     {
-      en: "Tracking small daily habits really adds up—just think about this:",
-      vi: "Duy trì những thói quen nhỏ mỗi ngày tích lũy lên bất ngờ lắm — cứ nghĩ xem:",
+      en: "Wiping a smudge of grease off the metal bolt with a shop rag, someone pointed out:",
+      vi: "Dùng giẻ xưởng lau vệt dầu mỡ trên con bu-lông kim loại, có người liền chỉ ra:",
     },
     {
-      en: "Holding the last pose for five extra seconds, I whispered:",
-      vi: "Giữ tư thế cuối cùng thêm năm giây nữa, mình khẽ nói:",
+      en: "Checking the steady numbers on the digital multimeter screen, I added:",
+      vi: "Nhìn những con số ổn định trên màn hình đồng hồ vạn năng, mình nói thêm:",
     },
     {
-      en: "High-fiving after a tough interval, someone grinned and said:",
-      vi: "Đập tay ăn mừng sau lượt chạy biến tốc căng thẳng, có người cười tươi bảo:",
+      en: "Snapping on our safety goggles and sturdy work gloves, we talked about this:",
+      vi: "Đeo gọn kính bảo hộ cùng đôi găng tay chắc chắn, tụi mình bàn sang chuyện này:",
     },
     {
-      en: "Packing away our gear with tired yet happy smiles, we noted:",
-      vi: "Thu dọn đồ tập với nụ cười tuy mệt nhưng rạng rỡ, tụi mình rút ra:",
+      en: "Wait—before tightening that last screw all the way down, keep this in mind:",
+      vi: "Khoan đã — trước khi siết chặt hết cỡ con vít cuối cùng đó, nhớ lấy điều này:",
     },
     {
-      en: "Before we plan tomorrow's workout, let's keep one thing in mind:",
-      vi: "Trước khi lên lịch cho buổi tập ngày mai, nhớ giữ vững một điều này nhé:",
+      en: "Pausing beside the open garage hood to catch our breath, someone chuckled and said:",
+      vi: "Tạm dừng bên nắp ca-pô đang mở trong ga-ra để thở lấy hơi, có người cười khẽ bảo:",
+    },
+    {
+      en: "Sorting loose nuts, washers, and drill bits into a magnetic tray reminded me:",
+      vi: "Phân loại mấy con tán, vòng đệm và mũi khoan vào khay nam châm làm mình chợt nhớ:",
+    },
+    {
+      en: "Every weekend DIY repair teaches you respect for the right tool—for example:",
+      vi: "Mỗi lần tự tay sửa chữa cuối tuần lại dạy mình quý trọng đúng món đồ nghề — chẳng hạn:",
+    },
+    {
+      en: "Inspecting the freshly stripped copper cable under the work lamp, I noted:",
+      vi: "Soi kỹ đầu dây đồng vừa tuốt dưới ánh đèn xưởng, mình ghi nhận ngay:",
+    },
+    {
+      en: "Flipping the circuit breaker off first is rule number one—and speaking of which:",
+      vi: "Ngắt cầu dao điện trước tiên luôn là nguyên tắc số một — nhắc mới nhớ:",
+    },
+    {
+      en: "Between sanding rough edges and testing the newly soldered joint, we chatted about:",
+      vi: "Giữa lúc chà nhám cạnh gỗ và thử lại mối hàn mới chấm, tụi mình trò chuyện về:",
+    },
+    {
+      en: "Listening closely to the smooth hum of the repaired motor, someone grinned and said:",
+      vi: "Lắng nghe tiếng động cơ vừa sửa chạy êm ru, có người cười tươi nói:",
+    },
+    {
+      en: "Grabbing a pair of needle-nose pliers from the pegboard, I admitted:",
+      vi: "Lấy chiếc kìm mũi nhọn treo trên bảng đồ nghề xuống, mình thật thà thừa nhận:",
+    },
+    {
+      en: "Double-checking every wire connection before closing the casing brought this up:",
+      vi: "Kiểm tra lại từng mối nối dây trước khi đóng nắp vỏ khiến tụi mình nhớ tới chuyện này:",
+    },
+    {
+      en: "Rolling the heavy floor jack back under the bench, we agreed right away:",
+      vi: "Đẩy chiếc kích nâng nặng trở lại gầm bàn xưởng, cả hai đồng tình ngay:",
+    },
+    {
+      en: "Coiling the bright orange extension cord neatly across our arm, someone shared:",
+      vi: "Cuộn gọn sợi dây điện nối dài màu cam sáng qua cánh tay, có người chia sẻ:",
+    },
+    {
+      en: "Before we hang up our tools and shut the workshop light off for the night, remember:",
+      vi: "Trước khi treo gọn đồ nghề và tắt đèn xưởng nghỉ tối, hãy nhớ câu này nhé:",
     },
   ],
 };

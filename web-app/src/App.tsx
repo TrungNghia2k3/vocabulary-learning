@@ -645,6 +645,7 @@ export default function App() {
             learnedIds={learnedIds}
             onToggleLearned={handleToggleLearned}
             accent={accent}
+            selectedTopic={selectedTopic}
             deckLabel={
               selectedDeck === 'ALL'
                 ? 'Tất cả bộ từ'

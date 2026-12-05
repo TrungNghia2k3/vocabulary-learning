@@ -47,6 +47,7 @@ interface VocabGamesViewProps {
   onToggleLearned: (id: string) => void;
   accent: Accent;
   deckLabel: string;
+  selectedTopic?: string;
 }
 
 type GameTab = 'match' | 'boss' | 'rain' | 'puzzle' | 'story';
@@ -1505,6 +1506,7 @@ export function VocabGamesView({
   onToggleLearned,
   accent,
   deckLabel,
+  selectedTopic,
 }: VocabGamesViewProps) {
   const [activeGame, setActiveGame] = useState<GameTab>(() => {
     const g = getUrlParam('game');
@@ -1711,6 +1713,7 @@ export function VocabGamesView({
           learnedIds={learnedIds}
           onToggleLearned={onToggleLearned}
           accent={accent}
+          selectedTopic={selectedTopic}
           onEarnXp={handleEarnXp}
         />
       )}
