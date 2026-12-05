@@ -4,6 +4,7 @@ export type AppMode =
   | 'dashboard'
   | 'browse'
   | 'flashcard'
+  | 'games'
   | 'quiz'
   | 'image-quiz'
   | 'syn-ant-quiz'

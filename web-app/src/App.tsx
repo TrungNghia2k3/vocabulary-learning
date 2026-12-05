@@ -6,6 +6,7 @@ import {
   CalendarDays,
   Camera,
   FilePenLine,
+  Gamepad2,
   GitBranch,
   GraduationCap,
   Grid3X3,
@@ -29,6 +30,7 @@ import { Navbar } from './components/Navbar';
 import { Dashboard } from './components/Dashboard';
 import { BrowseView } from './components/BrowseView';
 import { FlashcardView } from './components/FlashcardView';
+import { VocabGamesView } from './components/VocabGamesView';
 import { QuizView } from './components/QuizView';
 import { ImageQuizView } from './components/ImageQuizView';
 import { SpellingView } from './components/SpellingView';
@@ -97,6 +99,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { id: 'browse', label: 'Duyệt từ', icon: List },
       { id: 'flashcard', label: 'Flashcard', icon: Layers },
+      { id: 'games', label: 'Mini-Game', icon: Gamepad2 },
       { id: 'image-quiz', label: 'What is it?', icon: Camera },
       { id: 'quiz', label: 'Quiz', icon: HelpCircle },
       { id: 'syn-ant-quiz', label: 'Đồng/Trái nghĩa', icon: Brain },
@@ -201,6 +204,7 @@ const DECK_AWARE_MODES = new Set<AppMode>([
   'dashboard',
   'browse',
   'flashcard',
+  'games',
   'image-quiz',
   'quiz',
   'syn-ant-quiz',
@@ -631,6 +635,23 @@ export default function App() {
             learnedIds={learnedIds}
             onToggleLearned={handleToggleLearned}
             accent={accent}
+          />
+        )}
+
+        {mode === 'games' && (
+          <VocabGamesView
+            key={`games-${selectedDeck}-${selectedTopic}`}
+            items={activeVocab}
+            learnedIds={learnedIds}
+            onToggleLearned={handleToggleLearned}
+            accent={accent}
+            deckLabel={
+              selectedDeck === 'ALL'
+                ? 'Tất cả bộ từ'
+                : selectedTopic !== 'ALL'
+                  ? `${selectedDeck} · ${selectedTopic}`
+                  : selectedDeck
+            }
           />
         )}
 
