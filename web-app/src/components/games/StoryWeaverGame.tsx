@@ -44,6 +44,7 @@ interface StoryWeaverGameProps {
   selectedDeck?: string;
   selectedTopic?: string;
   onEarnXp: (amount: number, combo: number) => void;
+  onWordResult?: (wordId: string, correct: boolean) => void;
 }
 
 type GlossStage = 'show' | 'blur' | 'off';
@@ -208,6 +209,7 @@ export function StoryWeaverGame({
   selectedDeck,
   selectedTopic,
   onEarnXp,
+  onWordResult,
 }: StoryWeaverGameProps) {
   // Detect whether the user explicitly selected a topic (or all active items belong to 1 matching topic)
   const lockedTopic = useMemo<StoryTopicId | null>(() => {
@@ -439,6 +441,9 @@ export function StoryWeaverGame({
       onComplete: () => {
         setSpeakingBeatId(null);
         recordStoryRead(activeStory.id, 20);
+        for (const b of beats) {
+          onWordResult?.(b.targetItem.id, true);
+        }
         playMatchChime(3);
       },
       onError: () => setSpeakingBeatId(null),
@@ -448,6 +453,9 @@ export function StoryWeaverGame({
   const handleMarkRepeatRead = () => {
     const next = (readLog[activeStory.id] || 0) + 1;
     recordStoryRead(activeStory.id, 15);
+    for (const b of beats) {
+      onWordResult?.(b.targetItem.id, true);
+    }
     playMatchChime(Math.min(6, next + 1));
   };
 
@@ -462,6 +470,7 @@ export function StoryWeaverGame({
       setWrongBlankIdx(null);
       playMatchChime(Object.keys(nextFilled).length);
       speakText(pickedItem.word, accent);
+      onWordResult?.(pickedItem.id, true);
 
       const nextOpen = beats.findIndex((_, i) => !nextFilled[i]);
       if (nextOpen === -1) {
@@ -474,6 +483,7 @@ export function StoryWeaverGame({
     } else {
       playErrorThud();
       setWrongBlankIdx(activeBlankIdx);
+      onWordResult?.(beat.targetItem.id, false);
       window.setTimeout(() => setWrongBlankIdx(null), 500);
     }
   };

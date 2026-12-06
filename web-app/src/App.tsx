@@ -717,8 +717,10 @@ export default function App() {
           <VocabGamesView
             key={`games-${effectiveSelectedDeck}-${selectedTopic}`}
             items={activeVocab}
+            allStudyItems={studyVocab}
             learnedIds={learnedIds}
             onToggleLearned={handleToggleLearned}
+            onMarkLearned={handleMarkLearned}
             accent={accent}
             selectedDeck={effectiveSelectedDeck}
             selectedTopic={selectedTopic}

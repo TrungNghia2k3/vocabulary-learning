@@ -31,6 +31,7 @@ interface WordRainGameProps {
   accent: Accent;
   deckLabel: string;
   onEarnXp: (amount: number, combo: number) => void;
+  onWordResult?: (wordId: string, correct: boolean) => void;
 }
 
 type RainControlMode = 'tap' | 'type';
@@ -86,6 +87,7 @@ export function WordRainGame({
   accent,
   deckLabel,
   onEarnXp,
+  onWordResult,
 }: WordRainGameProps) {
   const [controlMode, setControlMode] = useState<RainControlMode>(() =>
     typeof window !== 'undefined' && window.innerWidth >= 1024 ? 'tap' : 'tap'
@@ -121,6 +123,8 @@ export function WordRainGame({
   const scoreRef = useRef(0);
   const maxComboRef = useRef(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const onWordResultRef = useRef(onWordResult);
+  onWordResultRef.current = onWordResult;
 
   const validPool = useMemo(() => {
     const clean = items.filter((it) => it.word.trim() && it.meaning.trim());
@@ -248,6 +252,9 @@ export function WordRainGame({
         if (hitGround.length > 0) {
           playPlayerHurt();
           setCombo(0);
+          for (const item of hitGround) {
+            onWordResultRef.current?.(item.id, false);
+          }
           setMissedWords((mPrev) => {
             const seen = new Set(mPrev.map((x) => x.id));
             const next = [...mPrev];
@@ -345,6 +352,7 @@ export function WordRainGame({
       setDestroyedWords((prev) =>
         prev.some((w) => w.id === fw.item.id) ? prev : [...prev, fw.item]
       );
+      onWordResultRef.current?.(fw.item.id, true);
       speakText(fw.item.word, accent, 1.05);
     },
     [accent, combo, showToast, spawnWord]
@@ -357,6 +365,7 @@ export function WordRainGame({
     } else {
       playErrorThud();
       setCombo(0);
+      onWordResultRef.current?.(targetWord.item.id, false);
       showToast('Bắn hụt! Thử lại nhanh!', 'bad');
     }
   };

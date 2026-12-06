@@ -2,18 +2,24 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Award,
   BookOpen,
+  Brain,
   Check,
+  ChevronDown,
+  ChevronUp,
   CloudRain,
   Crown,
+  Dices,
   Flame,
   Gamepad2,
   Heart,
   Lightbulb,
   Play,
+  Plus,
   Puzzle,
   RefreshCw,
   RotateCcw,
   Shield,
+  SlidersHorizontal,
   Sparkles,
   Swords,
   Timer,
@@ -37,21 +43,34 @@ import {
   playVictoryFanfare,
   setSfxMuted,
 } from '../utils/gameSfx';
+import {
+  expandTodayPlan,
+  getOrBuildDailyPlan,
+  loadGameSrsStore,
+  pickSmartRandomGame,
+  recordSrsWordAttempt,
+  rotateTodayFocusTopic,
+  setAutoPilotPreference,
+  type GameSrsStore,
+  type GameTabId,
+} from '../utils/gameSrsEngine';
 import { WordRainGame } from './games/WordRainGame';
 import { WordPuzzleGame } from './games/WordPuzzleGame';
 import { StoryWeaverGame } from './games/StoryWeaverGame';
 
 interface VocabGamesViewProps {
   items: VocabItem[];
+  allStudyItems?: VocabItem[];
   learnedIds: Set<string>;
   onToggleLearned: (id: string) => void;
+  onMarkLearned?: (id: string) => void;
   accent: Accent;
   deckLabel: string;
   selectedDeck?: string;
   selectedTopic?: string;
 }
 
-type GameTab = 'match' | 'boss' | 'rain' | 'puzzle' | 'story';
+type GameTab = GameTabId;
 
 // ============================================================================
 // SHARED HELPERS & PERSISTENCE
@@ -168,10 +187,16 @@ function pickPrioritizedWords(
   items: VocabItem[],
   learnedIds: Set<string>,
   count: number,
-  prioritizeUnlearned: boolean
+  prioritizeUnlearned: boolean,
+  preserveOrder = false
 ): VocabItem[] {
   const valid = items.filter((it) => it.word.trim() && it.meaning.trim());
   if (valid.length <= count) return shuffleArray(valid);
+  if (preserveOrder) {
+    // Take from top urgent window (slightly wider than count for variety) then shuffle
+    const windowSize = Math.min(valid.length, Math.max(count + 4, Math.ceil(count * 1.5)));
+    return shuffleArray(valid.slice(0, windowSize)).slice(0, count);
+  }
   if (!prioritizeUnlearned) {
     return shuffleArray(valid).slice(0, count);
   }
@@ -201,6 +226,8 @@ function WordMatchBlitz({
   accent,
   deckLabel,
   onEarnXp,
+  onWordResult,
+  preserveOrder = false,
 }: {
   items: VocabItem[];
   learnedIds: Set<string>;
@@ -208,6 +235,8 @@ function WordMatchBlitz({
   accent: Accent;
   deckLabel: string;
   onEarnXp: (amount: number, combo: number) => void;
+  onWordResult?: (wordId: string, correct: boolean) => void;
+  preserveOrder?: boolean;
 }) {
   const [pairCount, setPairCount] = useState<6 | 8 | 10>(6);
   const [prioritizeUnlearned, setPrioritizeUnlearned] = useState(true);
@@ -267,7 +296,7 @@ function WordMatchBlitz({
       const chosen =
         reuseItems && reuseItems.length >= 2
           ? reuseItems
-          : pickPrioritizedWords(items, learnedIds, pairCount, prioritizeUnlearned);
+          : pickPrioritizedWords(items, learnedIds, pairCount, prioritizeUnlearned, preserveOrder);
 
       const newTiles: MatchTile[] = shuffleArray(
         chosen.flatMap((it) => [
@@ -313,7 +342,7 @@ function WordMatchBlitz({
         setElapsedMs(performance.now() - startTimeRef.current);
       }, 100);
     },
-    [accent, items, learnedIds, pairCount, prioritizeUnlearned, stopTimer]
+    [accent, items, learnedIds, pairCount, preserveOrder, prioritizeUnlearned, stopTimer]
   );
 
   // Reset to ready when deck or pairCount changes
@@ -368,6 +397,9 @@ function WordMatchBlitz({
       setCombo(nextCombo);
       setMaxCombo((m) => Math.max(m, nextCombo));
       setScore((s) => s + points);
+      if (!missedWordIds.has(tile.wordId)) {
+        onWordResult?.(tile.wordId, true);
+      }
       showBanner(
         nextCombo >= 2 ? `+${points} · COMBO x${nextCombo}! 🔥` : `+${points} Chuẩn xác!`,
         'good'
@@ -407,6 +439,10 @@ function WordMatchBlitz({
         next.add(tile.wordId);
         return next;
       });
+      onWordResult?.(first.wordId, false);
+      if (tile.wordId !== first.wordId) {
+        onWordResult?.(tile.wordId, false);
+      }
       showBanner('Trật nhịp! +1.5s', 'bad');
       window.setTimeout(() => setWrongPair(null), 420);
     }
@@ -853,6 +889,7 @@ function VocabDungeonRpg({
   accent,
   profile,
   onRecordVictory,
+  onWordResult,
 }: {
   items: VocabItem[];
   learnedIds: Set<string>;
@@ -860,6 +897,7 @@ function VocabDungeonRpg({
   accent: Accent;
   profile: RpgProfile;
   onRecordVictory: (xpGain: number, maxCombo: number, isBoss: boolean) => boolean;
+  onWordResult?: (wordId: string, correct: boolean) => void;
 }) {
   const [stageIdx, setStageIdx] = useState(0);
   const [prioritizeUnlearned, setPrioritizeUnlearned] = useState(true);
@@ -964,6 +1002,7 @@ function VocabDungeonRpg({
       setCrushedWords((prev) =>
         prev.some((w) => w.id === question.target.id) ? prev : [...prev, question.target]
       );
+      onWordResult?.(question.target.id, true);
 
       setMonsterHitAnim(true);
       window.setTimeout(() => setMonsterHitAnim(false), 320);
@@ -1003,6 +1042,7 @@ function VocabDungeonRpg({
       setMissedWords((prev) =>
         prev.some((w) => w.id === question.target.id) ? prev : [...prev, question.target]
       );
+      onWordResult?.(question.target.id, false);
       setPlayerHitAnim(true);
       window.setTimeout(() => setPlayerHitAnim(false), 380);
       triggerFloating('Bị phản đòn! -1 ❤️', 'hurt');
@@ -1503,23 +1543,119 @@ function VocabDungeonRpg({
 
 export function VocabGamesView({
   items,
+  allStudyItems,
   learnedIds,
   onToggleLearned,
+  onMarkLearned,
   accent,
   deckLabel,
   selectedDeck,
   selectedTopic,
 }: VocabGamesViewProps) {
+  const [srsStore, setSrsStore] = useState<GameSrsStore>(() => loadGameSrsStore());
+  const [autoPilot, setAutoPilot] = useState<boolean>(() => loadGameSrsStore().autoPilotEnabled);
+  const [planOrderVersion, setPlanOrderVersion] = useState(0);
+  const [showTodayWords, setShowTodayWords] = useState(false);
+
+  const studyPool = useMemo(
+    () => (allStudyItems && allStudyItems.length > 0 ? allStudyItems : items),
+    [allStudyItems, items]
+  );
+
+  // Live SRS plan (counters & mastery bars update immediately after every word!)
+  const { plan } = useMemo(
+    () => getOrBuildDailyPlan(studyPool, learnedIds, srsStore),
+    [studyPool, learnedIds, srsStore]
+  );
+
+  // Default to a smart random game when opening Mini-Game with no explicit ?game= param!
   const [activeGame, setActiveGame] = useState<GameTab>(() => {
     const g = getUrlParam('game');
-    return g === 'boss' || g === 'rain' || g === 'puzzle' || g === 'story' ? g : 'match';
+    if (g === 'match' || g === 'boss' || g === 'rain' || g === 'puzzle' || g === 'story') {
+      return g;
+    }
+    const initStore = loadGameSrsStore();
+    if (initStore.autoPilotEnabled) {
+      const played = initStore.daily?.gamesPlayedToday || [];
+      return pickSmartRandomGame('story', played);
+    }
+    return 'match';
   });
   const [sfxMuted, setMutedState] = useState<boolean>(() => isSfxMuted());
   const [rpgProfile, setRpgProfile] = useState<RpgProfile>(() => loadRpgProfile());
 
+  // Keep a STABLE array reference for the active game session so mid-game animations
+  // (e.g. Word Rain wave / Wordle grid / Story Cloze) NEVER reset when SRS stats update live.
+  // Refreshes whenever the user switches games, clicks random next game, adds +10 words, or rotates topic.
+  const latestActiveItemsRef = useRef<VocabItem[]>(plan.activeItems);
+  const latestFocusTopicItemsRef = useRef<VocabItem[]>(plan.focusTopicItems);
+  latestActiveItemsRef.current = plan.activeItems;
+  latestFocusTopicItemsRef.current = plan.focusTopicItems;
+
+  const sessionAutoItems = useMemo(
+    () => latestActiveItemsRef.current,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [plan.dateKey, plan.focusDeck, plan.focusTopic, plan.activeItems.length, planOrderVersion, autoPilot]
+  );
+  const sessionFocusTopicItems = useMemo(
+    () => latestFocusTopicItemsRef.current,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [plan.dateKey, plan.focusDeck, plan.focusTopic, plan.focusTopicItems.length, planOrderVersion, autoPilot]
+  );
+
   useEffect(() => {
     syncUrlParams({ game: activeGame });
   }, [activeGame]);
+
+  const activeGameRef = useRef<GameTab>(activeGame);
+  activeGameRef.current = activeGame;
+
+  const handleWordResult = useCallback(
+    (wordId: string, correct: boolean) => {
+      const { store: nextStore, newlyMastered } = recordSrsWordAttempt(
+        wordId,
+        correct,
+        activeGameRef.current
+      );
+      setSrsStore(nextStore);
+      if (newlyMastered && onMarkLearned) {
+        onMarkLearned(wordId);
+      }
+    },
+    [onMarkLearned]
+  );
+
+  const toggleAutoPilot = (next: boolean) => {
+    playTileTap();
+    stopSpeaking();
+    const updated = setAutoPilotPreference(next);
+    setSrsStore(updated);
+    setAutoPilot(next);
+    setPlanOrderVersion((v) => v + 1);
+  };
+
+  const handleRandomNextGame = () => {
+    stopSpeaking();
+    playMatchChime(2);
+    const nextGame = pickSmartRandomGame(activeGame, plan.gamesPlayedToday);
+    setPlanOrderVersion((v) => v + 1);
+    setActiveGame(nextGame);
+  };
+
+  const handleExpandToday = () => {
+    playTileTap();
+    const updated = expandTodayPlan(studyPool, learnedIds);
+    setSrsStore(updated);
+    setPlanOrderVersion((v) => v + 1);
+  };
+
+  const handleRotateTopic = () => {
+    playTileTap();
+    stopSpeaking();
+    const updated = rotateTodayFocusTopic(studyPool, learnedIds);
+    setSrsStore(updated);
+    setPlanOrderVersion((v) => v + 1);
+  };
 
   const toggleMute = () => {
     const next = !sfxMuted;
@@ -1558,11 +1694,32 @@ export function VocabGamesView({
 
   const lvl = getLevelInfo(rpgProfile.xp);
 
+  const effectiveItems = autoPilot ? sessionAutoItems : items;
+  const effectiveStoryItems = autoPilot ? sessionFocusTopicItems : items;
+  const effectiveDeckLabel = autoPilot
+    ? `Lộ trình SRS · ${plan.focusTopic}`
+    : deckLabel;
+  const effectiveSelectedDeck = autoPilot ? plan.focusDeck : selectedDeck;
+  const effectiveSelectedTopic = autoPilot ? plan.focusTopic : selectedTopic;
+
+  const dailyPct = Math.min(
+    100,
+    Math.round((plan.attemptsToday / Math.max(1, plan.dailyGoalAttempts)) * 100)
+  );
+  const libraryMasteredPct =
+    plan.totalLibraryWords > 0
+      ? Math.round((plan.masteredWords / plan.totalLibraryWords) * 100)
+      : 0;
+  const libraryLearningPct =
+    plan.totalLibraryWords > 0
+      ? Math.round((plan.learningWords / plan.totalLibraryWords) * 100)
+      : 0;
+
   return (
     <div className="space-y-4" style={{ overflowAnchor: 'none' }}>
       {/* Top Arcade Header */}
       <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs sm:p-4 dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 text-white shadow-sm">
               <Gamepad2 className="h-5 w-5" />
@@ -1577,24 +1734,262 @@ export function VocabGamesView({
                 </span>
               </div>
               <p className="truncate text-xs text-slate-500 dark:text-slate-400">
-                Đang dùng bộ <strong>{deckLabel}</strong> ({items.length} từ)
+                {autoPilot ? (
+                  <>
+                    Chế độ <strong>Tự động SRS</strong> · Gói hôm nay{' '}
+                    <strong>{plan.activeItems.length} từ</strong> (Chủ đề: {plan.focusTopic})
+                  </>
+                ) : (
+                  <>
+                    Đang dùng bộ <strong>{deckLabel}</strong> ({items.length} từ)
+                  </>
+                )}
               </p>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={toggleMute}
-            title={sfxMuted ? 'Bật âm thanh game (SFX)' : 'Tắt âm thanh game (SFX)'}
-            className={`shrink-0 rounded-xl border p-2 transition ${
-              sfxMuted
-                ? 'border-slate-200 bg-slate-100 text-slate-400 dark:border-slate-700 dark:bg-slate-800'
-                : 'border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-900 dark:bg-indigo-950/50 dark:text-indigo-300'
-            }`}
-          >
-            {sfxMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-          </button>
+          <div className="flex items-center gap-1.5">
+            {/* Auto-Pilot vs Manual Toggle */}
+            <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-0.5 dark:border-slate-700 dark:bg-slate-800">
+              <button
+                type="button"
+                onClick={() => toggleAutoPilot(true)}
+                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
+                  autoPilot
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+                }`}
+              >
+                <Brain className="h-3.5 w-3.5" />
+                Tự động (SRS)
+              </button>
+              <button
+                type="button"
+                onClick={() => toggleAutoPilot(false)}
+                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
+                  !autoPilot
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+                }`}
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+                Tự chọn
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={toggleMute}
+              title={sfxMuted ? 'Bật âm thanh game (SFX)' : 'Tắt âm thanh game (SFX)'}
+              className={`shrink-0 rounded-xl border p-2 transition ${
+                sfxMuted
+                  ? 'border-slate-200 bg-slate-100 text-slate-400 hover:bg-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700'
+                  : 'border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:border-indigo-900 dark:bg-indigo-950/50 dark:text-indigo-300 dark:hover:bg-indigo-950'
+              }`}
+            >
+              {sfxMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+            </button>
+          </div>
         </div>
+
+        {/* SMART AUTO-PILOT SRS PANEL */}
+        {autoPilot && (
+          <div className="mt-3 rounded-2xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50/90 via-white to-violet-50/80 p-3.5 dark:border-indigo-900/60 dark:from-indigo-950/40 dark:via-slate-900 dark:to-violet-950/30">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <div className="min-w-0 flex-1 space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-indigo-600 px-2.5 py-0.5 text-[11px] font-extrabold text-white shadow-2xs">
+                    <Sparkles className="h-3 w-3" /> Lộ trình tự động hôm nay
+                  </span>
+                  <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                    Chủ đề mới:{' '}
+                    <span className="text-indigo-700 dark:text-indigo-300">{plan.focusTopic}</span>
+                  </span>
+                  <span className="rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-semibold text-slate-500 ring-1 ring-slate-200/80 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700">
+                    {plan.focusDeck} · {plan.topicCompletionPct}%
+                  </span>
+                </div>
+
+                {/* Word mix pills */}
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+                  {plan.weakCount > 0 && (
+                    <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300">
+                      🔥 {plan.weakCount} từ hay sai (ưu tiên lặp)
+                    </span>
+                  )}
+                  {plan.dueCount > 0 && (
+                    <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300">
+                      🔄 {plan.dueCount} từ đến hạn ôn
+                    </span>
+                  )}
+                  <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300">
+                    🌱 {plan.newCount} từ mới
+                  </span>
+                  {plan.inProgressCount > 0 && (
+                    <span className="rounded-full bg-sky-100 px-2.5 py-0.5 text-sky-800 dark:bg-sky-950/70 dark:text-sky-300">
+                      📚 {plan.inProgressCount} đang củng cố
+                    </span>
+                  )}
+                </div>
+
+                {/* Two compact progress bars: Today's Repetition + Full Library Mastery */}
+                <div className="grid grid-cols-1 gap-2 pt-0.5 sm:grid-cols-2">
+                  <div>
+                    <div className="mb-1 flex items-center justify-between text-[11px]">
+                      <span className="font-semibold text-slate-600 dark:text-slate-300">
+                        Hôm nay: <strong>{plan.attemptsToday}</strong>/{plan.dailyGoalAttempts} lượt
+                        · Đã gặp {plan.wordsPracticedToday}/{plan.activeItems.length} từ
+                      </span>
+                      <span className="font-extrabold text-indigo-600 dark:text-indigo-400">
+                        {dailyPct}%
+                      </span>
+                    </div>
+                    <div className="h-2 overflow-hidden rounded-full bg-slate-200/80 dark:bg-slate-800">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-fuchsia-500 transition-all duration-300"
+                        style={{ width: `${dailyPct}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="mb-1 flex items-center justify-between text-[11px]">
+                      <span className="font-semibold text-slate-600 dark:text-slate-300">
+                        Toàn kho ({plan.totalLibraryWords} từ):{' '}
+                        <strong className="text-emerald-600 dark:text-emerald-400">
+                          {plan.masteredWords} thuộc
+                        </strong>{' '}
+                        · {plan.learningWords} đang lặp
+                      </span>
+                      <span className="font-bold text-slate-500 dark:text-slate-400">
+                        {plan.completedTopics}/{plan.totalTopics} chủ đề
+                      </span>
+                    </div>
+                    <div className="flex h-2 overflow-hidden rounded-full bg-slate-200/80 dark:bg-slate-800">
+                      <div
+                        className="h-full bg-emerald-500 transition-all duration-300"
+                        style={{ width: `${libraryMasteredPct}%` }}
+                        title="Đã thuộc / Thành thạo"
+                      />
+                      <div
+                        className="h-full bg-amber-400 transition-all duration-300"
+                        style={{ width: `${libraryLearningPct}%` }}
+                        title="Đang trong vòng lặp SRS"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Action Buttons: Big Random Game CTA + Quick Controls */}
+              <div className="flex flex-wrap items-center gap-2 lg:shrink-0 lg:flex-col lg:items-stretch">
+                <button
+                  type="button"
+                  onClick={handleRandomNextGame}
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 px-4 py-2.5 text-xs font-black text-white shadow-sm transition hover:brightness-110 active:scale-[0.98] lg:flex-none"
+                >
+                  <Dices className="h-4 w-4" />
+                  Đổi trò ngẫu nhiên ({plan.gamesPlayedToday.length}/5 trò)
+                </button>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={handleExpandToday}
+                    title="Nạp thêm 10 từ mới vào gói luyện hôm nay"
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-700 transition hover:bg-slate-50 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:hover:text-indigo-300"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    +10 từ mới
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleRotateTopic}
+                    title="Chuyển sang chủ đề mới tiếp theo trong lộ trình"
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-700 transition hover:bg-slate-50 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:hover:text-indigo-300"
+                  >
+                    <RefreshCw className="h-3 w-3" />
+                    Đổi chủ đề
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowTodayWords((v) => !v)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-700 transition hover:bg-slate-50 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:hover:text-indigo-300"
+                  >
+                    {plan.activeItems.length} từ
+                    {showTodayWords ? (
+                      <ChevronUp className="h-3.5 w-3.5" />
+                    ) : (
+                      <ChevronDown className="h-3.5 w-3.5" />
+                    )}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Collapsible peek at today's curated SRS word pack */}
+            {showTodayWords && (
+              <div className="mt-3 border-t border-indigo-200/70 pt-3 dark:border-indigo-900/50">
+                <p className="mb-2 text-[11px] text-slate-500 dark:text-slate-400">
+                  Mỗi từ sẽ tự lặp lại qua nhiều Mini-Game và các chu kỳ <strong>1 → 3 → 7 → 14 → 30 ngày</strong> (từ sai tự quay về Hộp 1 để ôn ngay; đạt Hộp 4 tự đánh dấu đã thuộc).
+                </p>
+                <div className="grid max-h-56 grid-cols-1 gap-1.5 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3">
+                  {plan.activeItems.map((it) => {
+                    const rec = srsStore.records[it.id];
+                    const box = rec?.box || 0;
+                    const todayHits = rec?.todayKey === plan.dateKey ? rec.todayCount : 0;
+                    const isWeak = rec && rec.box <= 1 && rec.wrong > 0;
+                    return (
+                      <div
+                        key={it.id}
+                        className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-white/90 px-2.5 py-1.5 text-xs dark:border-slate-800 dark:bg-slate-900/90"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => speakText(it.word, accent)}
+                              className="shrink-0 text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-300"
+                              title="Nghe phát âm"
+                            >
+                              <Volume2 className="h-3.5 w-3.5" />
+                            </button>
+                            <span className="truncate font-bold text-slate-900 dark:text-white">
+                              {it.word}
+                            </span>
+                          </div>
+                          <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                            {shortMeaning(it.meaning)}
+                          </p>
+                        </div>
+                        <div className="flex shrink-0 flex-col items-end gap-0.5">
+                          <span
+                            className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
+                              isWeak
+                                ? 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300'
+                                : box >= 4
+                                  ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+                                  : box >= 1
+                                    ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
+                                    : 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300'
+                            }`}
+                          >
+                            {isWeak ? 'Hay sai' : box === 0 ? 'Mới' : `Hộp ${box}/5`}
+                          </span>
+                          {todayHits > 0 && (
+                            <span className="text-[10px] font-semibold text-slate-400">
+                              ×{todayHits} hôm nay
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* 5-Game Arcade Selector */}
         <div className="no-scrollbar mt-3 flex items-center gap-1.5 overflow-x-auto border-t border-slate-100 pt-3 pb-0.5 sm:grid sm:grid-cols-5 sm:overflow-visible dark:border-slate-800">
@@ -1639,20 +2034,34 @@ export function VocabGamesView({
           ).map((g) => {
             const Icon = g.icon;
             const active = activeGame === g.id;
+            const playedToday = plan.gamesPlayedToday.includes(g.id);
             return (
               <button
                 key={g.id}
                 type="button"
                 onClick={() => {
                   stopSpeaking();
+                  setPlanOrderVersion((v) => v + 1);
                   setActiveGame(g.id);
                 }}
-                className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-extrabold whitespace-nowrap transition sm:flex-col sm:gap-0.5 sm:py-2 ${
+                className={`relative inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-extrabold whitespace-nowrap transition sm:flex-col sm:gap-0.5 sm:py-2 ${
                   active
                     ? g.activeCls
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
                 }`}
               >
+                {playedToday && (
+                  <span
+                    title="Đã chơi hôm nay"
+                    className={`absolute top-1 right-1.5 flex h-3.5 w-3.5 items-center justify-center rounded-full text-[9px] font-black ${
+                      active
+                        ? 'bg-white/25 text-white'
+                        : 'bg-emerald-500/15 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400'
+                    }`}
+                  >
+                    <Check className="h-2.5 w-2.5" />
+                  </span>
+                )}
                 <div className="flex items-center gap-1.5">
                   <Icon className="h-3.5 w-3.5 shrink-0" />
                   <span>{g.label}</span>
@@ -1672,52 +2081,58 @@ export function VocabGamesView({
 
       {activeGame === 'match' && (
         <WordMatchBlitz
-          items={items}
+          items={effectiveItems}
           learnedIds={learnedIds}
           onToggleLearned={onToggleLearned}
           accent={accent}
-          deckLabel={deckLabel}
+          deckLabel={effectiveDeckLabel}
           onEarnXp={handleEarnXp}
+          onWordResult={handleWordResult}
+          preserveOrder={autoPilot}
         />
       )}
       {activeGame === 'boss' && (
         <VocabDungeonRpg
-          items={items}
+          items={effectiveItems}
           learnedIds={learnedIds}
           onToggleLearned={onToggleLearned}
           accent={accent}
           profile={rpgProfile}
           onRecordVictory={handleRecordBossVictory}
+          onWordResult={handleWordResult}
         />
       )}
       {activeGame === 'rain' && (
         <WordRainGame
-          items={items}
+          items={effectiveItems}
           learnedIds={learnedIds}
           onToggleLearned={onToggleLearned}
           accent={accent}
-          deckLabel={deckLabel}
+          deckLabel={effectiveDeckLabel}
           onEarnXp={handleEarnXp}
+          onWordResult={handleWordResult}
         />
       )}
       {activeGame === 'puzzle' && (
         <WordPuzzleGame
-          items={items}
+          items={effectiveItems}
           learnedIds={learnedIds}
           onToggleLearned={onToggleLearned}
           accent={accent}
           onEarnXp={handleEarnXp}
+          onWordResult={handleWordResult}
         />
       )}
       {activeGame === 'story' && (
         <StoryWeaverGame
-          items={items}
+          items={effectiveStoryItems}
           learnedIds={learnedIds}
           onToggleLearned={onToggleLearned}
           accent={accent}
-          selectedDeck={selectedDeck}
-          selectedTopic={selectedTopic}
+          selectedDeck={effectiveSelectedDeck}
+          selectedTopic={effectiveSelectedTopic}
           onEarnXp={handleEarnXp}
+          onWordResult={handleWordResult}
         />
       )}
     </div>

@@ -27,6 +27,7 @@ interface WordPuzzleGameProps {
   onToggleLearned: (id: string) => void;
   accent: Accent;
   onEarnXp: (amount: number, combo: number) => void;
+  onWordResult?: (wordId: string, correct: boolean) => void;
 }
 
 type PuzzleSubMode = 'wordle' | 'scramble';
@@ -87,6 +88,7 @@ export function WordPuzzleGame({
   onToggleLearned,
   accent,
   onEarnXp,
+  onWordResult,
 }: WordPuzzleGameProps) {
   const [subMode, setSubMode] = useState<PuzzleSubMode>('wordle');
   const [prioritizeUnlearned, setPrioritizeUnlearned] = useState(true);
@@ -192,12 +194,14 @@ export function WordPuzzleGame({
           setSolvedCount((c) => c + 1);
           playVictoryFanfare();
           speakText(wordleTarget.word, accent);
+          onWordResult?.(wordleTarget.id, true);
           onEarnXp(Math.max(20, (7 - nextGuesses.length) * 10), nextStreak);
         } else if (nextGuesses.length >= MAX_WORDLE_ROWS) {
           setWordleStatus('lost');
           setStreak(0);
           playErrorThud();
           speakText(wordleTarget.word, accent);
+          onWordResult?.(wordleTarget.id, false);
         } else {
           playTileTap();
         }
@@ -208,7 +212,7 @@ export function WordPuzzleGame({
         setCurrentGuess((prev) => prev + key);
       }
     },
-    [accent, currentGuess, guesses, onEarnXp, streak, subMode, targetUpper, wordleStatus, wordleTarget]
+    [accent, currentGuess, guesses, onEarnXp, onWordResult, streak, subMode, targetUpper, wordleStatus, wordleTarget]
   );
 
   // Physical keyboard support for Wordle (Enter #1 submits guess; Enter #2 advances to next word!)
@@ -321,11 +325,13 @@ export function WordPuzzleGame({
         setSolvedCount((c) => c + 1);
         playCritHit();
         speakText(scrambleTarget.word, accent);
+        onWordResult?.(scrambleTarget.id, true);
         onEarnXp(25, nextStreak);
       } else {
         setScrambleStatus('wrong');
         setStreak(0);
         playErrorThud();
+        onWordResult?.(scrambleTarget.id, false);
       }
     }
   };
