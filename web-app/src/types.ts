@@ -14,6 +14,7 @@ export type AppMode =
   | 'phrasal-verbs'
   | 'idioms'
   | 'collocations'
+  | 'quantifiers'
   | 'ielts-task1'
   | 'ielts-task2'
   | 'ielts-speaking'

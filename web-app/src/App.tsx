@@ -22,6 +22,7 @@ import {
   Mic,
   Music,
   Newspaper,
+  Package,
   Puzzle,
   Tv,
 } from 'lucide-react';
@@ -36,6 +37,7 @@ import { ImageQuizView } from './components/ImageQuizView';
 import { SpellingView } from './components/SpellingView';
 import { TodayWordsView } from './components/TodayWordsView';
 import { SpecialPracticeView } from './components/SpecialPracticeView';
+import { QuantifiersView } from './components/QuantifiersView';
 import { IeltsTask1View } from './components/IeltsTask1View';
 import { IeltsTask2View } from './components/IeltsTask2View';
 import { IeltsSpeakingView } from './components/IeltsSpeakingView';
@@ -144,6 +146,7 @@ const NAV_GROUPS: NavGroup[] = [
       { id: 'phrasal-verbs', label: 'Phrasal Verbs', icon: GitBranch },
       { id: 'idioms', label: 'Idioms', icon: MessageSquareQuote },
       { id: 'collocations', label: 'Collocations', icon: Puzzle },
+      { id: 'quantifiers', label: 'Lượng từ', icon: Package },
     ],
   },
   {
@@ -817,6 +820,8 @@ export default function App() {
         {mode === 'video' && <VideoStudioView allVocab={library.vocab} accent={accent} />}
 
         {mode === 'pinyin' && <PinyinChartView />}
+
+        {mode === 'quantifiers' && <QuantifiersView accent={accent} />}
 
         {(mode === 'prepositions' ||
           mode === 'phrasal-verbs' ||
