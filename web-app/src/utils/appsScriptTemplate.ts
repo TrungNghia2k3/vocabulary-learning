@@ -12,6 +12,7 @@ const VIDEO_VOCAB_SHEET = 'Video Vocab';
 const NEWS_SHEET = 'News';
 const BOOKSHELF_SHEET = 'Bookshelf';
 const VIDEO_TRANSCRIPTS_SHEET = 'Video Transcripts';
+const STUDY_PROGRESS_SHEET = 'Study Progress';
 
 const NEWS_VOCAB_HEADERS = [
   'Word', 'Part of Speech', 'Phonetic', 'Meaning Vietnamese', 'Example', 'Topic', 'Cambridge', 'Source Article', 'Saved Date',
@@ -27,6 +28,9 @@ const BOOKSHELF_HEADERS = [
 ];
 const VIDEO_TRANSCRIPTS_HEADERS = [
   'Video ID', 'Title', 'Channel', 'Transcript', 'Cue Count', 'Updated At', 'Video URL',
+];
+const STUDY_PROGRESS_HEADERS = [
+  'Key', 'Chunk', 'Payload', 'Updated At',
 ];
 
 function jsonOut(obj) {
@@ -73,15 +77,60 @@ function doPost(e) {
       getOrCreateSheet(ss, NEWS_VOCAB_SHEET, NEWS_VOCAB_HEADERS, '#0F766E');
       getOrCreateSheet(ss, BOOK_VOCAB_SHEET, BOOK_VOCAB_HEADERS, '#1D4ED8');
       getOrCreateSheet(ss, BOOKSHELF_SHEET, BOOKSHELF_HEADERS, '#334155');
+      getOrCreateSheet(ss, STUDY_PROGRESS_SHEET, STUDY_PROGRESS_HEADERS, '#4F46E5');
       let folderInfo = { id: BOOKS_FOLDER_ID, name: BOOKS_FOLDER_NAME, url: '' };
       try {
         const folder = getOrCreateBooksFolder();
         folderInfo = { id: folder.getId(), name: folder.getName(), url: folder.getUrl() };
       } catch (driveErr) {}
       return jsonOut({
-        ok: true, status: 'connected', spreadsheetName: ss.getName(),
-        sheetName: NEWS_VOCAB_SHEET, bookVocabSheet: BOOK_VOCAB_SHEET, booksFolder: folderInfo,
+        ok: true, status: 'connected', supportsStudyProgress: true, spreadsheetName: ss.getName(),
+        sheetName: NEWS_VOCAB_SHEET, bookVocabSheet: BOOK_VOCAB_SHEET, studyProgressSheet: STUDY_PROGRESS_SHEET, booksFolder: folderInfo,
       });
+    }
+
+    if (action === 'get_study_progress') {
+      const pSheet = getOrCreateSheet(ss, STUDY_PROGRESS_SHEET, STUDY_PROGRESS_HEADERS, '#4F46E5');
+      const lastRow = pSheet.getLastRow();
+      const rows = [];
+      if (lastRow >= 2) {
+        pSheet.getRange(2, 1, lastRow - 1, STUDY_PROGRESS_HEADERS.length).getValues().forEach((r) => {
+          const key = String(r[0] || '').trim();
+          if (!key) return;
+          rows.push({ key: key, chunk: parseInt(r[1], 10) || 0, payload: String(r[2] || ''), updatedAt: String(r[3] || '').trim() });
+        });
+      }
+      return jsonOut({ ok: true, rows: rows, updatedAt: new Date().toISOString() });
+    }
+
+    if (action === 'save_study_progress') {
+      const incoming = Array.isArray(payload.progressRows) ? payload.progressRows : [];
+      if (!incoming.length) return jsonOut({ ok: false, error: 'Không có dữ liệu tiến độ để lưu.' });
+      const pSheet = getOrCreateSheet(ss, STUDY_PROGRESS_SHEET, STUDY_PROGRESS_HEADERS, '#4F46E5');
+      const nowIso = new Date().toISOString();
+      const incomingKeys = new Set();
+      const cleanedIncoming = [];
+      for (const item of incoming) {
+        const key = String(item.key || '').trim();
+        if (!key) continue;
+        const chunk = Math.max(0, parseInt(item.chunk, 10) || 0);
+        const dataStr = String(item.payload || '');
+        if (dataStr.length > 49000) return jsonOut({ ok: false, error: 'Chunk tiến độ vượt 49.000 ký tự: ' + key });
+        incomingKeys.add(key);
+        cleanedIncoming.push([key, chunk, dataStr, String(item.updatedAt || nowIso)]);
+      }
+      const keptRows = [];
+      const lastRow = pSheet.getLastRow();
+      if (lastRow >= 2) {
+        pSheet.getRange(2, 1, lastRow - 1, STUDY_PROGRESS_HEADERS.length).getValues().forEach((r) => {
+          const k = String(r[0] || '').trim();
+          if (k && !incomingKeys.has(k)) keptRows.push([k, parseInt(r[1], 10) || 0, String(r[2] || ''), String(r[3] || '')]);
+        });
+      }
+      const finalRows = keptRows.concat(cleanedIncoming);
+      if (lastRow >= 2) pSheet.getRange(2, 1, lastRow - 1, STUDY_PROGRESS_HEADERS.length).clearContent();
+      if (finalRows.length > 0) pSheet.getRange(2, 1, finalRows.length, STUDY_PROGRESS_HEADERS.length).setValues(finalRows);
+      return jsonOut({ ok: true, status: 'saved', savedRows: cleanedIncoming.length, totalRows: finalRows.length, updatedAt: nowIso });
     }
 
     if (action === 'list_drive_books') {

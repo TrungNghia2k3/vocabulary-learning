@@ -54,6 +54,10 @@ import {
   type GameSrsStore,
   type GameTabId,
 } from '../utils/gameSrsEngine';
+import {
+  CLOUD_PROGRESS_UPDATED_EVENT,
+  scheduleCloudProgressPush,
+} from '../utils/cloudProgressSync';
 import { WordRainGame } from './games/WordRainGame';
 import { WordPuzzleGame } from './games/WordPuzzleGame';
 import { StoryWeaverGame } from './games/StoryWeaverGame';
@@ -1607,6 +1611,18 @@ export function VocabGamesView({
     syncUrlParams({ game: activeGame });
   }, [activeGame]);
 
+  // Refresh SRS & RPG state live whenever progress arrives from another device
+  useEffect(() => {
+    const onCloudUpdated = () => {
+      const fresh = loadGameSrsStore();
+      setSrsStore(fresh);
+      setAutoPilot(fresh.autoPilotEnabled);
+      setRpgProfile(loadRpgProfile());
+    };
+    window.addEventListener(CLOUD_PROGRESS_UPDATED_EVENT, onCloudUpdated);
+    return () => window.removeEventListener(CLOUD_PROGRESS_UPDATED_EVENT, onCloudUpdated);
+  }, []);
+
   const activeGameRef = useRef<GameTab>(activeGame);
   activeGameRef.current = activeGame;
 
@@ -1621,6 +1637,7 @@ export function VocabGamesView({
       if (newlyMastered && onMarkLearned) {
         onMarkLearned(wordId);
       }
+      scheduleCloudProgressPush();
     },
     [onMarkLearned]
   );
@@ -1632,6 +1649,7 @@ export function VocabGamesView({
     setSrsStore(updated);
     setAutoPilot(next);
     setPlanOrderVersion((v) => v + 1);
+    scheduleCloudProgressPush();
   };
 
   const handleRandomNextGame = () => {
@@ -1647,6 +1665,7 @@ export function VocabGamesView({
     const updated = expandTodayPlan(studyPool, learnedIds);
     setSrsStore(updated);
     setPlanOrderVersion((v) => v + 1);
+    scheduleCloudProgressPush();
   };
 
   const handleRotateTopic = () => {
@@ -1655,6 +1674,7 @@ export function VocabGamesView({
     const updated = rotateTodayFocusTopic(studyPool, learnedIds);
     setSrsStore(updated);
     setPlanOrderVersion((v) => v + 1);
+    scheduleCloudProgressPush();
   };
 
   const toggleMute = () => {
@@ -1674,6 +1694,7 @@ export function VocabGamesView({
       saveRpgProfile(next);
       return next;
     });
+    scheduleCloudProgressPush();
   }, []);
 
   const handleRecordBossVictory = useCallback(
@@ -1687,6 +1708,7 @@ export function VocabGamesView({
       };
       saveRpgProfile(nextProfile);
       setRpgProfile(nextProfile);
+      scheduleCloudProgressPush();
       return getLevelInfo(nextProfile.xp).level > prevLevel;
     },
     [rpgProfile]

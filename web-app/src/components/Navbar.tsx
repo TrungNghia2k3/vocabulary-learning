@@ -1,16 +1,29 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   BookOpen,
   Check,
   ChevronDown,
   Cloud,
+  CloudOff,
+  Copy,
   Flame,
   Moon,
+  RefreshCw,
   Square,
   Sun,
   Volume2,
 } from 'lucide-react';
 import type { Accent, AppMode } from '../types';
+import { APPS_SCRIPT_WEBHOOK_CODE } from '../utils/appsScriptTemplate';
+import { loadSharedWebhookConfig, saveSharedWebhookConfig } from '../utils/bookStorage';
+import {
+  getCloudSyncStatus,
+  pullCloudProgress,
+  pushCloudProgressNow,
+  subscribeCloudSyncStatus,
+  type CloudSyncStatusSnapshot,
+} from '../utils/cloudProgressSync';
 import {
   getVoiceProfile,
   setVoiceProfile,
@@ -43,9 +56,15 @@ export function Navbar({
   streak,
 }: NavbarProps) {
   const [voiceOpen, setVoiceOpen] = useState(false);
+  const [syncOpen, setSyncOpen] = useState(false);
+  const [syncStatus, setSyncStatus] = useState<CloudSyncStatusSnapshot>(() => getCloudSyncStatus());
+  const [webhookInput, setWebhookInput] = useState(() => loadSharedWebhookConfig().url);
+  const [secretInput, setSecretInput] = useState(() => loadSharedWebhookConfig().secret);
+  const [copiedScript, setCopiedScript] = useState(false);
   const [voiceProfile, setLocalVoiceProfile] = useState<TtsVoiceProfileId>(() => getVoiceProfile());
   const [previewingId, setPreviewingId] = useState<TtsVoiceProfileId | null>(null);
   const voiceMenuRef = useRef<HTMLDivElement | null>(null);
+  const syncMenuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     return subscribeVoiceProfile(() => {
@@ -54,14 +73,24 @@ export function Navbar({
   }, []);
 
   useEffect(() => {
-    if (!voiceOpen) return;
+    return subscribeCloudSyncStatus(setSyncStatus);
+  }, []);
+
+  useEffect(() => {
+    if (!voiceOpen && !syncOpen) return;
     const handlePointerDown = (e: MouseEvent) => {
-      if (voiceMenuRef.current && !voiceMenuRef.current.contains(e.target as Node)) {
+      if (voiceOpen && voiceMenuRef.current && !voiceMenuRef.current.contains(e.target as Node)) {
         setVoiceOpen(false);
+      }
+      if (syncOpen && syncMenuRef.current && !syncMenuRef.current.contains(e.target as Node)) {
+        setSyncOpen(false);
       }
     };
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setVoiceOpen(false);
+      if (e.key === 'Escape') {
+        setVoiceOpen(false);
+        setSyncOpen(false);
+      }
     };
     document.addEventListener('mousedown', handlePointerDown);
     document.addEventListener('keydown', handleKeyDown);
@@ -69,7 +98,27 @@ export function Navbar({
       document.removeEventListener('mousedown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [voiceOpen]);
+  }, [voiceOpen, syncOpen]);
+
+  const handleSyncNow = async () => {
+    await pullCloudProgress({ pushIfLocalHasData: false });
+    await pushCloudProgressNow();
+  };
+
+  const handleSaveWebhookAndSync = async () => {
+    saveSharedWebhookConfig(webhookInput, secretInput);
+    await handleSyncNow();
+  };
+
+  const handleCopyAppsScript = async () => {
+    try {
+      await navigator.clipboard.writeText(APPS_SCRIPT_WEBHOOK_CODE);
+      setCopiedScript(true);
+      window.setTimeout(() => setCopiedScript(false), 2000);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
 
   const activeProfile =
     TTS_VOICE_PROFILES.find((p) => p.id === voiceProfile) || TTS_VOICE_PROFILES[0];
@@ -151,11 +200,172 @@ export function Navbar({
             <span>{streak} ngày</span>
           </div>
 
+          {/* Cross-Device Cloud Progress Sync Popover */}
+          <div className="relative" ref={syncMenuRef}>
+            <button
+              type="button"
+              onClick={() => {
+                setSyncOpen((o) => !o);
+                setVoiceOpen(false);
+              }}
+              aria-label="Đồng bộ tiến độ học đa thiết bị"
+              aria-expanded={syncOpen}
+              title="Đồng bộ Lộ trình SRS, Từ đã thuộc & XP giữa mọi thiết bị qua Google Sheets"
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-1.5 text-xs font-semibold transition sm:px-2.5 ${
+                syncStatus.state === 'synced'
+                  ? 'border-emerald-200 bg-emerald-50/90 text-emerald-700 hover:bg-emerald-100/80 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-950'
+                  : syncStatus.state === 'syncing'
+                    ? 'border-indigo-200 bg-indigo-50/90 text-indigo-700 dark:border-indigo-900 dark:bg-indigo-950/50 dark:text-indigo-300'
+                    : syncStatus.state === 'needs-script-update' || syncStatus.state === 'error'
+                      ? 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300 dark:hover:bg-amber-950'
+                      : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+              }`}
+            >
+              {syncStatus.state === 'syncing' ? (
+                <RefreshCw className="h-3.5 w-3.5 shrink-0 animate-spin" />
+              ) : syncStatus.state === 'needs-script-update' || syncStatus.state === 'error' ? (
+                <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+              ) : syncStatus.state === 'local-only' ? (
+                <CloudOff className="h-3.5 w-3.5 shrink-0" />
+              ) : (
+                <Cloud className="h-3.5 w-3.5 shrink-0" />
+              )}
+              <span className="hidden whitespace-nowrap lg:inline">
+                {syncStatus.state === 'syncing'
+                  ? 'Đang đồng bộ...'
+                  : syncStatus.state === 'synced'
+                    ? 'Đã đồng bộ'
+                    : syncStatus.state === 'needs-script-update'
+                      ? 'Cập nhật Script'
+                      : syncStatus.state === 'error'
+                        ? 'Lỗi đồng bộ'
+                        : 'Chỉ lưu máy'}
+              </span>
+            </button>
+
+            {syncOpen && (
+              <div className="absolute right-0 mt-2 w-[min(23rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                <div className="border-b border-slate-100 bg-slate-50/80 px-3.5 py-2.5 dark:border-slate-800 dark:bg-slate-800/60">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="flex items-center gap-1.5 text-xs font-extrabold text-slate-900 dark:text-white">
+                      <Cloud className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                      Đồng bộ tiến độ đa thiết bị
+                    </span>
+                    <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                      Tab Study Progress
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+                    Tự động đồng bộ <strong>Lộ trình SRS tự động</strong>, <strong>Từ đã thuộc</strong>,{' '}
+                    <strong>Lượng từ</strong>, <strong>XP/Level</strong> &amp; <strong>Chuỗi ngày</strong>{' '}
+                    giữa máy tính và điện thoại.
+                  </p>
+                </div>
+
+                <div className="space-y-3 p-3.5 text-xs">
+                  <div className="flex items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2 dark:bg-slate-800/70">
+                    <div>
+                      <p className="font-bold text-slate-800 dark:text-slate-100">
+                        {syncStatus.state === 'synced'
+                          ? '✅ Đã đồng bộ lên Google Sheets'
+                          : syncStatus.state === 'syncing'
+                            ? '⏳ Đang đồng bộ 2 chiều...'
+                            : syncStatus.state === 'needs-script-update'
+                              ? '⚠️ Cần cập nhật bản Apps Script mới'
+                              : syncStatus.state === 'error'
+                                ? '❌ Gặp lỗi khi đồng bộ'
+                                : '💾 Chưa cấu hình URL Webhook ghi dữ liệu'}
+                      </p>
+                      {syncStatus.lastSyncedAt && (
+                        <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                          Lần gần nhất:{' '}
+                          {new Date(syncStatus.lastSyncedAt).toLocaleTimeString('vi-VN')}
+                        </p>
+                      )}
+                      {syncStatus.errorMessage && (
+                        <p className="mt-1 text-[11px] text-amber-700 dark:text-amber-300">
+                          {syncStatus.errorMessage}
+                        </p>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      disabled={syncStatus.state === 'syncing'}
+                      onClick={() => void handleSyncNow()}
+                      className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-indigo-600 px-2.5 py-1.5 text-[11px] font-bold text-white transition hover:bg-indigo-700 disabled:opacity-50"
+                    >
+                      <RefreshCw
+                        className={`h-3.5 w-3.5 ${syncStatus.state === 'syncing' ? 'animate-spin' : ''}`}
+                      />
+                      Đồng bộ
+                    </button>
+                  </div>
+
+                  {!syncStatus.serverConfigured && (
+                    <div className="space-y-2 border-t border-slate-100 pt-2.5 dark:border-slate-800">
+                      <p className="text-[11px] font-bold text-slate-700 dark:text-slate-200">
+                        URL Apps Script Web App (/exec):
+                      </p>
+                      <input
+                        type="url"
+                        value={webhookInput}
+                        onChange={(e) => setWebhookInput(e.target.value)}
+                        placeholder="https://script.google.com/macros/s/.../exec"
+                        className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs outline-none focus:border-indigo-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-indigo-400 dark:focus:bg-slate-900"
+                      />
+                      <input
+                        type="password"
+                        value={secretInput}
+                        onChange={(e) => setSecretInput(e.target.value)}
+                        placeholder="Secret token (nếu có đặt)"
+                        className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs outline-none focus:border-indigo-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-indigo-400 dark:focus:bg-slate-900"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => void handleSaveWebhookAndSync()}
+                        className="w-full rounded-lg bg-emerald-600 py-1.5 text-xs font-bold text-white transition hover:bg-emerald-700"
+                      >
+                        Lưu URL &amp; Đồng bộ ngay
+                      </button>
+                    </div>
+                  )}
+
+                  <div className="border-t border-slate-100 pt-2.5 dark:border-slate-800">
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyAppsScript()}
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-[11px] font-bold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                    >
+                      {copiedScript ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 text-emerald-500" />
+                          Đã copy Apps Script mới nhất!
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5" />
+                          Copy code Apps Script mới (hỗ trợ Study Progress)
+                        </>
+                      )}
+                    </button>
+                    <p className="mt-1.5 text-[10.5px] leading-relaxed text-slate-500 dark:text-slate-400">
+                      Nếu bạn đã triển khai Apps Script trước đây: dán code mới vào Google Sheets →{' '}
+                      <strong>Extensions → Apps Script</strong> → <strong>Deploy → Manage deployments → Edit → New version → Deploy</strong> (URL giữ nguyên, mọi máy tự chạy!).
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
           {/* Synchronized Cross-Device Cloud Voice Picker */}
           <div className="relative" ref={voiceMenuRef}>
             <button
               type="button"
-              onClick={() => setVoiceOpen((o) => !o)}
+              onClick={() => {
+                setVoiceOpen((o) => !o);
+                setSyncOpen(false);
+              }}
               aria-label="Chọn giọng đọc đồng bộ"
               aria-expanded={voiceOpen}
               title="Giọng đọc Cloud đồng bộ 100% giữa PC & iPhone"

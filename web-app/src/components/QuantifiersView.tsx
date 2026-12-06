@@ -27,6 +27,10 @@ import {
 import { speakText, stopSpeaking } from '../utils/speech';
 import { playErrorThud, playMatchChime, playTileTap, playVictoryFanfare } from '../utils/gameSfx';
 import { getUrlParam, syncUrlParams } from '../utils/urlParams';
+import {
+  CLOUD_PROGRESS_UPDATED_EVENT,
+  scheduleCloudProgressPush,
+} from '../utils/cloudProgressSync';
 import { HorizontalScrollStrip } from './HorizontalScrollStrip';
 
 interface QuantifiersViewProps {
@@ -173,6 +177,12 @@ export function QuantifiersView({ accent }: QuantifiersViewProps) {
     return () => stopSpeaking();
   }, []);
 
+  useEffect(() => {
+    const onCloudUpdated = () => setMasteredIds(loadMasteredIds());
+    window.addEventListener(CLOUD_PROGRESS_UPDATED_EVENT, onCloudUpdated);
+    return () => window.removeEventListener(CLOUD_PROGRESS_UPDATED_EVENT, onCloudUpdated);
+  }, []);
+
   const toggleMastered = useCallback((id: string) => {
     setMasteredIds((prev) => {
       const next = new Set(prev);
@@ -181,6 +191,7 @@ export function QuantifiersView({ accent }: QuantifiersViewProps) {
       saveMasteredIds(next);
       return next;
     });
+    scheduleCloudProgressPush();
   }, []);
 
   const categoryCounts = useMemo(() => {

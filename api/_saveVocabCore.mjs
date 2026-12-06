@@ -53,6 +53,7 @@ export async function forwardToGoogleSheet(body = {}) {
     channelName: body.channelName,
     transcriptText: body.transcriptText,
     cueCount: body.cueCount,
+    progressRows: body.progressRows,
   };
 
   const res = await fetch(targetUrl, {

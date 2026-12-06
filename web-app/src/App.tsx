@@ -65,6 +65,12 @@ import {
   fetchLiveDynamicSheetOverrides,
   SHEET_UPDATED_EVENT,
 } from './utils/liveSheetSync';
+import {
+  CLOUD_PROGRESS_UPDATED_EVENT,
+  initCloudSyncLifecycle,
+  pullCloudProgress,
+  scheduleCloudProgressPush,
+} from './utils/cloudProgressSync';
 
 type NavGroupId = 'dashboard' | 'vocab' | 'media' | 'ielts' | 'grammar' | 'chinese';
 
@@ -404,6 +410,22 @@ export default function App() {
     saveDarkMode(darkMode);
   }, [darkMode]);
 
+  // Cross-device cloud progress sync (Google Sheets `Study Progress` tab)
+  useEffect(() => {
+    const cleanupLifecycle = initCloudSyncLifecycle();
+    void pullCloudProgress();
+    const onCloudUpdated = () => {
+      setLearnedIds(loadLearnedSet());
+      setHighScore(loadHighScore());
+      setStreak(getStudyStreak());
+    };
+    window.addEventListener(CLOUD_PROGRESS_UPDATED_EVENT, onCloudUpdated);
+    return () => {
+      cleanupLifecycle();
+      window.removeEventListener(CLOUD_PROGRESS_UPDATED_EVENT, onCloudUpdated);
+    };
+  }, []);
+
   const handleSelectDeck = (deck: string) => {
     const safeDeck = deck === 'ALL' || ALLOWED_VOCAB_STUDY_DECKS.has(deck) ? deck : 'ALL';
     setSelectedDeck(safeDeck);
@@ -490,6 +512,7 @@ export default function App() {
       return next;
     });
     setStreak(touchStudyStreak());
+    scheduleCloudProgressPush();
   };
 
   const handleMarkLearned = (id: string) => {
@@ -501,11 +524,13 @@ export default function App() {
       return next;
     });
     setStreak(touchStudyStreak());
+    scheduleCloudProgressPush();
   };
 
   const handleScoreSaved = (score: number) => {
     setHighScore(saveHighScore(score));
     setStreak(touchStudyStreak());
+    scheduleCloudProgressPush();
   };
 
   return (
