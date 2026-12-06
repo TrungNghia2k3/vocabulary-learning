@@ -13,7 +13,7 @@ from __future__ import annotations
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import csv
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
 import re
@@ -361,6 +361,49 @@ def write_local_csv(path: Path, grid: list[list[str]]) -> None:
             writer.writerow(padded)
 
 
+def _normalize_serial_dates_and_times(grid: list[list[str]]) -> list[list[str]]:
+    """Convert Google Sheets serial date/time numbers (from FORMULA render) in date/timestamp columns into clean YYYY-MM-DD / H:MM strings."""
+    if len(grid) < 2:
+        return grid
+    header = grid[0]
+    date_cols = {
+        idx
+        for idx, h in enumerate(header)
+        if re.search(r"\b(?:date|saved date|published date)\b|ngày", h, re.IGNORECASE)
+    }
+    time_cols = {
+        idx
+        for idx, h in enumerate(header)
+        if re.search(r"\btimestamp\b", h, re.IGNORECASE)
+    }
+    if not date_cols and not time_cols:
+        return grid
+
+    epoch = datetime(1899, 12, 30)
+    out = [header]
+    for row in grid[1:]:
+        new_row = list(row)
+        for c in date_cols:
+            if c < len(new_row):
+                v = new_row[c].strip()
+                if re.fullmatch(r"\d{5}(?:\.\d+)?", v):
+                    num = float(v)
+                    if 35000 <= num <= 70000:
+                        dt = epoch + timedelta(days=int(round(num)))
+                        new_row[c] = dt.strftime("%Y-%m-%d")
+        for c in time_cols:
+            if c < len(new_row):
+                v = new_row[c].strip()
+                if re.fullmatch(r"0?\.\d+", v):
+                    frac = float(v)
+                    if 0 < frac < 1:
+                        total_mins = int(round(frac * 24 * 60))
+                        h_part, m_part = divmod(total_mins, 60)
+                        new_row[c] = f"{h_part}:{m_part:02d}"
+        out.append(new_row)
+    return out
+
+
 def fetch_remote_sheets(spreadsheet_id: str) -> tuple[list[dict[str, Any]], dict[str, list[list[str]]]]:
     sheets_meta = json.loads(
         run_gsheets(["readonly", "list-sheets", spreadsheet_id, "--json"])
@@ -382,7 +425,7 @@ def fetch_remote_sheets(spreadsheet_id: str) -> tuple[list[dict[str, Any]], dict
         if not out or out == "null":
             return title, []
         data = json.loads(out)
-        return title, normalize_grid(data)
+        return title, _normalize_serial_dates_and_times(normalize_grid(data))
 
     grids: dict[str, list[list[str]]] = {}
     with ThreadPoolExecutor(max_workers=4) as pool:

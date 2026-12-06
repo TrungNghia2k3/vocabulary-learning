@@ -31,6 +31,7 @@
     "Book Vocab": "Book Vocab.csv",
     "Bookshelf": "Bookshelf.csv",
     "Video Vocab": "Video Vocab.csv",
-    "Video Transcripts": "Video Transcripts.csv"
+    "Video Transcripts": "Video Transcripts.csv",
+    "Study Progress": "Study Progress.csv"
   }
 }

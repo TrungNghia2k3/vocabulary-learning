@@ -1567,7 +1567,7 @@ function parseNewsSheet(rows: string[][]): NewsArticleItem[] {
   return out;
 }
 
-const SKIP_SHEETS = new Set(['Template', 'Bookshelf', 'Video Transcripts']);
+const SKIP_SHEETS = new Set(['Template', 'Bookshelf', 'Video Transcripts', 'Study Progress']);
 
 export function buildLibrary(csvOverrides?: Record<string, string>): ParsedLibrary {
   const mergedRawSheets =
