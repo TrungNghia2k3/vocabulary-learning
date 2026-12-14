@@ -13,6 +13,7 @@ import {
   Gamepad2,
   Heart,
   Lightbulb,
+  Palette,
   Play,
   Plus,
   Puzzle,
@@ -58,6 +59,12 @@ import {
   CLOUD_PROGRESS_UPDATED_EVENT,
   scheduleCloudProgressPush,
 } from '../utils/cloudProgressSync';
+import { addVocabXp, VOCAB_XP_UPDATED_EVENT } from '../utils/vocabXp';
+import {
+  MASTERPIECE_ARTWORKS,
+  getNextLockedArtwork,
+  getUnlockedArtworks,
+} from '../data/artGalleryData';
 import { WordRainGame } from './games/WordRainGame';
 import { WordPuzzleGame } from './games/WordPuzzleGame';
 import { StoryWeaverGame } from './games/StoryWeaverGame';
@@ -68,6 +75,7 @@ interface VocabGamesViewProps {
   learnedIds: Set<string>;
   onToggleLearned: (id: string) => void;
   onMarkLearned?: (id: string) => void;
+  onOpenGallery?: () => void;
   accent: Accent;
   deckLabel: string;
   selectedDeck?: string;
@@ -1551,6 +1559,7 @@ export function VocabGamesView({
   learnedIds,
   onToggleLearned,
   onMarkLearned,
+  onOpenGallery,
   accent,
   deckLabel,
   selectedDeck,
@@ -1611,7 +1620,7 @@ export function VocabGamesView({
     syncUrlParams({ game: activeGame });
   }, [activeGame]);
 
-  // Refresh SRS & RPG state live whenever progress arrives from another device
+  // Refresh SRS & RPG state live whenever progress arrives from another device or XP updates
   useEffect(() => {
     const onCloudUpdated = () => {
       const fresh = loadGameSrsStore();
@@ -1619,8 +1628,15 @@ export function VocabGamesView({
       setAutoPilot(fresh.autoPilotEnabled);
       setRpgProfile(loadRpgProfile());
     };
+    const onXpUpdated = () => {
+      setRpgProfile(loadRpgProfile());
+    };
     window.addEventListener(CLOUD_PROGRESS_UPDATED_EVENT, onCloudUpdated);
-    return () => window.removeEventListener(CLOUD_PROGRESS_UPDATED_EVENT, onCloudUpdated);
+    window.addEventListener(VOCAB_XP_UPDATED_EVENT, onXpUpdated);
+    return () => {
+      window.removeEventListener(CLOUD_PROGRESS_UPDATED_EVENT, onCloudUpdated);
+      window.removeEventListener(VOCAB_XP_UPDATED_EVENT, onXpUpdated);
+    };
   }, []);
 
   const activeGameRef = useRef<GameTab>(activeGame);
@@ -1685,36 +1701,28 @@ export function VocabGamesView({
   };
 
   const handleEarnXp = useCallback((amount: number, comboVal: number) => {
-    setRpgProfile((prev) => {
-      const next: RpgProfile = {
-        ...prev,
-        xp: prev.xp + amount,
-        bestCombo: Math.max(prev.bestCombo, comboVal),
-      };
-      saveRpgProfile(next);
-      return next;
-    });
-    scheduleCloudProgressPush();
+    const next = addVocabXp(amount, { combo: comboVal, source: 'minigame' });
+    setRpgProfile(next);
   }, []);
 
   const handleRecordBossVictory = useCallback(
     (xpGain: number, maxCombo: number, isBoss: boolean): boolean => {
-      const prevLevel = getLevelInfo(rpgProfile.xp).level;
-      const nextProfile: RpgProfile = {
-        xp: rpgProfile.xp + xpGain,
-        wins: rpgProfile.wins + 1,
-        bestCombo: Math.max(rpgProfile.bestCombo, maxCombo),
-        bossesSlain: rpgProfile.bossesSlain + (isBoss ? 1 : 0),
-      };
-      saveRpgProfile(nextProfile);
+      const prevLevel = getLevelInfo(loadRpgProfile().xp).level;
+      const nextProfile = addVocabXp(xpGain, {
+        combo: maxCombo,
+        win: true,
+        bossSlain: isBoss,
+        source: 'dungeon',
+      });
       setRpgProfile(nextProfile);
-      scheduleCloudProgressPush();
       return getLevelInfo(nextProfile.xp).level > prevLevel;
     },
-    [rpgProfile]
+    []
   );
 
   const lvl = getLevelInfo(rpgProfile.xp);
+  const unlockedArtCount = useMemo(() => getUnlockedArtworks(rpgProfile.xp).length, [rpgProfile.xp]);
+  const nextArt = useMemo(() => getNextLockedArtwork(rpgProfile.xp), [rpgProfile.xp]);
 
   const effectiveItems = autoPilot ? sessionAutoItems : items;
   const effectiveStoryItems = autoPilot ? sessionFocusTopicItems : items;
@@ -1813,6 +1821,63 @@ export function VocabGamesView({
             </button>
           </div>
         </div>
+
+        {/* Fine Art Museum Next-Masterpiece Motivation Strip */}
+        {onOpenGallery && (
+          <button
+            type="button"
+            onClick={onOpenGallery}
+            className="mt-3 flex w-full flex-col gap-2 rounded-xl border border-amber-200/90 bg-gradient-to-r from-amber-50/90 via-orange-50/70 to-yellow-50/90 px-3.5 py-2.5 text-left transition hover:border-amber-400 hover:shadow-xs sm:flex-row sm:items-center sm:justify-between dark:border-amber-900/60 dark:from-amber-950/35 dark:via-slate-900 dark:to-amber-950/25 dark:hover:border-amber-700"
+          >
+            <div className="flex min-w-0 items-center gap-2.5">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">
+                <Palette className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                {nextArt ? (
+                  <>
+                    <p className="truncate text-xs font-extrabold text-slate-900 dark:text-white">
+                      Kiệt tác tiếp theo:{' '}
+                      <span className="text-amber-700 dark:text-amber-300">
+                        {nextArt.title}
+                      </span>{' '}
+                      <span className="font-semibold text-slate-500 dark:text-slate-400">
+                        ({nextArt.artist})
+                      </span>
+                    </p>
+                    <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                      <strong>{rpgProfile.xp.toLocaleString('vi-VN')}</strong> /{' '}
+                      {nextArt.requiredXp.toLocaleString('vi-VN')} XP · Còn thiếu{' '}
+                      <strong className="text-amber-700 dark:text-amber-300">
+                        {Math.max(0, nextArt.requiredXp - rpgProfile.xp).toLocaleString('vi-VN')} XP
+                      </strong>
+                    </p>
+                  </>
+                ) : (
+                  <p className="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">
+                    👑 Đã mở khóa trọn bộ {MASTERPIECE_ARTWORKS.length} kiệt tác hội họa thế giới!
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2.5">
+              {nextArt && (
+                <div className="h-2 w-24 overflow-hidden rounded-full bg-amber-200/70 dark:bg-slate-800">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-amber-500 to-rose-500 transition-all duration-300"
+                    style={{
+                      width: `${Math.min(100, Math.round((rpgProfile.xp / nextArt.requiredXp) * 100))}%`,
+                    }}
+                  />
+                </div>
+              )}
+              <span className="shrink-0 rounded-lg bg-amber-600 px-2.5 py-1 text-[11px] font-extrabold text-white">
+                Phòng tranh ({unlockedArtCount}/{MASTERPIECE_ARTWORKS.length}) →
+              </span>
+            </div>
+          </button>
+        )}
 
         {/* SMART AUTO-PILOT SRS PANEL */}
         {autoPilot && (

@@ -23,8 +23,11 @@ import {
   Music,
   Newspaper,
   Package,
+  Palette,
   Puzzle,
+  Trophy,
   Tv,
+  X,
 } from 'lucide-react';
 import { buildLibrary } from './data/sheetParser';
 import { Navbar } from './components/Navbar';
@@ -38,6 +41,7 @@ import { SpellingView } from './components/SpellingView';
 import { TodayWordsView } from './components/TodayWordsView';
 import { SpecialPracticeView } from './components/SpecialPracticeView';
 import { QuantifiersView } from './components/QuantifiersView';
+import { ArtGalleryView } from './components/ArtGalleryView';
 import { IeltsTask1View } from './components/IeltsTask1View';
 import { IeltsTask2View } from './components/IeltsTask2View';
 import { IeltsSpeakingView } from './components/IeltsSpeakingView';
@@ -71,6 +75,17 @@ import {
   pullCloudProgress,
   scheduleCloudProgressPush,
 } from './utils/cloudProgressSync';
+import {
+  addVocabXp,
+  loadVocabXpProfile,
+  VOCAB_XP_UPDATED_EVENT,
+  type XpGainDetail,
+} from './utils/vocabXp';
+import {
+  getNewlyUnlockedArtworks,
+  type MasterpieceArtwork,
+} from './data/artGalleryData';
+import { playVictoryFanfare } from './utils/gameSfx';
 
 type NavGroupId = 'dashboard' | 'vocab' | 'media' | 'ielts' | 'grammar' | 'chinese';
 
@@ -114,6 +129,7 @@ const NAV_GROUPS: NavGroup[] = [
       { id: 'syn-ant-quiz', label: 'Đồng/Trái nghĩa', icon: Brain },
       { id: 'spelling', label: 'Chính tả', icon: Keyboard },
       { id: 'today', label: 'Hôm nay', icon: CalendarDays },
+      { id: 'gallery', label: 'Phòng tranh', icon: Palette },
     ],
   },
   {
@@ -318,6 +334,8 @@ export default function App() {
   const [learnedIds, setLearnedIds] = useState<Set<string>>(() => loadLearnedSet());
   const [highScore, setHighScore] = useState<number>(() => loadHighScore());
   const [streak, setStreak] = useState<number>(() => getStudyStreak());
+  const [vocabXp, setVocabXp] = useState<number>(() => loadVocabXpProfile().xp);
+  const [unlockedToast, setUnlockedToast] = useState<MasterpieceArtwork | null>(null);
   const lastModeByGroupRef = useRef<Partial<Record<NavGroupId, AppMode>>>({});
 
   const activeNavGroup = GROUP_BY_MODE.get(mode) || NAV_GROUPS[0];
@@ -418,11 +436,26 @@ export default function App() {
       setLearnedIds(loadLearnedSet());
       setHighScore(loadHighScore());
       setStreak(getStudyStreak());
+      setVocabXp(loadVocabXpProfile().xp);
+    };
+    const onXpUpdated = (e: Event) => {
+      const detail = (e as CustomEvent<XpGainDetail>).detail;
+      const latest = loadVocabXpProfile().xp;
+      setVocabXp(latest);
+      if (detail) {
+        const newly = getNewlyUnlockedArtworks(detail.prevXp, detail.nextXp);
+        if (newly.length > 0) {
+          playVictoryFanfare();
+          setUnlockedToast(newly[newly.length - 1]);
+        }
+      }
     };
     window.addEventListener(CLOUD_PROGRESS_UPDATED_EVENT, onCloudUpdated);
+    window.addEventListener(VOCAB_XP_UPDATED_EVENT, onXpUpdated);
     return () => {
       cleanupLifecycle();
       window.removeEventListener(CLOUD_PROGRESS_UPDATED_EVENT, onCloudUpdated);
+      window.removeEventListener(VOCAB_XP_UPDATED_EVENT, onXpUpdated);
     };
   }, []);
 
@@ -504,33 +537,48 @@ export default function App() {
   };
 
   const handleToggleLearned = (id: string) => {
+    let added = false;
     setLearnedIds((prev) => {
       const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+        added = true;
+      }
       saveLearnedSet(next);
       return next;
     });
     setStreak(touchStudyStreak());
-    scheduleCloudProgressPush();
+    if (added) {
+      addVocabXp(20, { source: 'learned' });
+    } else {
+      scheduleCloudProgressPush();
+    }
   };
 
   const handleMarkLearned = (id: string) => {
+    let added = false;
     setLearnedIds((prev) => {
       if (prev.has(id)) return prev;
       const next = new Set(prev);
       next.add(id);
+      added = true;
       saveLearnedSet(next);
       return next;
     });
     setStreak(touchStudyStreak());
-    scheduleCloudProgressPush();
+    if (added) {
+      addVocabXp(20, { source: 'learned' });
+    } else {
+      scheduleCloudProgressPush();
+    }
   };
 
   const handleScoreSaved = (score: number) => {
     setHighScore(saveHighScore(score));
     setStreak(touchStudyStreak());
-    scheduleCloudProgressPush();
+    addVocabXp(Math.max(15, Math.round(score)), { source: 'quiz' });
   };
 
   return (
@@ -749,6 +797,7 @@ export default function App() {
             learnedIds={learnedIds}
             onToggleLearned={handleToggleLearned}
             onMarkLearned={handleMarkLearned}
+            onOpenGallery={() => handleNavigate('gallery')}
             accent={accent}
             selectedDeck={effectiveSelectedDeck}
             selectedTopic={selectedTopic}
@@ -814,6 +863,14 @@ export default function App() {
           />
         )}
 
+        {mode === 'gallery' && (
+          <ArtGalleryView
+            xp={vocabXp}
+            accent={accent}
+            onNavigate={handleNavigate}
+          />
+        )}
+
         {mode === 'ielts-task1' && (
           <IeltsTask1View
             items={library.ieltsTask1}
@@ -863,6 +920,53 @@ export default function App() {
           />
         )}
       </main>
+
+      {/* Celebratory Floating Toast when a new Fine Art Masterpiece unlocks! */}
+      {unlockedToast && (
+        <div className="fixed right-4 bottom-5 left-4 z-50 mx-auto max-w-md rounded-2xl border border-amber-400/70 bg-gradient-to-r from-slate-900 via-amber-950 to-slate-900 p-4 text-white shadow-2xl ring-2 ring-amber-400/30">
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-400/20 text-amber-300 ring-1 ring-amber-400/40">
+              <Trophy className="h-5 w-5" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] font-black uppercase tracking-wider text-amber-300">
+                🎉 Mở khóa kiệt tác mới ({unlockedToast.requiredXp.toLocaleString('vi-VN')} XP)!
+              </p>
+              <p className="mt-0.5 truncate text-sm font-black text-white">
+                {unlockedToast.title} — {unlockedToast.artist}
+              </p>
+              <p className="text-xs text-amber-200/90">{unlockedToast.titleVi}</p>
+              <div className="mt-2.5 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setUnlockedToast(null);
+                    handleNavigate('gallery');
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-black text-slate-950 transition hover:bg-amber-400"
+                >
+                  <Palette className="h-3.5 w-3.5" /> Ngắm trong Phòng tranh →
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setUnlockedToast(null)}
+                  className="rounded-lg bg-white/10 px-2.5 py-1.5 text-xs font-bold text-slate-200 hover:bg-white/20"
+                >
+                  Để sau
+                </button>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setUnlockedToast(null)}
+              aria-label="Đóng thông báo"
+              className="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

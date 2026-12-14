@@ -10,6 +10,7 @@ export type AppMode =
   | 'syn-ant-quiz'
   | 'spelling'
   | 'today'
+  | 'gallery'
   | 'prepositions'
   | 'phrasal-verbs'
   | 'idioms'
