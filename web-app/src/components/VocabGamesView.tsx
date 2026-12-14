@@ -65,6 +65,11 @@ import {
   getNextLockedArtwork,
   getUnlockedArtworks,
 } from '../data/artGalleryData';
+import {
+  FOOTBALL_LEGENDS,
+  getNextLockedFootballLegend,
+  getUnlockedFootballLegends,
+} from '../data/footballLegendsData';
 import { WordRainGame } from './games/WordRainGame';
 import { WordPuzzleGame } from './games/WordPuzzleGame';
 import { StoryWeaverGame } from './games/StoryWeaverGame';
@@ -1721,8 +1726,18 @@ export function VocabGamesView({
   );
 
   const lvl = getLevelInfo(rpgProfile.xp);
-  const unlockedArtCount = useMemo(() => getUnlockedArtworks(rpgProfile.xp).length, [rpgProfile.xp]);
-  const nextArt = useMemo(() => getNextLockedArtwork(rpgProfile.xp), [rpgProfile.xp]);
+  const totalGalleryItems = MASTERPIECE_ARTWORKS.length + FOOTBALL_LEGENDS.length;
+  const unlockedArtCount = useMemo(
+    () => getUnlockedArtworks(rpgProfile.xp).length + getUnlockedFootballLegends(rpgProfile.xp).length,
+    [rpgProfile.xp]
+  );
+  const nextArt = useMemo(() => {
+    const a = getNextLockedArtwork(rpgProfile.xp);
+    const f = getNextLockedFootballLegend(rpgProfile.xp);
+    if (!a) return f;
+    if (!f) return a;
+    return a.requiredXp <= f.requiredXp ? a : f;
+  }, [rpgProfile.xp]);
 
   const effectiveItems = autoPilot ? sessionAutoItems : items;
   const effectiveStoryItems = autoPilot ? sessionFocusTopicItems : items;
@@ -1855,7 +1870,7 @@ export function VocabGamesView({
                   </>
                 ) : (
                   <p className="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">
-                    👑 Đã mở khóa trọn bộ {MASTERPIECE_ARTWORKS.length} kiệt tác hội họa thế giới!
+                    👑 Đã mở khóa trọn bộ {totalGalleryItems} danh họa &amp; danh thủ huyền thoại!
                   </p>
                 )}
               </div>
@@ -1873,7 +1888,7 @@ export function VocabGamesView({
                 </div>
               )}
               <span className="shrink-0 rounded-lg bg-amber-600 px-2.5 py-1 text-[11px] font-extrabold text-white">
-                Phòng tranh ({unlockedArtCount}/{MASTERPIECE_ARTWORKS.length}) →
+                Phòng tranh ({unlockedArtCount}/{totalGalleryItems}) →
               </span>
             </div>
           </button>

@@ -85,6 +85,7 @@ import {
   getNewlyUnlockedArtworks,
   type MasterpieceArtwork,
 } from './data/artGalleryData';
+import { getNewlyUnlockedFootballLegends } from './data/footballLegendsData';
 import { playVictoryFanfare } from './utils/gameSfx';
 
 type NavGroupId = 'dashboard' | 'vocab' | 'media' | 'ielts' | 'grammar' | 'chinese';
@@ -443,7 +444,10 @@ export default function App() {
       const latest = loadVocabXpProfile().xp;
       setVocabXp(latest);
       if (detail) {
-        const newly = getNewlyUnlockedArtworks(detail.prevXp, detail.nextXp);
+        const newly = [
+          ...getNewlyUnlockedArtworks(detail.prevXp, detail.nextXp),
+          ...getNewlyUnlockedFootballLegends(detail.prevXp, detail.nextXp),
+        ];
         if (newly.length > 0) {
           playVictoryFanfare();
           setUnlockedToast(newly[newly.length - 1]);

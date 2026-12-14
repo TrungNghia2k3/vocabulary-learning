@@ -24,6 +24,13 @@ import {
   getUnlockedArtworks,
   type MasterpieceArtwork,
 } from '../data/artGalleryData';
+import {
+  FOOTBALL_LEGENDS,
+  FOOTBALL_WINGS,
+  getNextLockedFootballLegend,
+  getUnlockedFootballLegends,
+} from '../data/footballLegendsData';
+import { getUrlParam, syncUrlParams } from '../utils/urlParams';
 import { speakText, stopSpeaking } from '../utils/speech';
 import { playTileTap } from '../utils/gameSfx';
 import { HorizontalScrollStrip } from './HorizontalScrollStrip';
@@ -35,29 +42,50 @@ interface ArtGalleryViewProps {
 }
 
 type WingFilter = 'ALL' | 'UNLOCKED' | number;
+type GalleryCollectionId = 'art' | 'football';
 
 function formatXp(n: number): string {
   return n.toLocaleString('vi-VN');
 }
 
 export function ArtGalleryView({ xp, accent, onNavigate }: ArtGalleryViewProps) {
+  const [collection, setCollection] = useState<GalleryCollectionId>(() =>
+    getUrlParam('col') === 'football' ? 'football' : 'art'
+  );
   const [wingFilter, setWingFilter] = useState<WingFilter>('ALL');
   const [activeArt, setActiveArt] = useState<MasterpieceArtwork | null>(null);
   const [zoomed, setZoomed] = useState(false);
   const [lockedHintId, setLockedHintId] = useState<string | null>(null);
 
-  const unlockedList = useMemo(() => getUnlockedArtworks(xp), [xp]);
-  const unlockedIds = useMemo(() => new Set(unlockedList.map((a) => a.id)), [unlockedList]);
-  const nextLocked = useMemo(() => getNextLockedArtwork(xp), [xp]);
+  useEffect(() => {
+    syncUrlParams({ col: collection !== 'art' ? collection : null });
+  }, [collection]);
 
-  const maxXp = MASTERPIECE_ARTWORKS[MASTERPIECE_ARTWORKS.length - 1].requiredXp;
+  const isFootball = collection === 'football';
+  const activeItems = isFootball ? FOOTBALL_LEGENDS : MASTERPIECE_ARTWORKS;
+  const activeWings = isFootball ? FOOTBALL_WINGS : MUSEUM_WINGS;
+
+  const unlockedArtCount = useMemo(() => getUnlockedArtworks(xp).length, [xp]);
+  const unlockedFootballCount = useMemo(() => getUnlockedFootballLegends(xp).length, [xp]);
+
+  const unlockedList = useMemo(
+    () => (isFootball ? getUnlockedFootballLegends(xp) : getUnlockedArtworks(xp)),
+    [isFootball, xp]
+  );
+  const unlockedIds = useMemo(() => new Set(unlockedList.map((a) => a.id)), [unlockedList]);
+  const nextLocked = useMemo(
+    () => (isFootball ? getNextLockedFootballLegend(xp) : getNextLockedArtwork(xp)),
+    [isFootball, xp]
+  );
+
+  const maxXp = activeItems[activeItems.length - 1].requiredXp;
   const grandPct = Math.min(100, Number(((xp / maxXp) * 100).toFixed(2)));
 
-  // Progress toward next artwork relative to previous milestone
+  // Progress toward next item relative to previous milestone
   const nextProgress = useMemo(() => {
     if (!nextLocked) return { pct: 100, remaining: 0, prevTarget: maxXp };
-    const idx = MASTERPIECE_ARTWORKS.findIndex((a) => a.id === nextLocked.id);
-    const prevTarget = idx > 0 ? MASTERPIECE_ARTWORKS[idx - 1].requiredXp : 0;
+    const idx = activeItems.findIndex((a) => a.id === nextLocked.id);
+    const prevTarget = idx > 0 ? activeItems[idx - 1].requiredXp : 0;
     const span = Math.max(1, nextLocked.requiredXp - prevTarget);
     const pct = Math.min(100, Math.max(0, Math.round(((xp - prevTarget) / span) * 100)));
     return {
@@ -65,7 +93,7 @@ export function ArtGalleryView({ xp, accent, onNavigate }: ArtGalleryViewProps) 
       remaining: Math.max(0, nextLocked.requiredXp - xp),
       prevTarget,
     };
-  }, [nextLocked, xp, maxXp]);
+  }, [nextLocked, xp, maxXp, activeItems]);
 
   useEffect(() => {
     if (!activeArt) return;
@@ -97,14 +125,14 @@ export function ArtGalleryView({ xp, accent, onNavigate }: ArtGalleryViewProps) 
   }, []);
 
   const visibleWings = useMemo(() => {
-    if (wingFilter === 'ALL') return MUSEUM_WINGS;
+    if (wingFilter === 'ALL') return activeWings;
     if (wingFilter === 'UNLOCKED') {
-      return MUSEUM_WINGS.filter((w) =>
-        MASTERPIECE_ARTWORKS.some((a) => a.tier === w.tier && unlockedIds.has(a.id))
+      return activeWings.filter((w) =>
+        activeItems.some((a) => a.tier === w.tier && unlockedIds.has(a.id))
       );
     }
-    return MUSEUM_WINGS.filter((w) => w.tier === wingFilter);
-  }, [wingFilter, unlockedIds]);
+    return activeWings.filter((w) => w.tier === wingFilter);
+  }, [wingFilter, unlockedIds, activeWings, activeItems]);
 
   const handleCardClick = (art: MasterpieceArtwork) => {
     if (unlockedIds.has(art.id)) {
@@ -125,12 +153,97 @@ export function ArtGalleryView({ xp, accent, onNavigate }: ArtGalleryViewProps) 
 
   return (
     <div className="space-y-6">
-      {/* GRAND MUSEUM HERO BANNER */}
-      <div className="relative overflow-hidden rounded-3xl border border-amber-300/60 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 p-5 text-white shadow-xl sm:p-7 dark:border-amber-500/30">
+      {/* 2-COLLECTION SWITCHER: FINE ART MUSEUM vs FOOTBALL LEGENDS */}
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+        <button
+          type="button"
+          onClick={() => {
+            setCollection('art');
+            setWingFilter('ALL');
+            setActiveArt(null);
+          }}
+          className={`flex items-center justify-between gap-3 rounded-2xl border-2 p-3.5 text-left transition ${
+            !isFootball
+              ? 'border-amber-500 bg-gradient-to-r from-amber-50 via-white to-orange-50 shadow-sm dark:border-amber-500 dark:from-amber-950/50 dark:via-slate-900 dark:to-amber-950/30'
+              : 'border-slate-200 bg-white hover:border-amber-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700'
+          }`}
+        >
+          <div className="flex items-center gap-3">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-500/15 text-2xl">
+              🎨
+            </span>
+            <div>
+              <p className="text-sm font-black text-slate-900 dark:text-white">
+                Bảo Tàng Danh Họa Thế Giới
+              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                30 kiệt tác hội họa · 10.000 → 1.000.000 XP
+              </p>
+            </div>
+          </div>
+          <span
+            className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-extrabold ${
+              !isFootball
+                ? 'bg-amber-600 text-white'
+                : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+            }`}
+          >
+            {unlockedArtCount}/{MASTERPIECE_ARTWORKS.length}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setCollection('football');
+            setWingFilter('ALL');
+            setActiveArt(null);
+          }}
+          className={`flex items-center justify-between gap-3 rounded-2xl border-2 p-3.5 text-left transition ${
+            isFootball
+              ? 'border-emerald-500 bg-gradient-to-r from-emerald-50 via-white to-sky-50 shadow-sm dark:border-emerald-500 dark:from-emerald-950/50 dark:via-slate-900 dark:to-sky-950/30'
+              : 'border-slate-200 bg-white hover:border-emerald-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700'
+          }`}
+        >
+          <div className="flex items-center gap-3">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/15 text-2xl">
+              ⚽
+            </span>
+            <div>
+              <p className="text-sm font-black text-slate-900 dark:text-white">
+                Đại Sảnh Danh Thủ Bóng Đá
+              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                30 huyền thoại mọi thời đại · 12.000 → 1.000.000 XP
+              </p>
+            </div>
+          </div>
+          <span
+            className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-extrabold ${
+              isFootball
+                ? 'bg-emerald-600 text-white'
+                : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+            }`}
+          >
+            {unlockedFootballCount}/{FOOTBALL_LEGENDS.length}
+          </span>
+        </button>
+      </div>
+
+      {/* GRAND MUSEUM / HALL OF LEGENDS HERO BANNER */}
+      <div
+        className={`relative overflow-hidden rounded-3xl border p-5 text-white shadow-xl sm:p-7 ${
+          isFootball
+            ? 'border-emerald-400/50 bg-gradient-to-br from-slate-900 via-emerald-950 to-sky-950 dark:border-emerald-500/30'
+            : 'border-amber-300/60 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 dark:border-amber-500/30'
+        }`}
+      >
         {/* Decorative warm gallery spotlight glow */}
         <div
           aria-hidden
-          className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-amber-500/20 blur-3xl"
+          className={`pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full blur-3xl ${
+            isFootball ? 'bg-emerald-500/20' : 'bg-amber-500/20'
+          }`}
         />
         <div
           aria-hidden
@@ -141,21 +254,35 @@ export function ArtGalleryView({ xp, accent, onNavigate }: ArtGalleryViewProps) 
           <div className="min-w-0 flex-1 space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/20 px-3 py-1 text-xs font-extrabold text-amber-300 ring-1 ring-amber-400/40">
-                <Crown className="h-3.5 w-3.5" /> Bảo Tàng Danh Họa Thế Giới
+                <Crown className="h-3.5 w-3.5" />{' '}
+                {isFootball ? 'Đại Sảnh Danh Thủ Bóng Đá' : 'Bảo Tàng Danh Họa Thế Giới'}
               </span>
               <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-bold text-slate-200">
-                {unlockedList.length} / {MASTERPIECE_ARTWORKS.length} kiệt tác đã mở khóa
+                {unlockedList.length} / {activeItems.length}{' '}
+                {isFootball ? 'danh thủ đã mở khóa' : 'kiệt tác đã mở khóa'}
               </span>
             </div>
 
             <h1 className="text-2xl font-black tracking-tight text-white sm:text-3xl">
-              Cày Từ Vựng — Vén Màn 30 Kiệt Tác Hội Họa Bất Hủ
+              {isFootball
+                ? 'Cày Từ Vựng — Sưu Tầm 30 Danh Thủ Bóng Đá Mọi Thời Đại'
+                : 'Cày Từ Vựng — Vén Màn 30 Kiệt Tác Hội Họa Bất Hủ'}
             </h1>
             <p className="max-w-2xl text-xs leading-relaxed text-slate-300 sm:text-sm">
-              Mỗi bức danh họa chỉ mở màn khi bạn đạt đủ cột mốc XP khắt khe (từ{' '}
-              <strong className="text-amber-300">10.000 XP</strong> cho bức đầu tiên đến{' '}
-              <strong className="text-amber-300">1.000.000 XP</strong> để chiêm ngưỡng{' '}
-              <em>Mona Lisa</em>). Điểm XP được cộng dồn tự động và đồng bộ đa thiết bị từ mọi hoạt động học Từ vựng!
+              {isFootball ? (
+                <>
+                  Mở khóa chân dung độ phân giải cao của 30 huyền thoại sân cỏ từ{' '}
+                  <strong className="text-emerald-300">12.000 XP</strong> (Lamine Yamal) đến{' '}
+                  <strong className="text-amber-300">1.000.000 XP</strong> (Lionel Messi &amp; Cristiano Ronaldo, Pelé, Maradona, R9). Dùng chung quỹ XP với Bảo Tàng Danh Họa và đồng bộ tự động mọi thiết bị!
+                </>
+              ) : (
+                <>
+                  Mỗi bức danh họa chỉ mở màn khi bạn đạt đủ cột mốc XP khắt khe (từ{' '}
+                  <strong className="text-amber-300">10.000 XP</strong> cho bức đầu tiên đến{' '}
+                  <strong className="text-amber-300">1.000.000 XP</strong> để chiêm ngưỡng{' '}
+                  <em>Mona Lisa</em>). Điểm XP được cộng dồn tự động và đồng bộ đa thiết bị từ mọi hoạt động học Từ vựng!
+                </>
+              )}
             </p>
 
             {/* XP Earning Breakdown */}
@@ -192,7 +319,7 @@ export function ArtGalleryView({ xp, accent, onNavigate }: ArtGalleryViewProps) 
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">
-                      Kiệt tác tiếp theo
+                      {isFootball ? 'Danh thủ tiếp theo' : 'Kiệt tác tiếp theo'}
                     </p>
                     <p className="truncate text-sm font-black text-white">{nextLocked.title}</p>
                     <p className="truncate text-xs text-slate-300">
@@ -222,7 +349,8 @@ export function ArtGalleryView({ xp, accent, onNavigate }: ArtGalleryViewProps) 
               </div>
             ) : (
               <div className="mt-3 rounded-xl bg-emerald-500/20 p-3 text-center text-xs font-bold text-emerald-200 ring-1 ring-emerald-400/40">
-                👑 Huyền thoại! Bạn đã chinh phục trọn bộ 30/30 kiệt tác (1.000.000 XP)!
+                👑 Huyền thoại! Bạn đã chinh phục trọn bộ 30/30{' '}
+                {isFootball ? 'danh thủ bóng đá' : 'kiệt tác hội họa'} (1.000.000 XP)!
               </div>
             )}
 
@@ -241,7 +369,9 @@ export function ArtGalleryView({ xp, accent, onNavigate }: ArtGalleryViewProps) 
         <div className="relative mt-5 border-t border-white/10 pt-3.5">
           <div className="mb-1.5 flex items-center justify-between text-xs">
             <span className="font-bold text-slate-300">
-              Hành trình tới Đỉnh Cao 1.000.000 XP (Mona Lisa)
+              {isFootball
+                ? 'Hành trình tới Đỉnh Cao 1.000.000 XP (Lionel Messi — GOAT)'
+                : 'Hành trình tới Đỉnh Cao 1.000.000 XP (Mona Lisa)'}
             </span>
             <span className="font-extrabold text-amber-300">
               {formatXp(xp)} / 1.000.000 XP ({grandPct}%)
@@ -261,7 +391,7 @@ export function ArtGalleryView({ xp, accent, onNavigate }: ArtGalleryViewProps) 
         <HorizontalScrollStrip
           prefix={
             <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-500 dark:text-slate-400">
-              <Palette className="h-3.5 w-3.5" /> Phòng tranh:
+              <Palette className="h-3.5 w-3.5" /> {isFootball ? 'Đại sảnh:' : 'Phòng tranh:'}
             </span>
           }
         >
@@ -274,7 +404,7 @@ export function ArtGalleryView({ xp, accent, onNavigate }: ArtGalleryViewProps) 
                 : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
             }`}
           >
-            Tất cả ({MASTERPIECE_ARTWORKS.length})
+            Tất cả ({activeItems.length})
           </button>
           <button
             type="button"
@@ -287,8 +417,8 @@ export function ArtGalleryView({ xp, accent, onNavigate }: ArtGalleryViewProps) 
           >
             ✨ Đã mở khóa ({unlockedList.length})
           </button>
-          {MUSEUM_WINGS.map((w) => {
-            const wingArts = MASTERPIECE_ARTWORKS.filter((a) => a.tier === w.tier);
+          {activeWings.map((w) => {
+            const wingArts = activeItems.filter((a) => a.tier === w.tier);
             const wingDone = wingArts.filter((a) => unlockedIds.has(a.id)).length;
             return (
               <button
@@ -313,12 +443,15 @@ export function ArtGalleryView({ xp, accent, onNavigate }: ArtGalleryViewProps) 
         <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-12 text-center dark:border-slate-700 dark:bg-slate-900">
           <Lock className="mx-auto h-10 w-10 text-amber-500" />
           <h3 className="mt-3 text-base font-black text-slate-900 dark:text-white">
-            Chưa có kiệt tác nào được mở khóa!
+            {isFootball ? 'Chưa có danh thủ nào được mở khóa!' : 'Chưa có kiệt tác nào được mở khóa!'}
           </h3>
           <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
             Bạn đang có <strong>{formatXp(xp)} XP</strong>. Đạt{' '}
-            <strong className="text-amber-600 dark:text-amber-400">10.000 XP</strong> để vén màn bức
-            danh họa đầu tiên: <em>Impression, Sunrise</em> của Claude Monet!
+            <strong className="text-amber-600 dark:text-amber-400">
+              {formatXp(activeItems[0].requiredXp)} XP
+            </strong>{' '}
+            để vén màn {isFootball ? 'danh thủ đầu tiên' : 'bức danh họa đầu tiên'}:{' '}
+            <em>{activeItems[0].title}</em>!
           </p>
           <button
             type="button"
@@ -331,13 +464,13 @@ export function ArtGalleryView({ xp, accent, onNavigate }: ArtGalleryViewProps) 
       ) : (
         <div className="space-y-8">
           {visibleWings.map((wing) => {
-            const wingArtworks = MASTERPIECE_ARTWORKS.filter(
+            const wingArtworks = activeItems.filter(
               (a) => a.tier === wing.tier && (wingFilter !== 'UNLOCKED' || unlockedIds.has(a.id))
             );
-            const wingUnlocked = MASTERPIECE_ARTWORKS.filter(
+            const wingUnlocked = activeItems.filter(
               (a) => a.tier === wing.tier && unlockedIds.has(a.id)
             ).length;
-            const wingTotal = MASTERPIECE_ARTWORKS.filter((a) => a.tier === wing.tier).length;
+            const wingTotal = activeItems.filter((a) => a.tier === wing.tier).length;
 
             return (
               <section key={wing.tier} className="space-y-3.5">
@@ -391,7 +524,9 @@ export function ArtGalleryView({ xp, accent, onNavigate }: ArtGalleryViewProps) 
                                 src={art.imageUrl}
                                 alt={`${art.title} — ${art.artist}`}
                                 loading="lazy"
-                                className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                                className={`h-full w-full object-cover transition duration-500 group-hover:scale-105 ${
+                                  isFootball ? 'object-top' : 'object-center'
+                                }`}
                                 onError={(e) => {
                                   const img = e.currentTarget;
                                   if (img.src !== art.fullResUrl) img.src = art.fullResUrl;
@@ -484,7 +619,8 @@ export function ArtGalleryView({ xp, accent, onNavigate }: ArtGalleryViewProps) 
                             </p>
                           ) : (
                             <p className="mt-2 text-[11px] italic text-slate-400 dark:text-slate-500">
-                              🔒 Tích lũy đủ {formatXp(art.requiredXp)} XP để mở bức họa và đọc thuyết minh bảo tàng.
+                              🔒 Tích lũy đủ {formatXp(art.requiredXp)} XP để mở khóa{' '}
+                              {isFootball ? 'chân dung & hồ sơ huyền thoại.' : 'bức họa và đọc thuyết minh bảo tàng.'}
                             </p>
                           )}
                         </div>
@@ -609,26 +745,26 @@ export function ArtGalleryView({ xp, accent, onNavigate }: ArtGalleryViewProps) 
 
               <dl className="mt-3 space-y-1.5 rounded-xl bg-slate-950/70 p-3 text-xs ring-1 ring-white/10">
                 <div className="flex justify-between gap-2">
-                  <dt className="text-slate-400">Họa sĩ:</dt>
-                  <dd className="font-bold text-white">{activeArt.artist}</dd>
+                  <dt className="text-slate-400">{isFootball ? 'Quốc gia / CLB:' : 'Họa sĩ:'}</dt>
+                  <dd className="text-right font-bold text-white">{activeArt.artist}</dd>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <dt className="text-slate-400">Năm sáng tác:</dt>
+                  <dt className="text-slate-400">{isFootball ? 'Sự nghiệp:' : 'Năm sáng tác:'}</dt>
                   <dd className="font-semibold text-slate-200">{activeArt.year}</dd>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <dt className="text-slate-400">Trường phái:</dt>
+                  <dt className="text-slate-400">{isFootball ? 'Vị trí & Danh hiệu:' : 'Trường phái:'}</dt>
                   <dd className="text-right font-semibold text-slate-200">{activeArt.movement}</dd>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <dt className="text-slate-400">Lưu giữ tại:</dt>
+                  <dt className="text-slate-400">{isFootball ? 'Dấu ấn lịch sử:' : 'Lưu giữ tại:'}</dt>
                   <dd className="text-right font-semibold text-slate-200">{activeArt.museum}</dd>
                 </div>
               </dl>
 
               <div className="mt-4 space-y-2">
                 <h3 className="text-xs font-extrabold uppercase tracking-wider text-amber-300">
-                  Thuyết minh bảo tàng
+                  {isFootball ? 'Hồ sơ huyền thoại' : 'Thuyết minh bảo tàng'}
                 </h3>
                 <p className="text-xs leading-relaxed text-slate-200">{activeArt.storyVi}</p>
               </div>
@@ -636,11 +772,11 @@ export function ArtGalleryView({ xp, accent, onNavigate }: ArtGalleryViewProps) 
               <div className="mt-4 rounded-xl bg-indigo-950/50 p-3 ring-1 ring-indigo-500/30">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-300">
-                    English Curator Note
+                    {isFootball ? 'English Legend Bio' : 'English Curator Note'}
                   </span>
                   <button
                     type="button"
-                    onClick={() => speakText(`${activeArt.title} by ${activeArt.artist}. ${activeArt.captionEn}`, accent)}
+                    onClick={() => speakText(`${activeArt.title}. ${activeArt.captionEn}`, accent)}
                     className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-2 py-1 text-[11px] font-bold text-white transition hover:bg-indigo-500"
                   >
                     <Volume2 className="h-3.5 w-3.5" /> Nghe
@@ -653,7 +789,7 @@ export function ArtGalleryView({ xp, accent, onNavigate }: ArtGalleryViewProps) 
 
               <div className="mt-4 space-y-2">
                 <h3 className="text-xs font-extrabold uppercase tracking-wider text-emerald-300">
-                  Từ vựng Mỹ thuật đi kèm
+                  {isFootball ? 'Từ vựng Bóng đá đi kèm' : 'Từ vựng Mỹ thuật đi kèm'}
                 </h3>
                 <div className="space-y-1.5">
                   {activeArt.artVocab.map((v) => (
