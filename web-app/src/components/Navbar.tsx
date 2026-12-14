@@ -10,10 +10,12 @@ import {
   Flame,
   Moon,
   RefreshCw,
+  Snowflake,
   Square,
   Sun,
   Volume2,
 } from 'lucide-react';
+import { ChristmasLightsGarland } from './ChristmasThemeOverlay';
 import type { Accent, AppMode } from '../types';
 import { APPS_SCRIPT_WEBHOOK_CODE } from '../utils/appsScriptTemplate';
 import { loadSharedWebhookConfig, saveSharedWebhookConfig } from '../utils/bookStorage';
@@ -41,6 +43,8 @@ interface NavbarProps {
   onAccentChange: (accent: Accent) => void;
   darkMode: boolean;
   onToggleDark: () => void;
+  christmasMode: boolean;
+  onToggleChristmas: () => void;
   selectedDeck: string;
   streak: number;
 }
@@ -52,6 +56,8 @@ export function Navbar({
   onAccentChange,
   darkMode,
   onToggleDark,
+  christmasMode,
+  onToggleChristmas,
   selectedDeck,
   streak,
 }: NavbarProps) {
@@ -155,27 +161,58 @@ export function Navbar({
   };
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/85">
+    <header
+      className={`sticky top-0 z-30 border-b backdrop-blur-md transition-colors ${
+        christmasMode
+          ? 'border-red-200/80 bg-white/88 shadow-xs shadow-red-500/5 dark:border-emerald-900/70 dark:bg-[#071516]/88 dark:shadow-emerald-950/30'
+          : 'border-slate-200/80 bg-white/85 dark:border-slate-800 dark:bg-slate-900/85'
+      }`}
+    >
+      {christmasMode && <ChristmasLightsGarland />}
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:gap-3 sm:px-6">
         <button
           onClick={() => onNavigate('dashboard')}
           className="flex min-w-0 items-center gap-2.5 text-left transition hover:opacity-85"
         >
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm shadow-indigo-500/30">
-            <BookOpen className="h-5 w-5" />
+          <div
+            className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-sm ${
+              christmasMode
+                ? 'bg-gradient-to-br from-red-600 via-rose-600 to-emerald-700 shadow-red-500/30 ring-1 ring-amber-300/60'
+                : 'bg-gradient-to-br from-indigo-600 to-violet-600 shadow-indigo-500/30'
+            }`}
+          >
+            {christmasMode ? (
+              <span className="text-xl leading-none" role="img" aria-label="Christmas Tree">
+                🎄
+              </span>
+            ) : (
+              <BookOpen className="h-5 w-5" />
+            )}
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <span className="truncate text-lg font-bold tracking-tight text-slate-900 dark:text-white">
                 VocabStudio
               </span>
-              <span className="hidden rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 sm:inline-block dark:bg-emerald-950 dark:text-emerald-300">
-                Google Sheets Live
-              </span>
+              {christmasMode ? (
+                <span className="hidden items-center gap-1 rounded-full bg-gradient-to-r from-red-100 via-amber-100 to-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-red-700 ring-1 ring-red-200/80 sm:inline-flex dark:from-red-950/80 dark:via-amber-950/70 dark:to-emerald-950/80 dark:text-amber-300 dark:ring-amber-500/30">
+                  ❄️ Merry Christmas
+                </span>
+              ) : (
+                <span className="hidden rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 sm:inline-block dark:bg-emerald-950 dark:text-emerald-300">
+                  Google Sheets Live
+                </span>
+              )}
             </div>
             <p className="truncate text-xs text-slate-500 dark:text-slate-400">
               Bộ từ đang chọn:{' '}
-              <span className="font-medium text-indigo-600 dark:text-indigo-400">
+              <span
+                className={`font-medium ${
+                  christmasMode
+                    ? 'text-red-700 dark:text-amber-300'
+                    : 'text-indigo-600 dark:text-indigo-400'
+                }`}
+              >
                 {selectedDeck === 'ALL' ? 'Tất cả bộ từ' : selectedDeck}
               </span>
             </p>
@@ -515,6 +552,30 @@ export function Navbar({
               </div>
             )}
           </div>
+
+          <button
+            type="button"
+            onClick={onToggleChristmas}
+            aria-label={christmasMode ? 'Tắt giao diện Giáng Sinh' : 'Bật giao diện Giáng Sinh'}
+            aria-pressed={christmasMode}
+            title={
+              christmasMode
+                ? 'Đang bật giao diện Giáng Sinh 🎄 (bấm để về giao diện mặc định)'
+                : 'Bật giao diện Giáng Sinh 🎄'
+            }
+            className={`inline-flex h-8 items-center gap-1 rounded-lg border px-2 text-xs font-bold transition ${
+              christmasMode
+                ? 'border-red-300 bg-gradient-to-r from-red-50 to-emerald-50 text-red-700 hover:from-red-100 hover:to-emerald-100 dark:border-red-800/80 dark:from-red-950/70 dark:to-emerald-950/70 dark:text-amber-300 dark:hover:from-red-900/70 dark:hover:to-emerald-900/70'
+                : 'border-slate-200 text-slate-500 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800'
+            }`}
+          >
+            {christmasMode ? (
+              <span className="text-sm leading-none">🎄</span>
+            ) : (
+              <Snowflake className="h-3.5 w-3.5" />
+            )}
+            <span className="hidden sm:inline">Noel</span>
+          </button>
 
           <button
             onClick={onToggleDark}

@@ -10,6 +10,9 @@
         if (localStorage.getItem('vocabStudio:darkMode') === 'true') {
           document.documentElement.classList.add('dark');
         }
+        if (localStorage.getItem('vocabStudio:christmasMode:v1') !== 'false') {
+          document.documentElement.classList.add('christmas');
+        }
       } catch (e) {}
     </script>
     <style>
@@ -28,6 +31,14 @@
         background: #020617;
         color: #cbd5e1;
       }
+      html.christmas:not(.dark) #boot-splash {
+        background: #fdf8f6;
+        color: #7f1d1d;
+      }
+      html.christmas.dark #boot-splash {
+        background: #071117;
+        color: #fde68a;
+      }
       .boot-spinner {
         width: 38px;
         height: 38px;
@@ -39,6 +50,14 @@
       html.dark .boot-spinner {
         border-color: rgba(129, 140, 248, 0.22);
         border-top-color: #818cf8;
+      }
+      html.christmas .boot-spinner {
+        border-color: rgba(220, 38, 38, 0.22);
+        border-top-color: #dc2626;
+      }
+      html.christmas.dark .boot-spinner {
+        border-color: rgba(16, 185, 129, 0.25);
+        border-top-color: #fbbf24;
       }
       .boot-label {
         font-size: 13px;

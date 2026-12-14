@@ -6,6 +6,7 @@ const KEYS = {
   highScore: 'vocabStudio:highScore',
   accent: 'vocabStudio:accent',
   darkMode: 'vocabStudio:darkMode',
+  christmasMode: 'vocabStudio:christmasMode:v1',
   streak: 'vocabStudio:streak',
   lastStudyDate: 'vocabStudio:lastStudyDate',
 };
@@ -56,6 +57,15 @@ export function loadDarkMode(): boolean {
 
 export function saveDarkMode(enabled: boolean): void {
   localStorage.setItem(KEYS.darkMode, String(enabled));
+}
+
+export function loadChristmasMode(): boolean {
+  const stored = localStorage.getItem(KEYS.christmasMode);
+  return stored === null ? true : stored === 'true';
+}
+
+export function saveChristmasMode(enabled: boolean): void {
+  localStorage.setItem(KEYS.christmasMode, String(enabled));
 }
 
 export function touchStudyStreak(): number {
