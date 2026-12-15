@@ -10,6 +10,12 @@ import {
 } from './gameSrsEngine';
 import { fetchLiveSheetCsv } from './liveSheetSync';
 import { loadHighScore, loadLearnedSet, saveHighScore, saveLearnedSet } from './storage';
+import {
+  loadChineseProgress,
+  mergeChineseProgress,
+  saveChineseProgress,
+  type ChineseProgressStore,
+} from './chineseProgress';
 
 export const CLOUD_PROGRESS_UPDATED_EVENT = 'vocabStudio:cloudProgressUpdated';
 
@@ -210,11 +216,13 @@ function buildLocalProgressRows(): ProgressRow[] {
   const learned = Array.from(loadLearnedSet());
   const quantifiers = Array.from(loadLocalQuantifiersMastered());
   const rpg = loadLocalRpgBundle();
+  const chinese = loadChineseProgress();
 
   return [
     ...chunkString('learned_ids', JSON.stringify(learned), nowIso),
     ...chunkString('quantifiers_mastered', JSON.stringify(quantifiers), nowIso),
     ...chunkString('rpg_profile', JSON.stringify(rpg), nowIso),
+    ...chunkString('chinese_progress', JSON.stringify(chinese), nowIso),
     ...chunkString(
       'srs_meta',
       JSON.stringify({
@@ -407,6 +415,24 @@ function applyMergedCloudRows(rows: ProgressRow[]): boolean {
     if (JSON.stringify(mergedSrs) !== JSON.stringify(localSrs)) {
       saveGameSrsStore(mergedSrs);
       changed = true;
+    }
+  }
+
+  // 5. Merge chinese_progress (1-year roadmap weeks, mastered radicals & HSK words)
+  const chineseRaw = assembled.get('chinese_progress');
+  if (chineseRaw) {
+    try {
+      const cloudChinese = JSON.parse(chineseRaw) as Partial<ChineseProgressStore>;
+      if (cloudChinese && typeof cloudChinese === 'object') {
+        const localChinese = loadChineseProgress();
+        const mergedChinese = mergeChineseProgress(localChinese, cloudChinese);
+        if (JSON.stringify(mergedChinese) !== JSON.stringify(localChinese)) {
+          saveChineseProgress(mergedChinese, { syncCloud: false });
+          changed = true;
+        }
+      }
+    } catch {
+      // ignore malformed JSON
     }
   }
 

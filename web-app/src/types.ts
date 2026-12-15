@@ -23,7 +23,10 @@ export type AppMode =
   | 'news'
   | 'books'
   | 'video'
-  | 'pinyin';
+  | 'pinyin'
+  | 'chinese-roadmap'
+  | 'chinese-radicals'
+  | 'chinese-hsk';
 
 export interface WordPair {
   word: string;

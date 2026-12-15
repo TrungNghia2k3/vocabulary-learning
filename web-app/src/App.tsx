@@ -5,6 +5,7 @@ import {
   Brain,
   CalendarDays,
   Camera,
+  Compass,
   FilePenLine,
   Gamepad2,
   GitBranch,
@@ -24,6 +25,7 @@ import {
   Newspaper,
   Package,
   Palette,
+  PenTool,
   Puzzle,
   Trophy,
   Tv,
@@ -51,6 +53,10 @@ import { NewsView } from './components/NewsView';
 import { BookStudioView } from './components/BookStudioView';
 import { VideoStudioView } from './components/VideoStudioView';
 import { PinyinChartView } from './components/PinyinChartView';
+import { ChineseRoadmapView } from './components/ChineseRoadmapView';
+import { ChineseRadicalsView } from './components/ChineseRadicalsView';
+import { ChineseHskView } from './components/ChineseHskView';
+import type { ChineseHskStageId } from './data/chineseHskTypes';
 import { HorizontalScrollStrip } from './components/HorizontalScrollStrip';
 import type { Accent, AppMode } from './types';
 import {
@@ -180,9 +186,12 @@ const NAV_GROUPS: NavGroup[] = [
     label: 'Tiếng Trung',
     icon: Languages,
     tone: 'rose',
-    defaultMode: 'pinyin',
+    defaultMode: 'chinese-roadmap',
     items: [
-      { id: 'pinyin', label: 'Bảng Pinyin (Audio)', shortLabel: 'Pinyin Chart', icon: Grid3X3 },
+      { id: 'chinese-roadmap', label: 'Lộ trình 1 năm', shortLabel: 'Lộ trình 1 năm', icon: Compass },
+      { id: 'pinyin', label: 'Bảng Pinyin (Audio)', shortLabel: 'Pinyin Audio', icon: Grid3X3 },
+      { id: 'chinese-radicals', label: 'Nét & Bộ thủ', shortLabel: 'Nét & Bộ thủ', icon: PenTool },
+      { id: 'chinese-hsk', label: 'Học HSK 1–4', shortLabel: 'HSK 1–4', icon: GraduationCap },
     ],
   },
 ];
@@ -374,6 +383,7 @@ export default function App() {
   const [darkMode, setDarkMode] = useState<boolean>(() => loadDarkMode());
   const [christmasMode, setChristmasMode] = useState<boolean>(() => loadChristmasMode());
   const [lyricsNavTick, setLyricsNavTick] = useState<number>(0);
+  const [chineseHskStage, setChineseHskStage] = useState<ChineseHskStageId>('hsk1');
   const [learnedIds, setLearnedIds] = useState<Set<string>>(() => loadLearnedSet());
   const [highScore, setHighScore] = useState<number>(() => loadHighScore());
   const [streak, setStreak] = useState<number>(() => getStudyStreak());
@@ -422,6 +432,17 @@ export default function App() {
     }
     setLyricsNavTick((t) => t + 1);
     setMode('lyrics');
+  }, []);
+
+  const handleOpenChineseHskStage = useCallback((stage: ChineseHskStageId) => {
+    setChineseHskStage(stage);
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams();
+      params.set('stage', stage);
+      window.history.pushState({ mode: 'chinese-hsk' }, '', `/chinese-hsk?${params.toString()}`);
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    }
+    setMode('chinese-hsk');
   }, []);
 
   // Preserve initial query params on mount (only normalize unknown/hash pathnames)
@@ -1001,6 +1022,17 @@ export default function App() {
         {mode === 'video' && <VideoStudioView allVocab={library.vocab} accent={accent} />}
 
         {mode === 'pinyin' && <PinyinChartView />}
+
+        {mode === 'chinese-roadmap' && (
+          <ChineseRoadmapView
+            onNavigate={handleNavigate}
+            onOpenHskStage={handleOpenChineseHskStage}
+          />
+        )}
+
+        {mode === 'chinese-radicals' && <ChineseRadicalsView />}
+
+        {mode === 'chinese-hsk' && <ChineseHskView initialStage={chineseHskStage} />}
 
         {mode === 'quantifiers' && <QuantifiersView accent={accent} />}
 
