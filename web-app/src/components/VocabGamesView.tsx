@@ -643,7 +643,9 @@ function WordMatchBlitz({
                         ? 'animate-pulse border-rose-500 bg-rose-50 text-rose-800 dark:bg-rose-950/60 dark:text-rose-200'
                         : isSelected
                           ? 'scale-[1.03] border-indigo-500 bg-indigo-50 text-indigo-950 shadow-md ring-4 ring-indigo-500/20 dark:border-indigo-400 dark:bg-indigo-950/60 dark:text-white'
-                          : 'border-slate-200 bg-white text-slate-900 shadow-2xs hover:border-indigo-300 hover:bg-indigo-50/40 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-indigo-700 dark:hover:bg-indigo-950/60'
+                          : tile.side === 'en'
+                            ? 'border-indigo-200/80 bg-white text-indigo-900 shadow-2xs hover:border-indigo-400 hover:bg-indigo-50/50 dark:border-indigo-900/70 dark:bg-slate-900 dark:text-sky-200 dark:hover:border-indigo-600 dark:hover:bg-indigo-950/60'
+                            : 'border-emerald-200/80 bg-emerald-50/45 text-emerald-900 shadow-2xs hover:border-emerald-400 hover:bg-emerald-50/85 dark:border-emerald-900/70 dark:bg-emerald-950/30 dark:text-amber-200 dark:hover:border-emerald-600 dark:hover:bg-emerald-950/60'
                   }`}
                 >
                   <span
