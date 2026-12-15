@@ -28,6 +28,7 @@ import {
   X,
 } from 'lucide-react';
 import type { Accent, IeltsTask2Format, IeltsTask2Prompt, IeltsTask2Section } from '../types';
+import { loadIeltsTask2Band5Bank } from '../data/ieltsTask2BankLoader';
 import { speakParagraphQueue, speakText, stopSpeaking } from '../utils/speech';
 import { getUrlIntParam, getUrlParam, syncUrlParams } from '../utils/urlParams';
 import {
@@ -134,6 +135,12 @@ function getQuestionTypeBadge(qType: string): string {
   }
   if (low.includes('positive')) {
     return 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300';
+  }
+  if (low.includes('problem')) {
+    return 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300';
+  }
+  if (low.includes('two-part') || low.includes('two part')) {
+    return 'bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300';
   }
   return 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
 }
@@ -254,7 +261,41 @@ function findSectionTextForPart(format: IeltsTask2Format | null, partKey: string
   return format.sections[idx]?.text || '';
 }
 
-export function IeltsTask2View({ prompts, formats, accent }: IeltsTask2ViewProps) {
+export function IeltsTask2View({ prompts: sheetPrompts, formats, accent }: IeltsTask2ViewProps) {
+  const [bankPrompts, setBankPrompts] = useState<IeltsTask2Prompt[]>([]);
+  const [bankLoading, setBankLoading] = useState(true);
+  const [sourceFilter, setSourceFilter] = useState<'ALL' | 'sheet' | 'bank'>('ALL');
+  const [pickerLimit, setPickerLimit] = useState(60);
+
+  useEffect(() => {
+    let active = true;
+    void loadIeltsTask2Band5Bank()
+      .then((list) => {
+        if (active) setBankPrompts(list);
+      })
+      .catch(() => {
+        // fallback cleanly to sheet prompts only
+      })
+      .finally(() => {
+        if (active) setBankLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const prompts = useMemo(() => {
+    if (sourceFilter === 'sheet') return sheetPrompts;
+    if (sourceFilter === 'bank') return bankPrompts;
+    return [...sheetPrompts, ...bankPrompts];
+  }, [sheetPrompts, bankPrompts, sourceFilter]);
+
+  const promptIndexMap = useMemo(() => {
+    const map = new Map<string, number>();
+    prompts.forEach((p, idx) => map.set(p.id, idx));
+    return map;
+  }, [prompts]);
+
   const [topMode, setTopMode] = useState<TopMode>(() =>
     getUrlParam('mode') === 'formats' ? 'formats' : 'prompts'
   );
@@ -279,8 +320,8 @@ export function IeltsTask2View({ prompts, formats, accent }: IeltsTask2ViewProps
 
   const [selectedId, setSelectedId] = useState<string>(() => {
     const fromUrl = getUrlParam('id');
-    if (fromUrl && prompts.some((p) => p.id === fromUrl)) return fromUrl;
-    return prompts[0]?.id || '';
+    if (fromUrl) return fromUrl;
+    return sheetPrompts[0]?.id || '';
   });
   const [sampleEssayIdx, setSampleEssayIdx] = useState<number>(() =>
     Math.max(0, getUrlIntParam('essay') || 0)
@@ -470,6 +511,10 @@ export function IeltsTask2View({ prompts, formats, accent }: IeltsTask2ViewProps
         (p.theme || '').toLowerCase().includes(pq)
     );
   }, [visiblePrompts, pickerSearch]);
+
+  useEffect(() => {
+    setPickerLimit(60);
+  }, [promptTypeFilter, promptThemeFilter, sourceFilter, pickerSearch, pickerOpen]);
 
   const activePrompt = useMemo(() => {
     return (
@@ -774,8 +819,46 @@ export function IeltsTask2View({ prompts, formats, accent }: IeltsTask2ViewProps
         {/* Tier 2 + Tier 3: Horizontal Swipeable Filter + Active Prompt Card & Balanced Controls */}
         {topMode === 'prompts' && activePrompt && (
           <>
+            {/* Source Switcher (All / 600-Essay Band 5.0 Bank / Personal Google Sheet) */}
+            <div className="no-scrollbar mt-2.5 flex items-center gap-1.5 overflow-x-auto border-t border-slate-100 pt-2.5 pb-0.5 sm:flex-wrap dark:border-slate-800">
+              <span className="shrink-0 text-[11px] font-bold whitespace-nowrap text-slate-500">
+                Nguồn đề:
+              </span>
+              {(
+                [
+                  {
+                    id: 'ALL' as const,
+                    label: `Tất cả (${sheetPrompts.length + bankPrompts.length})`,
+                  },
+                  {
+                    id: 'bank' as const,
+                    label: bankLoading
+                      ? 'Đang tải Kho Band 5.0...'
+                      : `Kho đề Band 5.0 (${bankPrompts.length})`,
+                  },
+                  {
+                    id: 'sheet' as const,
+                    label: `Google Sheet của tôi (${sheetPrompts.length})`,
+                  },
+                ] as const
+              ).map((src) => (
+                <button
+                  key={src.id}
+                  type="button"
+                  onClick={() => setSourceFilter(src.id)}
+                  className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap transition ${
+                    sourceFilter === src.id
+                      ? 'bg-slate-900 text-white shadow-xs dark:bg-white dark:text-slate-900'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+                  }`}
+                >
+                  {src.label}
+                </button>
+              ))}
+            </div>
+
             {promptQuestionTypes.length > 1 && (
-              <div className="no-scrollbar mt-2.5 flex items-center gap-1.5 overflow-x-auto border-t border-slate-100 pt-2.5 pb-0.5 sm:flex-wrap dark:border-slate-800">
+              <div className="no-scrollbar mt-2 flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap">
                 <span className="shrink-0 text-[11px] font-bold whitespace-nowrap text-slate-500">
                   Dạng đề:
                 </span>
@@ -958,9 +1041,9 @@ export function IeltsTask2View({ prompts, formats, accent }: IeltsTask2ViewProps
                   </div>
                 ) : (
                   <div className="grid max-h-[360px] grid-cols-1 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                    {pickerFilteredPrompts.map((p) => {
+                    {pickerFilteredPrompts.slice(0, pickerLimit).map((p) => {
                       const active = p.id === activePrompt.id;
-                      const origIdx = prompts.findIndex((x) => x.id === p.id);
+                      const origIdx = promptIndexMap.get(p.id) ?? 0;
                       const badge = getTask2ModelBadge(p);
                       return (
                         <button
@@ -1013,6 +1096,17 @@ export function IeltsTask2View({ prompts, formats, accent }: IeltsTask2ViewProps
                         </button>
                       );
                     })}
+                    {pickerFilteredPrompts.length > pickerLimit && (
+                      <div className="col-span-full flex justify-center pt-2">
+                        <button
+                          type="button"
+                          onClick={() => setPickerLimit((n) => n + 60)}
+                          className="rounded-xl border border-indigo-200 bg-white px-4 py-2 text-xs font-bold text-indigo-700 transition hover:bg-indigo-50 dark:border-indigo-800 dark:bg-slate-900 dark:text-indigo-300 dark:hover:bg-indigo-950/60"
+                        >
+                          Xem thêm 60 đề ({pickerFilteredPrompts.length - pickerLimit} đề còn lại)
+                        </button>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
