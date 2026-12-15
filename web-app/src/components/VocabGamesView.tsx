@@ -231,8 +231,6 @@ interface MatchTile {
   wordId: string;
   side: 'en' | 'vi';
   label: string;
-  sublabel?: string;
-  imageUrl?: string;
   item: VocabItem;
 }
 
@@ -322,7 +320,6 @@ function WordMatchBlitz({
             wordId: it.id,
             side: 'en' as const,
             label: it.word,
-            sublabel: accent === 'en-GB' ? it.phoneticUk || it.phoneticUs : it.phoneticUs || it.phoneticUk,
             item: it,
           },
           {
@@ -330,8 +327,6 @@ function WordMatchBlitz({
             wordId: it.id,
             side: 'vi' as const,
             label: shortMeaning(it.meaning),
-            sublabel: it.partOfSpeech,
-            imageUrl: it.imageUrl,
             item: it,
           },
         ])
@@ -359,7 +354,7 @@ function WordMatchBlitz({
         setElapsedMs(performance.now() - startTimeRef.current);
       }, 100);
     },
-    [accent, items, learnedIds, pairCount, preserveOrder, prioritizeUnlearned, stopTimer]
+    [items, learnedIds, pairCount, preserveOrder, prioritizeUnlearned, stopTimer]
   );
 
   // Reset to ready when deck or pairCount changes
@@ -648,30 +643,9 @@ function WordMatchBlitz({
                         ? 'animate-pulse border-rose-500 bg-rose-50 text-rose-800 dark:bg-rose-950/60 dark:text-rose-200'
                         : isSelected
                           ? 'scale-[1.03] border-indigo-500 bg-indigo-50 text-indigo-950 shadow-md ring-4 ring-indigo-500/20 dark:border-indigo-400 dark:bg-indigo-950/60 dark:text-white'
-                          : tile.side === 'en'
-                            ? 'border-indigo-100 bg-white text-slate-900 shadow-2xs hover:border-indigo-300 hover:bg-indigo-50/40 dark:hover:bg-indigo-950/60 dark:border-slate-800 dark:bg-slate-900 dark:text-white dark:hover:border-indigo-700'
-                            : 'border-emerald-100 bg-emerald-50/35 text-slate-800 shadow-2xs hover:border-emerald-300 hover:bg-emerald-50/80 dark:hover:bg-emerald-950/60 dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-100 dark:hover:border-emerald-700'
+                          : 'border-slate-200 bg-white text-slate-900 shadow-2xs hover:border-indigo-300 hover:bg-indigo-50/40 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-indigo-700 dark:hover:bg-indigo-950/60'
                   }`}
                 >
-                  <span
-                    className={`absolute top-1.5 left-1.5 rounded px-1 py-0.2 text-[9px] font-black tracking-wide uppercase ${
-                      tile.side === 'en'
-                        ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300'
-                        : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
-                    }`}
-                  >
-                    {tile.side === 'en' ? 'EN' : 'VI'}
-                  </span>
-
-                  {tile.imageUrl && tile.side === 'vi' && (
-                    <img
-                      src={tile.imageUrl}
-                      alt=""
-                      className="mb-1 h-8 w-10 rounded object-cover shadow-2xs"
-                      loading="lazy"
-                    />
-                  )}
-
                   <span
                     className={`line-clamp-3 leading-snug ${
                       tile.side === 'en'
@@ -681,12 +655,6 @@ function WordMatchBlitz({
                   >
                     {tile.label}
                   </span>
-
-                  {tile.sublabel && (
-                    <span className="mt-0.5 max-w-full truncate text-[10px] text-slate-400">
-                      {tile.sublabel}
-                    </span>
-                  )}
                 </button>
               );
             })}
