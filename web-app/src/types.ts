@@ -151,13 +151,74 @@ export interface IeltsTask1EssayVariant {
   sections: IeltsTask1Section[];
 }
 
+export type Task1VisualSpec =
+  | {
+      kind: 'line';
+      title: string;
+      yLabel: string;
+      xLabels: string[];
+      series: Array<{ name: string; values: number[] }>;
+    }
+  | {
+      kind: 'bar';
+      title: string;
+      yLabel: string;
+      categories: string[];
+      series: Array<{ name: string; values: number[] }>;
+    }
+  | {
+      kind: 'pie';
+      title: string;
+      charts: Array<{
+        subtitle: string;
+        slices: Array<{ label: string; value: number }>;
+      }>;
+    }
+  | {
+      kind: 'table';
+      title: string;
+      unit?: string;
+      headers: string[];
+      rows: Array<Array<string | number>>;
+    }
+  | {
+      kind: 'map';
+      title: string;
+      beforeLabel: string;
+      afterLabel: string;
+      beforeItems: Array<{
+        label: string;
+        x: number;
+        y: number;
+        w: number;
+        h: number;
+        style: 'road' | 'water' | 'green' | 'building' | 'housing' | 'facility';
+      }>;
+      afterItems: Array<{
+        label: string;
+        x: number;
+        y: number;
+        w: number;
+        h: number;
+        style: 'road' | 'water' | 'green' | 'building' | 'housing' | 'facility';
+      }>;
+    }
+  | {
+      kind: 'process';
+      title: string;
+      cyclic?: boolean;
+      steps: Array<{ step: number; label: string; detail?: string }>;
+    };
+
 export interface IeltsTask1Item {
   id: string;
   title: string;
+  promptText?: string;
   sourceSheet: string;
   taskType: 'chart' | 'map' | 'process';
   chartType: string;
   imageUrl?: string;
+  visual?: Task1VisualSpec;
   sections: IeltsTask1Section[];
   essays: IeltsTask1EssayVariant[];
 }

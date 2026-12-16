@@ -31,6 +31,7 @@ import type {
   IeltsTask1Item,
   IeltsTask1Section,
 } from '../types';
+import { loadIeltsTask1Band5Bank } from '../data/ieltsTask1BankLoader';
 import { speakParagraphQueue, speakText, stopSpeaking } from '../utils/speech';
 import { getUrlIntParam, getUrlParam, syncUrlParams } from '../utils/urlParams';
 import {
@@ -39,6 +40,7 @@ import {
   type EssayPracticeSentence,
 } from './EssayTypingPractice';
 import { Task1ToolkitView } from './Task1ToolkitView';
+import { Task1VisualDiagram } from './Task1VisualDiagram';
 
 interface IeltsTask1ViewProps {
   items: IeltsTask1Item[];
@@ -207,7 +209,47 @@ function renderHighlightedTemplate(text: string, activeWordIdx?: number | null) 
   });
 }
 
-export function IeltsTask1View({ items, examples, accent }: IeltsTask1ViewProps) {
+function getChartTypeIcon(chartType: string): string {
+  const low = chartType.toLowerCase();
+  if (low.includes('line')) return '📈';
+  if (low.includes('bar')) return '📊';
+  if (low.includes('pie')) return '🥧';
+  if (low.includes('table')) return '📋';
+  if (low.includes('map')) return '🗺️';
+  if (low.includes('process')) return '⚙️';
+  return '📊';
+}
+
+export function IeltsTask1View({ items: sheetItems, examples, accent }: IeltsTask1ViewProps) {
+  const [bankItems, setBankItems] = useState<IeltsTask1Item[]>([]);
+  const [bankLoading, setBankLoading] = useState(true);
+  const [sourceFilter, setSourceFilter] = useState<'ALL' | 'sheet' | 'bank'>('ALL');
+  const [chartSubtypeFilter, setChartSubtypeFilter] = useState<string>('ALL');
+  const [pickerLimit, setPickerLimit] = useState(60);
+
+  useEffect(() => {
+    let active = true;
+    void loadIeltsTask1Band5Bank()
+      .then((list) => {
+        if (active) setBankItems(list);
+      })
+      .catch(() => {
+        // fallback cleanly to sheet items only
+      })
+      .finally(() => {
+        if (active) setBankLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const items = useMemo(() => {
+    if (sourceFilter === 'sheet') return sheetItems;
+    if (sourceFilter === 'bank') return bankItems;
+    return [...sheetItems, ...bankItems];
+  }, [sheetItems, bankItems, sourceFilter]);
+
   const [topSection, setTopSection] = useState<TopSection>(() => {
     const sec = getUrlParam('section');
     if (sec === 'examples') return 'examples';
@@ -233,8 +275,8 @@ export function IeltsTask1View({ items, examples, accent }: IeltsTask1ViewProps)
 
   const [selectedId, setSelectedId] = useState<string>(() => {
     const fromUrl = getUrlParam('id');
-    if (fromUrl && items.some((it) => it.id === fromUrl)) return fromUrl;
-    return items[0]?.id || '';
+    if (fromUrl) return fromUrl;
+    return sheetItems[0]?.id || '';
   });
   const [essayIdx, setEssayIdx] = useState<number>(() =>
     Math.max(0, getUrlIntParam('essay') || 0)
@@ -355,10 +397,36 @@ export function IeltsTask1View({ items, examples, accent }: IeltsTask1ViewProps)
     );
   };
 
-  const filtered = useMemo(() => {
-    if (typeFilter === 'all') return items;
-    return items.filter((it) => it.taskType === typeFilter);
+  const chartSubtypes = useMemo(() => {
+    const base = typeFilter === 'all' ? items : items.filter((it) => it.taskType === typeFilter);
+    const map = new Map<string, number>();
+    for (const it of base) {
+      map.set(it.chartType, (map.get(it.chartType) || 0) + 1);
+    }
+    const order = ['Line Graph', 'Bar Chart', 'Pie Chart', 'Table', 'Map', 'Process'];
+    return Array.from(map.entries()).sort((a, b) => {
+      const ia = order.indexOf(a[0]);
+      const ib = order.indexOf(b[0]);
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      if (ia !== -1) return -1;
+      if (ib !== -1) return 1;
+      return b[1] - a[1];
+    });
   }, [items, typeFilter]);
+
+  const filtered = useMemo(() => {
+    return items.filter((it) => {
+      if (typeFilter !== 'all' && it.taskType !== typeFilter) return false;
+      if (chartSubtypeFilter !== 'ALL' && it.chartType !== chartSubtypeFilter) return false;
+      return true;
+    });
+  }, [items, typeFilter, chartSubtypeFilter]);
+
+  const filteredIndexMap = useMemo(() => {
+    const map = new Map<string, number>();
+    filtered.forEach((it, idx) => map.set(it.id, idx));
+    return map;
+  }, [filtered]);
 
   const pickerFiltered = useMemo(() => {
     const q = pickerSearch.trim().toLowerCase();
@@ -368,10 +436,15 @@ export function IeltsTask1View({ items, examples, accent }: IeltsTask1ViewProps)
       return (
         t.title.toLowerCase().includes(q) ||
         t.chartType.toLowerCase().includes(q) ||
-        t.sourceSheet.toLowerCase().includes(q)
+        t.sourceSheet.toLowerCase().includes(q) ||
+        (t.promptText || '').toLowerCase().includes(q)
       );
     });
   }, [filtered, pickerSearch, onlyMultiEssay]);
+
+  useEffect(() => {
+    setPickerLimit(60);
+  }, [typeFilter, chartSubtypeFilter, sourceFilter, pickerSearch, onlyMultiEssay, pickerOpen]);
 
   const multiEssayCount = useMemo(
     () => filtered.filter((t) => t.essays.length >= 2).length,
@@ -599,45 +672,120 @@ export function IeltsTask1View({ items, examples, accent }: IeltsTask1ViewProps)
           </div>
         </div>
 
-        {/* Tier 2: Horizontal 1-Row Swipeable Type Filter Chips */}
+        {/* Tier 2: Source Switcher + Horizontal Swipeable Type & Sub-type Filter Chips */}
         {topSection !== 'toolkit' && (
-          <div className="no-scrollbar mt-2.5 flex items-center gap-1.5 overflow-x-auto border-t border-slate-100 pt-2.5 pb-0.5 sm:flex-wrap dark:border-slate-800">
-            {(
-              [
-                {
-                  id: 'all',
-                  label: `Tất cả (${topSection === 'tasks' ? items.length : examples.length})`,
-                },
-                {
-                  id: 'chart',
-                  label: `Charts (${(topSection === 'tasks' ? items : examples).filter((i) => i.taskType === 'chart').length})`,
-                },
-                {
-                  id: 'map',
-                  label: `Maps (${(topSection === 'tasks' ? items : examples).filter((i) => i.taskType === 'map').length})`,
-                },
-                {
-                  id: 'process',
-                  label: `Process (${(topSection === 'tasks' ? items : examples).filter((i) => i.taskType === 'process').length})`,
-                },
-              ] as const
-            ).map((f) => (
-              <button
-                key={f.id}
-                onClick={() => {
-                  setTypeFilter(f.id);
-                  setExamplePartFilter('ALL');
-                  setOnlyMultiEssay(false);
-                }}
-                className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap transition ${
-                  typeFilter === f.id
-                    ? 'bg-slate-900 text-white shadow-xs dark:bg-white dark:text-slate-900'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
-                }`}
-              >
-                {f.label}
-              </button>
-            ))}
+          <div className="mt-2.5 space-y-2 border-t border-slate-100 pt-2.5 dark:border-slate-800">
+            {topSection === 'tasks' && (
+              <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap">
+                <span className="shrink-0 text-[11px] font-bold whitespace-nowrap text-slate-500">
+                  Nguồn đề:
+                </span>
+                {(
+                  [
+                    { id: 'ALL' as const, label: `Tất cả (${sheetItems.length + bankItems.length})` },
+                    {
+                      id: 'bank' as const,
+                      label: bankLoading
+                        ? 'Đang tải Kho 300 bài...'
+                        : `Kho đề Band 5.0 (${bankItems.length})`,
+                    },
+                    { id: 'sheet' as const, label: `Google Sheet của tôi (${sheetItems.length})` },
+                  ] as const
+                ).map((src) => (
+                  <button
+                    key={src.id}
+                    type="button"
+                    onClick={() => {
+                      setSourceFilter(src.id);
+                      setChartSubtypeFilter('ALL');
+                    }}
+                    className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap transition ${
+                      sourceFilter === src.id
+                        ? 'bg-emerald-600 text-white shadow-xs'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+                    }`}
+                  >
+                    {src.label}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap">
+              <span className="shrink-0 text-[11px] font-bold whitespace-nowrap text-slate-500">
+                Nhóm:
+              </span>
+              {(
+                [
+                  {
+                    id: 'all',
+                    label: `Tất cả (${topSection === 'tasks' ? items.length : examples.length})`,
+                  },
+                  {
+                    id: 'chart',
+                    label: `Charts & Tables (${(topSection === 'tasks' ? items : examples).filter((i) => i.taskType === 'chart').length})`,
+                  },
+                  {
+                    id: 'map',
+                    label: `Maps (${(topSection === 'tasks' ? items : examples).filter((i) => i.taskType === 'map').length})`,
+                  },
+                  {
+                    id: 'process',
+                    label: `Process (${(topSection === 'tasks' ? items : examples).filter((i) => i.taskType === 'process').length})`,
+                  },
+                ] as const
+              ).map((f) => (
+                <button
+                  key={f.id}
+                  onClick={() => {
+                    setTypeFilter(f.id);
+                    setChartSubtypeFilter('ALL');
+                    setExamplePartFilter('ALL');
+                    setOnlyMultiEssay(false);
+                  }}
+                  className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap transition ${
+                    typeFilter === f.id
+                      ? 'bg-slate-900 text-white shadow-xs dark:bg-white dark:text-slate-900'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+
+            {topSection === 'tasks' && chartSubtypes.length > 1 && (
+              <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap">
+                <span className="shrink-0 text-[11px] font-bold whitespace-nowrap text-slate-500">
+                  Dạng bài:
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setChartSubtypeFilter('ALL')}
+                  className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap transition ${
+                    chartSubtypeFilter === 'ALL'
+                      ? 'bg-indigo-600 text-white shadow-xs'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+                  }`}
+                >
+                  Tất cả
+                </button>
+                {chartSubtypes.map(([ct, count]) => (
+                  <button
+                    key={ct}
+                    type="button"
+                    onClick={() => setChartSubtypeFilter(ct)}
+                    className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap transition ${
+                      chartSubtypeFilter === ct
+                        ? 'bg-indigo-600 text-white shadow-xs'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+                    }`}
+                  >
+                    {getChartTypeIcon(ct)} {ct} ({count})
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
@@ -655,6 +803,10 @@ export function IeltsTask1View({ items, examples, accent }: IeltsTask1ViewProps)
                   alt={activeTask.title}
                   className="h-10 w-14 shrink-0 rounded-lg border border-slate-200 bg-white object-cover dark:border-slate-700"
                 />
+              ) : activeTask.visual ? (
+                <div className="flex h-10 w-14 shrink-0 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 text-lg dark:border-emerald-900/70 dark:bg-emerald-950/50">
+                  {getChartTypeIcon(activeTask.chartType)}
+                </div>
               ) : (
                 <div className="flex h-10 w-14 shrink-0 items-center justify-center rounded-lg border border-dashed border-slate-300 bg-white text-slate-400 dark:border-slate-700 dark:bg-slate-900">
                   <ImageIcon className="h-4 w-4" />
@@ -780,9 +932,9 @@ export function IeltsTask1View({ items, examples, accent }: IeltsTask1ViewProps)
               </div>
             ) : (
               <div className="grid max-h-[360px] grid-cols-1 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {pickerFiltered.map((task) => {
+                {pickerFiltered.slice(0, pickerLimit).map((task) => {
                   const isSelected = activeTask?.id === task.id;
-                  const origIdx = filtered.findIndex((t) => t.id === task.id);
+                  const origIdx = filteredIndexMap.get(task.id) ?? 0;
                   const modelBadge = getTask1ModelBadge(task);
                   const totalSentences = task.essays[0]?.sections.reduce(
                     (s, sec) => s + sec.sentences.length,
@@ -809,6 +961,10 @@ export function IeltsTask1View({ items, examples, accent }: IeltsTask1ViewProps)
                           loading="lazy"
                           className="h-12 w-14 shrink-0 rounded-lg border border-slate-200 bg-white object-cover dark:border-slate-700"
                         />
+                      ) : task.visual ? (
+                        <div className="flex h-12 w-14 shrink-0 flex-col items-center justify-center rounded-lg border border-emerald-200/80 bg-emerald-50/70 text-lg dark:border-emerald-900/60 dark:bg-emerald-950/40">
+                          <span>{getChartTypeIcon(task.chartType)}</span>
+                        </div>
                       ) : (
                         <div className="flex h-12 w-14 shrink-0 items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50 text-slate-400 dark:border-slate-700 dark:bg-slate-800">
                           <ImageIcon className="h-4 w-4" />
@@ -842,6 +998,17 @@ export function IeltsTask1View({ items, examples, accent }: IeltsTask1ViewProps)
                     </button>
                   );
                 })}
+                {pickerFiltered.length > pickerLimit && (
+                  <div className="col-span-full flex justify-center pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setPickerLimit((n) => n + 60)}
+                      className="rounded-xl border border-emerald-200 bg-white px-4 py-2 text-xs font-bold text-emerald-700 transition hover:bg-emerald-50 dark:border-emerald-800 dark:bg-slate-900 dark:text-emerald-300 dark:hover:bg-emerald-950/60"
+                    >
+                      Xem thêm 60 đề ({pickerFiltered.length - pickerLimit} đề còn lại)
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -1031,7 +1198,7 @@ export function IeltsTask1View({ items, examples, accent }: IeltsTask1ViewProps)
                     {activeTask.sourceSheet}
                   </span>
                 </div>
-                {activeTask.imageUrl && (
+                {(activeTask.imageUrl || activeTask.visual) && (
                   <button
                     onClick={() => setZoomOpen(true)}
                     className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 dark:text-slate-200"
@@ -1055,6 +1222,16 @@ export function IeltsTask1View({ items, examples, accent }: IeltsTask1ViewProps)
                     Nhấn để phóng to biểu đồ
                   </div>
                 </div>
+              ) : activeTask.visual ? (
+                <div
+                  onClick={() => setZoomOpen(true)}
+                  className="group relative cursor-zoom-in bg-white p-3"
+                >
+                  <Task1VisualDiagram visual={activeTask.visual} />
+                  <div className="pointer-events-none absolute right-5 bottom-5 rounded-lg bg-slate-900/75 px-2.5 py-1 text-[11px] font-medium text-white opacity-0 transition group-hover:opacity-100">
+                    Nhấn để phóng to biểu đồ
+                  </div>
+                </div>
               ) : (
                 <div className="flex h-56 flex-col items-center justify-center gap-2 bg-slate-50 p-6 text-center text-xs text-slate-400 dark:bg-slate-800/40">
                   <ImageIcon className="h-8 w-8 opacity-50" />
@@ -1070,6 +1247,11 @@ export function IeltsTask1View({ items, examples, accent }: IeltsTask1ViewProps)
                 <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
                   {activeTask.title}
                 </h3>
+                {activeTask.promptText && (
+                  <p className="mt-1.5 rounded-xl bg-slate-50 p-2.5 text-xs leading-relaxed text-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
+                    {activeTask.promptText}
+                  </p>
+                )}
                 <div className="mt-2 flex flex-wrap gap-2 text-[11px] text-slate-500">
                   <span className="rounded-md bg-slate-100 px-2 py-0.5 dark:bg-slate-800">
                     {activeSections.length} phần dàn ý
@@ -1493,31 +1675,42 @@ export function IeltsTask1View({ items, examples, accent }: IeltsTask1ViewProps)
         </div>
       )}
 
-      {/* Fullscreen Image Lightbox */}
-      {zoomOpen && activeTask?.imageUrl && (
+      {/* Fullscreen Image / SVG Diagram Lightbox */}
+      {zoomOpen && (activeTask?.imageUrl || activeTask?.visual) && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-4 backdrop-blur-xs"
           onClick={() => setZoomOpen(false)}
         >
           <div
-            className="relative max-h-[92vh] max-w-5xl overflow-auto rounded-2xl bg-white p-4 shadow-2xl"
+            className="relative max-h-[92vh] w-full max-w-5xl overflow-auto rounded-2xl bg-white p-4 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               onClick={() => setZoomOpen(false)}
-              className="absolute top-3 right-3 rounded-full bg-slate-900/80 p-2 text-white hover:bg-slate-900"
+              className="absolute top-3 right-3 z-10 rounded-full bg-slate-900/80 p-2 text-white hover:bg-slate-900"
               aria-label="Đóng phóng to"
             >
               <X className="h-5 w-5" />
             </button>
-            <img
-              src={activeTask.imageUrl}
-              alt={activeTask.title}
-              className="max-h-[82vh] w-auto object-contain"
-            />
+            {activeTask.imageUrl ? (
+              <img
+                src={activeTask.imageUrl}
+                alt={activeTask.title}
+                className="mx-auto max-h-[82vh] w-auto object-contain"
+              />
+            ) : activeTask.visual ? (
+              <div className="mx-auto max-w-4xl pt-4">
+                <Task1VisualDiagram visual={activeTask.visual} />
+              </div>
+            ) : null}
             <p className="mt-2 text-center text-xs font-semibold text-slate-600">
               {activeTask.title}
             </p>
+            {activeTask.promptText && (
+              <p className="mx-auto mt-1 max-w-3xl text-center text-xs text-slate-500">
+                {activeTask.promptText}
+              </p>
+            )}
           </div>
         </div>
       )}
