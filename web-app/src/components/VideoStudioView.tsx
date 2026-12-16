@@ -3,8 +3,10 @@ import {
   ArrowLeft,
   BookMarked,
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   Clock,
   Cloud,
   ClipboardPaste,
@@ -13,6 +15,7 @@ import {
   EyeOff,
   Highlighter,
   Languages,
+  Lightbulb,
   Link2,
   Loader2,
   Maximize2,
@@ -1484,6 +1487,7 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
   );
 
   const [playlistSectionFilter, setPlaylistSectionFilter] = useState<string>('ALL');
+  const [lessonSummaryOpen, setLessonSummaryOpen] = useState<boolean>(true);
 
   const isViewingPlaylist =
     channelKey === 'genre:playlists' || channelKey.startsWith('playlist:');
@@ -1540,7 +1544,7 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
                 channelName: activeBrowsedPlaylist.channelName,
                 category: `${v.section} · ${v.duration}`,
                 publishedAt: '',
-                description: activeBrowsedPlaylist.title,
+                description: v.summary?.coreIdea || activeBrowsedPlaylist.title,
                 thumbnail: `https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`,
                 url: `https://www.youtube.com/watch?v=${v.videoId}&list=${activeBrowsedPlaylist.playlistId}`,
               }))
@@ -2457,6 +2461,108 @@ export function VideoStudioView({ allVocab, accent }: VideoStudioViewProps) {
                   Tra & Lưu
                 </button>
               </form>
+
+              {/* Embedded Lesson Knowledge Summary Card for Curated Course Playlists */}
+              {activeWatchPlaylist && (() => {
+                const lesson = activeWatchPlaylist.playlist.videos[activeWatchPlaylist.indexInPlaylist];
+                const summary = lesson?.summary;
+                if (!summary) return null;
+                return (
+                  <div className="overflow-hidden rounded-2xl border border-indigo-200/80 bg-white shadow-xs dark:border-indigo-900/60 dark:bg-slate-900">
+                    <button
+                      type="button"
+                      onClick={() => setLessonSummaryOpen((o) => !o)}
+                      className="flex w-full items-center justify-between gap-2 bg-gradient-to-r from-indigo-50/90 via-white to-amber-50/60 px-3.5 py-2.5 text-left transition hover:from-indigo-100/70 dark:from-indigo-950/50 dark:via-slate-900 dark:to-amber-950/25 dark:hover:from-indigo-950/80"
+                    >
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-2xs">
+                          <Lightbulb className="h-4 w-4" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-black text-slate-900 dark:text-white">
+                            Tóm tắt kiến thức bài giảng · Bài {lesson.index}/
+                            {activeWatchPlaylist.playlist.videos.length}
+                          </p>
+                          <p className="truncate text-[11px] font-medium text-indigo-700 dark:text-indigo-300">
+                            {lesson.section} · {lesson.duration} · Andrew Ng
+                          </p>
+                        </div>
+                      </div>
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-indigo-200 bg-white px-2 py-1 text-[11px] font-bold text-indigo-700 dark:border-indigo-800 dark:bg-slate-800 dark:text-indigo-300">
+                        <span>{lessonSummaryOpen ? 'Thu gọn' : 'Xem tóm tắt'}</span>
+                        {lessonSummaryOpen ? (
+                          <ChevronUp className="h-3.5 w-3.5" />
+                        ) : (
+                          <ChevronDown className="h-3.5 w-3.5" />
+                        )}
+                      </span>
+                    </button>
+
+                    {lessonSummaryOpen && (
+                      <div className="space-y-3 border-t border-indigo-100/80 p-3.5 text-xs dark:border-slate-800">
+                        <div className="rounded-xl border border-indigo-200/70 bg-indigo-50/60 p-3 dark:border-indigo-900/60 dark:bg-indigo-950/35">
+                          <p className="text-[10px] font-black tracking-wide text-indigo-600 uppercase dark:text-indigo-400">
+                            Ý tưởng cốt lõi
+                          </p>
+                          <p className="mt-1 text-xs font-bold leading-relaxed text-slate-900 sm:text-[13px] dark:text-white">
+                            {summary.coreIdea}
+                          </p>
+                        </div>
+
+                        <div>
+                          <p className="mb-1.5 text-[10px] font-black tracking-wide text-slate-400 uppercase">
+                            Kiến thức trọng tâm
+                          </p>
+                          <ul className="space-y-1.5 text-slate-700 dark:text-slate-200">
+                            {summary.keyPoints.map((pt, idx) => (
+                              <li key={idx} className="flex items-start gap-2 leading-relaxed">
+                                <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-500" />
+                                <span>{pt}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        {summary.example && (
+                          <div className="rounded-xl border border-amber-200/80 bg-amber-50/70 p-2.5 text-amber-950 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
+                            <p className="text-[10px] font-black tracking-wide text-amber-700 uppercase dark:text-amber-400">
+                              Ví dụ thực tế trong bài giảng
+                            </p>
+                            <p className="mt-0.5 leading-relaxed">{summary.example}</p>
+                          </div>
+                        )}
+
+                        {summary.keyTerms && summary.keyTerms.length > 0 && (
+                          <div>
+                            <p className="mb-1.5 text-[10px] font-black tracking-wide text-slate-400 uppercase">
+                              Thuật ngữ tiếng Anh trong bài (bấm để nghe phát âm)
+                            </p>
+                            <div className="flex flex-wrap gap-1.5">
+                              {summary.keyTerms.map((term) => (
+                                <button
+                                  key={term.en}
+                                  type="button"
+                                  onClick={() => speakText(term.en, accent)}
+                                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1 text-left transition hover:border-indigo-300 hover:bg-indigo-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-indigo-700 dark:hover:bg-indigo-950/60"
+                                  title={`Nghe phát âm: ${term.en}`}
+                                >
+                                  <Volume2 className="h-3 w-3 shrink-0 text-indigo-500" />
+                                  <span className="font-extrabold text-slate-900 dark:text-white">
+                                    {term.en}
+                                  </span>
+                                  <span className="text-slate-500 dark:text-slate-400">
+                                    — {term.vi}
+                                  </span>
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
             </div>
 
             {/* Interactive Synced Transcript */}
