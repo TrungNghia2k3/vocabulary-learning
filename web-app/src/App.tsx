@@ -6,6 +6,7 @@ import {
   CalendarDays,
   Camera,
   Compass,
+  Cpu,
   FilePenLine,
   Gamepad2,
   GitBranch,
@@ -56,6 +57,7 @@ import { PinyinChartView } from './components/PinyinChartView';
 import { ChineseRoadmapView } from './components/ChineseRoadmapView';
 import { ChineseRadicalsView } from './components/ChineseRadicalsView';
 import { ChineseHskView } from './components/ChineseHskView';
+import { AiConceptsView } from './components/AiConceptsView';
 import type { ChineseHskStageId } from './data/chineseHskTypes';
 import { HorizontalScrollStrip } from './components/HorizontalScrollStrip';
 import type { Accent, AppMode } from './types';
@@ -97,7 +99,7 @@ import {
 import { getNewlyUnlockedFootballLegends } from './data/footballLegendsData';
 import { playVictoryFanfare } from './utils/gameSfx';
 
-type NavGroupId = 'dashboard' | 'vocab' | 'media' | 'ielts' | 'grammar' | 'chinese';
+type NavGroupId = 'dashboard' | 'vocab' | 'media' | 'ielts' | 'grammar' | 'chinese' | 'ai';
 
 interface NavTabItem {
   id: AppMode;
@@ -192,6 +194,16 @@ const NAV_GROUPS: NavGroup[] = [
       { id: 'pinyin', label: 'Bảng Pinyin (Audio)', shortLabel: 'Pinyin Audio', icon: Grid3X3 },
       { id: 'chinese-radicals', label: 'Nét & Bộ thủ', shortLabel: 'Nét & Bộ thủ', icon: PenTool },
       { id: 'chinese-hsk', label: 'Học HSK 1–4', shortLabel: 'HSK 1–4', icon: GraduationCap },
+    ],
+  },
+  {
+    id: 'ai',
+    label: 'Kiến thức AI',
+    icon: Cpu,
+    tone: 'indigo',
+    defaultMode: 'ai-hub',
+    items: [
+      { id: 'ai-hub', label: 'Khái niệm AI & ML', shortLabel: 'Khái niệm AI', icon: Cpu },
     ],
   },
 ];
@@ -383,6 +395,7 @@ export default function App() {
   const [darkMode, setDarkMode] = useState<boolean>(() => loadDarkMode());
   const [christmasMode, setChristmasMode] = useState<boolean>(() => loadChristmasMode());
   const [lyricsNavTick, setLyricsNavTick] = useState<number>(0);
+  const [videoNavTick, setVideoNavTick] = useState<number>(0);
   const [chineseHskStage, setChineseHskStage] = useState<ChineseHskStageId>('hsk1');
   const [learnedIds, setLearnedIds] = useState<Set<string>>(() => loadLearnedSet());
   const [highScore, setHighScore] = useState<number>(() => loadHighScore());
@@ -443,6 +456,19 @@ export default function App() {
       window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     }
     setMode('chinese-hsk');
+  }, []);
+
+  const handleOpenVideoInStudio = useCallback((query: { v?: string; channel?: string }) => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams();
+      if (query.v) params.set('v', query.v);
+      if (query.channel) params.set('channel', query.channel);
+      const qs = params.toString();
+      window.history.pushState({ mode: 'video' }, '', `/video${qs ? `?${qs}` : ''}`);
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    }
+    setVideoNavTick((t) => t + 1);
+    setMode('video');
   }, []);
 
   // Preserve initial query params on mount (only normalize unknown/hash pathnames)
@@ -1019,7 +1045,9 @@ export default function App() {
 
         {mode === 'books' && <BookStudioView allVocab={library.vocab} accent={accent} />}
 
-        {mode === 'video' && <VideoStudioView allVocab={library.vocab} accent={accent} />}
+        {mode === 'video' && (
+          <VideoStudioView key={`video-${videoNavTick}`} allVocab={library.vocab} accent={accent} />
+        )}
 
         {mode === 'pinyin' && <PinyinChartView />}
 
@@ -1033,6 +1061,10 @@ export default function App() {
         {mode === 'chinese-radicals' && <ChineseRadicalsView />}
 
         {mode === 'chinese-hsk' && <ChineseHskView initialStage={chineseHskStage} />}
+
+        {mode === 'ai-hub' && (
+          <AiConceptsView accent={accent} onOpenVideoInStudio={handleOpenVideoInStudio} />
+        )}
 
         {mode === 'quantifiers' && <QuantifiersView accent={accent} />}
 

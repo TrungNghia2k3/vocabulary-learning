@@ -26,7 +26,8 @@ export type AppMode =
   | 'pinyin'
   | 'chinese-roadmap'
   | 'chinese-radicals'
-  | 'chinese-hsk';
+  | 'chinese-hsk'
+  | 'ai-hub';
 
 export interface WordPair {
   word: string;
