@@ -156,6 +156,56 @@ function parseTimeToSeconds(token: string): number {
   return parts[0] || 0;
 }
 
+function formatClockToken(sec: number): string {
+  const s = Math.max(0, Math.round(sec));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const r = s % 60;
+  const rs = String(r).padStart(2, '0');
+  if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${rs}`;
+  return `${m}:${rs}`;
+}
+
+/**
+ * Self-heals out-of-order fake timestamp splits (e.g. spoken clock times like "at 3:00 a.m."
+ * or "at 6:00 a.m." accidentally split into bogus cues at 180s or 360s inside a 12:29 cue).
+ * Guarantees strictly monotonic cue timestamps so transcript auto-sync never stalls.
+ */
+function sanitizeTranscriptCues(cues: TranscriptCue[]): TranscriptCue[] {
+  if (cues.length <= 1) return cues;
+  const cleaned: TranscriptCue[] = [{ ...cues[0] }];
+
+  for (let i = 1; i < cues.length; i++) {
+    const cur = cues[i];
+    const prev = cleaned[cleaned.length - 1];
+    const next = i + 1 < cues.length ? cues[i + 1] : null;
+
+    const isBackwardsDrop = cur.start < prev.start;
+    const isIsolatedSpike =
+      next !== null && cur.start > prev.start && next.start < cur.start && next.start >= prev.start;
+
+    if (isBackwardsDrop || isIsolatedSpike) {
+      const clock = formatClockToken(cur.start);
+      const joinPrefix = /\b(?:at|around|by|until|from|to|after|before)\s*$/i.test(prev.text)
+        ? ` ${clock} `
+        : ' ';
+      prev.text = `${prev.text}${joinPrefix}${cur.text}`.replace(/\s+/g, ' ').trim();
+      continue;
+    }
+
+    cleaned.push({ ...cur });
+  }
+
+  for (let i = 0; i < cleaned.length; i++) {
+    if (i + 1 < cleaned.length) {
+      const diff = cleaned[i + 1].start - cleaned[i].start;
+      cleaned[i].dur = Number(Math.min(300, Math.max(1.5, diff)).toFixed(2));
+    }
+  }
+
+  return cleaned;
+}
+
 /**
  * Parse pasted YouTube "Show transcript" text:
  *  - New YouTube accessibility-glued lines ("0:000 secondsFrom BBC...", "1:071 minute, 7 secondsLet's...")
@@ -165,10 +215,9 @@ function parseTimeToSeconds(token: string): number {
  *  - SRT/VTT subtitles or plain English paragraphs
  */
 function parsePastedTranscript(raw: string): TranscriptCue[] {
-  // Normalize markdown timestamp links like [00:40](https://youtube.com/...) onto separate lines
-  const normalized = raw
-    .replace(/\[((?:\d{1,2}:)?\d{1,2}:\d{2})\]\([^)]*\)/g, '\n$1\n')
-    .replace(/\s+((?:\d{1,2}:)?\d{1,2}:\d{2})\s+/g, '\n$1\n');
+  // Only split explicit markdown timestamp links like [00:40](https://youtube.com/...).
+  // NEVER globally split mid-line "3:00" / "6:00" tokens (which breaks spoken clock times like "at 3:00 a.m."!).
+  const normalized = raw.replace(/\[((?:\d{1,2}:)?\d{1,2}:\d{2})\]\([^)]*\)/g, '\n$1\n');
 
   const lines = normalized
     .split(/\r?\n/)
@@ -251,6 +300,10 @@ function parsePastedTranscript(raw: string): TranscriptCue[] {
 
     if (timeOnlyRe.test(line)) {
       const start = parseTimeToSeconds(line);
+      if (pendingStart !== null && start < pendingStart) {
+        buffer.push(line);
+        continue;
+      }
       flush(start);
       pendingStart = start;
       pendingDur = 4.5;
@@ -264,6 +317,10 @@ function parsePastedTranscript(raw: string): TranscriptCue[] {
     const inlineM = line.match(inlineTimeRe);
     if (inlineM) {
       const start = parseTimeToSeconds(inlineM[1]);
+      if (pendingStart !== null && start < pendingStart) {
+        buffer.push(line);
+        continue;
+      }
       flush(start);
       pendingStart = start;
       pendingDur = 4.5;
@@ -285,7 +342,7 @@ function parsePastedTranscript(raw: string): TranscriptCue[] {
   }
   flush();
 
-  if (cues.length > 0) return cues;
+  if (cues.length > 0) return sanitizeTranscriptCues(cues);
 
   // Fallback: plain English text without timestamps -> split by line/paragraph
   return lines.map((line, i) => ({
@@ -321,7 +378,7 @@ function loadSavedTranscript(videoId: string): TranscriptCue[] | null {
     const raw = localStorage.getItem(CUSTOM_TRANSCRIPT_PREFIX + videoId);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : null;
+    return Array.isArray(parsed) && parsed.length > 0 ? sanitizeTranscriptCues(parsed) : null;
   } catch {
     return null;
   }
@@ -442,7 +499,7 @@ function deserializeCuesFromSheet(raw: string): TranscriptCue[] {
       }
     }
   }
-  return out.length > 0 ? out : parsePastedTranscript(raw);
+  return out.length > 0 ? sanitizeTranscriptCues(out) : parsePastedTranscript(raw);
 }
 
 const COMMON_STOPWORDS = new Set([
