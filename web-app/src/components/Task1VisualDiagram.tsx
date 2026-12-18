@@ -29,12 +29,12 @@ function truncateText(s: string, maxLen: number): string {
 }
 
 function LineGraphSvg({ visual }: { visual: Extract<Task1VisualSpec, { kind: 'line' }> }) {
-  const W = 560;
-  const H = 310;
-  const padL = 58;
+  const W = 580;
+  const H = 330;
+  const padL = 60;
   const padR = 24;
-  const padT = 36;
-  const padB = 64;
+  const padT = 38;
+  const padB = 68;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
 
@@ -49,21 +49,21 @@ function LineGraphSvg({ visual }: { visual: Extract<Task1VisualSpec, { kind: 'li
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full select-none" role="img" aria-label={visual.title}>
       <rect width={W} height={H} fill="#ffffff" rx={10} />
-      <text x={W / 2} y={20} textAnchor="middle" fontSize={12.5} fontWeight={800} fill="#0f172a">
-        {truncateText(visual.title, 66)}
+      <text x={W / 2} y={22} textAnchor="middle" fontSize={14} fontWeight={800} fill="#0f172a">
+        {truncateText(visual.title, 62)}
       </text>
 
       {/* Y-axis label */}
       <text
-        x={14}
+        x={15}
         y={padT + plotH / 2}
         textAnchor="middle"
-        fontSize={10}
+        fontSize={11}
         fontWeight={700}
         fill="#475569"
-        transform={`rotate(-90 14 ${padT + plotH / 2})`}
+        transform={`rotate(-90 15 ${padT + plotH / 2})`}
       >
-        {truncateText(visual.yLabel, 30)}
+        {truncateText(visual.yLabel, 28)}
       </text>
 
       {/* Horizontal gridlines + Y ticks */}
@@ -72,8 +72,8 @@ function LineGraphSvg({ visual }: { visual: Extract<Task1VisualSpec, { kind: 'li
         const y = yPos(val);
         return (
           <g key={t}>
-            <line x1={padL} y1={y} x2={W - padR} y2={y} stroke="#e2e8f0" strokeWidth={1} />
-            <text x={padL - 8} y={y + 3.5} textAnchor="end" fontSize={9.5} fill="#64748b">
+            <line x1={padL} y1={y} x2={W - padR} y2={y} stroke="#e2e8f0" strokeWidth={1.1} />
+            <text x={padL - 8} y={y + 4} textAnchor="end" fontSize={11} fontWeight={600} fill="#475569">
               {formatTick(val)}
             </text>
           </g>
@@ -81,19 +81,19 @@ function LineGraphSvg({ visual }: { visual: Extract<Task1VisualSpec, { kind: 'li
       })}
 
       {/* Axes */}
-      <line x1={padL} y1={padT} x2={padL} y2={padT + plotH} stroke="#94a3b8" strokeWidth={1.2} />
-      <line x1={padL} y1={padT + plotH} x2={W - padR} y2={padT + plotH} stroke="#94a3b8" strokeWidth={1.2} />
+      <line x1={padL} y1={padT} x2={padL} y2={padT + plotH} stroke="#94a3b8" strokeWidth={1.4} />
+      <line x1={padL} y1={padT + plotH} x2={W - padR} y2={padT + plotH} stroke="#94a3b8" strokeWidth={1.4} />
 
       {/* X ticks */}
       {visual.xLabels.map((lbl, i) => (
         <text
           key={i}
           x={xPos(i)}
-          y={padT + plotH + 16}
+          y={padT + plotH + 19}
           textAnchor="middle"
-          fontSize={10}
-          fontWeight={600}
-          fill="#334155"
+          fontSize={11.5}
+          fontWeight={700}
+          fill="#1e293b"
         >
           {truncateText(String(lbl), 12)}
         </text>
@@ -105,17 +105,21 @@ function LineGraphSvg({ visual }: { visual: Extract<Task1VisualSpec, { kind: 'li
         const pts = s.values.map((v, i) => `${xPos(i)},${yPos(v)}`).join(' ');
         return (
           <g key={s.name}>
-            <polyline fill="none" stroke={color} strokeWidth={2.5} points={pts} />
+            <polyline fill="none" stroke={color} strokeWidth={3} points={pts} />
             {s.values.map((v, i) => (
               <g key={i}>
-                <circle cx={xPos(i)} cy={yPos(v)} r={3.8} fill="#ffffff" stroke={color} strokeWidth={2} />
+                <circle cx={xPos(i)} cy={yPos(v)} r={4.5} fill="#ffffff" stroke={color} strokeWidth={2.4} />
                 <text
                   x={xPos(i)}
-                  y={yPos(v) - 7}
+                  y={yPos(v) - 8}
                   textAnchor="middle"
-                  fontSize={8.5}
-                  fontWeight={700}
+                  fontSize={10.5}
+                  fontWeight={800}
                   fill={color}
+                  paintOrder="stroke"
+                  stroke="#ffffff"
+                  strokeWidth={3.5}
+                  strokeLinejoin="round"
                 >
                   {formatTick(v)}
                 </text>
@@ -129,13 +133,13 @@ function LineGraphSvg({ visual }: { visual: Extract<Task1VisualSpec, { kind: 'li
       <g transform={`translate(${padL}, ${H - 22})`}>
         {visual.series.map((s, sIdx) => {
           const color = PALETTE[sIdx % PALETTE.length];
-          const spacing = Math.min(130, Math.floor(plotW / Math.max(1, visual.series.length)));
+          const spacing = Math.min(135, Math.floor(plotW / Math.max(1, visual.series.length)));
           const x = sIdx * spacing;
           return (
             <g key={s.name} transform={`translate(${x}, 0)`}>
-              <line x1={0} y1={4} x2={14} y2={4} stroke={color} strokeWidth={2.5} />
-              <circle cx={7} cy={4} r={2.8} fill={color} />
-              <text x={19} y={7.5} fontSize={9.5} fontWeight={700} fill="#334155">
+              <line x1={0} y1={4} x2={16} y2={4} stroke={color} strokeWidth={3} />
+              <circle cx={8} cy={4} r={3.2} fill={color} />
+              <text x={22} y={8} fontSize={11} fontWeight={700} fill="#1e293b">
                 {truncateText(s.name, 16)}
               </text>
             </g>
@@ -147,12 +151,12 @@ function LineGraphSvg({ visual }: { visual: Extract<Task1VisualSpec, { kind: 'li
 }
 
 function BarChartSvg({ visual }: { visual: Extract<Task1VisualSpec, { kind: 'bar' }> }) {
-  const W = 560;
-  const H = 315;
-  const padL = 58;
+  const W = 580;
+  const H = 335;
+  const padL = 60;
   const padR = 20;
-  const padT = 36;
-  const padB = 68;
+  const padT = 38;
+  const padB = 72;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
 
@@ -162,28 +166,28 @@ function BarChartSvg({ visual }: { visual: Extract<Task1VisualSpec, { kind: 'bar
   const nCats = Math.max(1, visual.categories.length);
   const nSeries = Math.max(1, visual.series.length);
   const groupW = plotW / nCats;
-  const innerW = groupW * 0.72;
-  const barW = Math.max(8, innerW / nSeries - 2);
+  const innerW = groupW * 0.74;
+  const barW = Math.max(10, innerW / nSeries - 2);
 
   const yPos = (v: number) => padT + plotH - (v / yMax) * plotH;
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full select-none" role="img" aria-label={visual.title}>
       <rect width={W} height={H} fill="#ffffff" rx={10} />
-      <text x={W / 2} y={20} textAnchor="middle" fontSize={12.5} fontWeight={800} fill="#0f172a">
-        {truncateText(visual.title, 66)}
+      <text x={W / 2} y={22} textAnchor="middle" fontSize={14} fontWeight={800} fill="#0f172a">
+        {truncateText(visual.title, 62)}
       </text>
 
       <text
-        x={14}
+        x={15}
         y={padT + plotH / 2}
         textAnchor="middle"
-        fontSize={10}
+        fontSize={11}
         fontWeight={700}
         fill="#475569"
-        transform={`rotate(-90 14 ${padT + plotH / 2})`}
+        transform={`rotate(-90 15 ${padT + plotH / 2})`}
       >
-        {truncateText(visual.yLabel, 30)}
+        {truncateText(visual.yLabel, 28)}
       </text>
 
       {Array.from({ length: yTicks + 1 }, (_, t) => {
@@ -191,16 +195,16 @@ function BarChartSvg({ visual }: { visual: Extract<Task1VisualSpec, { kind: 'bar
         const y = yPos(val);
         return (
           <g key={t}>
-            <line x1={padL} y1={y} x2={W - padR} y2={y} stroke="#e2e8f0" strokeWidth={1} />
-            <text x={padL - 8} y={y + 3.5} textAnchor="end" fontSize={9.5} fill="#64748b">
+            <line x1={padL} y1={y} x2={W - padR} y2={y} stroke="#e2e8f0" strokeWidth={1.1} />
+            <text x={padL - 8} y={y + 4} textAnchor="end" fontSize={11} fontWeight={600} fill="#475569">
               {formatTick(val)}
             </text>
           </g>
         );
       })}
 
-      <line x1={padL} y1={padT} x2={padL} y2={padT + plotH} stroke="#94a3b8" strokeWidth={1.2} />
-      <line x1={padL} y1={padT + plotH} x2={W - padR} y2={padT + plotH} stroke="#94a3b8" strokeWidth={1.2} />
+      <line x1={padL} y1={padT} x2={padL} y2={padT + plotH} stroke="#94a3b8" strokeWidth={1.4} />
+      <line x1={padL} y1={padT + plotH} x2={W - padR} y2={padT + plotH} stroke="#94a3b8" strokeWidth={1.4} />
 
       {visual.categories.map((cat, cIdx) => {
         const gx = padL + cIdx * groupW + (groupW - innerW) / 2;
@@ -214,14 +218,17 @@ function BarChartSvg({ visual }: { visual: Extract<Task1VisualSpec, { kind: 'bar
               const color = PALETTE[sIdx % PALETTE.length];
               return (
                 <g key={s.name}>
-                  <rect x={bx} y={by} width={barW} height={bh} fill={color} rx={2.5} />
+                  <rect x={bx} y={by} width={barW} height={bh} fill={color} rx={3} />
                   <text
                     x={bx + barW / 2}
-                    y={by - 4}
+                    y={by - 5}
                     textAnchor="middle"
-                    fontSize={8.5}
-                    fontWeight={700}
-                    fill="#334155"
+                    fontSize={10}
+                    fontWeight={800}
+                    fill="#1e293b"
+                    paintOrder="stroke"
+                    stroke="#ffffff"
+                    strokeWidth={3}
                   >
                     {formatTick(val)}
                   </text>
@@ -230,11 +237,11 @@ function BarChartSvg({ visual }: { visual: Extract<Task1VisualSpec, { kind: 'bar
             })}
             <text
               x={padL + cIdx * groupW + groupW / 2}
-              y={padT + plotH + 16}
+              y={padT + plotH + 19}
               textAnchor="middle"
-              fontSize={9.5}
+              fontSize={11}
               fontWeight={700}
-              fill="#334155"
+              fill="#1e293b"
             >
               {truncateText(cat, 13)}
             </text>
@@ -245,11 +252,11 @@ function BarChartSvg({ visual }: { visual: Extract<Task1VisualSpec, { kind: 'bar
       <g transform={`translate(${padL}, ${H - 22})`}>
         {visual.series.map((s, sIdx) => {
           const color = PALETTE[sIdx % PALETTE.length];
-          const spacing = Math.min(135, Math.floor(plotW / Math.max(1, visual.series.length)));
+          const spacing = Math.min(140, Math.floor(plotW / Math.max(1, visual.series.length)));
           return (
             <g key={s.name} transform={`translate(${sIdx * spacing}, 0)`}>
-              <rect x={0} y={-2} width={11} height={11} rx={2.5} fill={color} />
-              <text x={16} y={7} fontSize={9.5} fontWeight={700} fill="#334155">
+              <rect x={0} y={-2} width={12} height={12} rx={3} fill={color} />
+              <text x={18} y={8} fontSize={11} fontWeight={700} fill="#1e293b">
                 {truncateText(s.name, 18)}
               </text>
             </g>
@@ -261,11 +268,11 @@ function BarChartSvg({ visual }: { visual: Extract<Task1VisualSpec, { kind: 'bar
 }
 
 function PieChartsSvg({ visual }: { visual: Extract<Task1VisualSpec, { kind: 'pie' }> }) {
-  const W = 560;
-  const H = 310;
-  const r = 74;
-  const centers = [148, 412];
-  const cy = 132;
+  const W = 580;
+  const H = 330;
+  const r = 82;
+  const centers = [152, 428];
+  const cy = 142;
 
   const allLabels = Array.from(
     new Set(visual.charts.flatMap((c) => c.slices.map((s) => s.label)))
@@ -299,13 +306,13 @@ function PieChartsSvg({ visual }: { visual: Extract<Task1VisualSpec, { kind: 'pi
       startAngle = endAngle;
       return (
         <g key={`${sl.label}-${i}`}>
-          <path d={d} fill={colorByLabel.get(sl.label) || PALETTE[i % PALETTE.length]} stroke="#ffffff" strokeWidth={1.5} />
+          <path d={d} fill={colorByLabel.get(sl.label) || PALETTE[i % PALETTE.length]} stroke="#ffffff" strokeWidth={1.6} />
           {sl.value >= 6 && (
             <text
               x={lx}
-              y={ly + 3.5}
+              y={ly + 4}
               textAnchor="middle"
-              fontSize={10}
+              fontSize={11.5}
               fontWeight={800}
               fill="#ffffff"
             >
@@ -320,17 +327,17 @@ function PieChartsSvg({ visual }: { visual: Extract<Task1VisualSpec, { kind: 'pi
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full select-none" role="img" aria-label={visual.title}>
       <rect width={W} height={H} fill="#ffffff" rx={10} />
-      <text x={W / 2} y={20} textAnchor="middle" fontSize={12.5} fontWeight={800} fill="#0f172a">
-        {truncateText(visual.title, 66)}
+      <text x={W / 2} y={22} textAnchor="middle" fontSize={14} fontWeight={800} fill="#0f172a">
+        {truncateText(visual.title, 62)}
       </text>
 
       {visual.charts.slice(0, 2).map((ch, idx) => (
         <g key={ch.subtitle}>
           <text
             x={centers[idx]}
-            y={44}
+            y={46}
             textAnchor="middle"
-            fontSize={11.5}
+            fontSize={12.5}
             fontWeight={800}
             fill="#1e293b"
           >
@@ -341,16 +348,16 @@ function PieChartsSvg({ visual }: { visual: Extract<Task1VisualSpec, { kind: 'pi
       ))}
 
       {/* Shared Legend in 2 neat rows */}
-      <g transform="translate(26, 232)">
+      <g transform="translate(24, 248)">
         {allLabels.map((lbl, idx) => {
           const col = idx % 3;
           const row = Math.floor(idx / 3);
-          const x = col * 175;
-          const y = row * 22;
+          const x = col * 182;
+          const y = row * 24;
           return (
             <g key={lbl} transform={`translate(${x}, ${y})`}>
-              <rect x={0} y={0} width={11} height={11} rx={2.5} fill={colorByLabel.get(lbl)} />
-              <text x={16} y={9.5} fontSize={10} fontWeight={700} fill="#334155">
+              <rect x={0} y={0} width={12} height={12} rx={3} fill={colorByLabel.get(lbl)} />
+              <text x={18} y={10.5} fontSize={11} fontWeight={700} fill="#1e293b">
                 {truncateText(lbl, 22)}
               </text>
             </g>
@@ -363,21 +370,21 @@ function PieChartsSvg({ visual }: { visual: Extract<Task1VisualSpec, { kind: 'pi
 
 function TableDiagram({ visual }: { visual: Extract<Task1VisualSpec, { kind: 'table' }> }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-3.5 text-slate-900">
-      <div className="mb-2.5 text-center">
-        <p className="text-xs font-extrabold text-slate-900 sm:text-sm">{visual.title}</p>
+    <div className="rounded-xl border border-slate-200 bg-white p-4 text-slate-900">
+      <div className="mb-3 text-center">
+        <p className="text-sm font-extrabold text-slate-900 sm:text-base">{visual.title}</p>
         {visual.unit && (
-          <p className="mt-0.5 text-[11px] font-medium text-slate-500">({visual.unit})</p>
+          <p className="mt-0.5 text-xs font-medium text-slate-500">({visual.unit})</p>
         )}
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-left text-xs">
+        <table className="w-full border-collapse text-left text-xs sm:text-sm">
           <thead>
             <tr className="bg-slate-900 text-white">
               {visual.headers.map((h, i) => (
                 <th
                   key={i}
-                  className={`border border-slate-700 px-2.5 py-2 font-bold ${
+                  className={`border border-slate-700 px-3 py-2.5 font-bold ${
                     i === 0 ? 'text-left' : 'text-right'
                   }`}
                 >
@@ -395,7 +402,7 @@ function TableDiagram({ visual }: { visual: Extract<Task1VisualSpec, { kind: 'ta
                 {row.map((cell, cIdx) => (
                   <td
                     key={cIdx}
-                    className={`border border-slate-200 px-2.5 py-2 ${
+                    className={`border border-slate-200 px-3 py-2.5 ${
                       cIdx === 0
                         ? 'font-bold text-slate-900'
                         : 'text-right font-semibold text-slate-700 tabular-nums'
@@ -427,10 +434,10 @@ const MAP_STYLE_COLORS: Record<
 
 function MapComparisonSvg({ visual }: { visual: Extract<Task1VisualSpec, { kind: 'map' }> }) {
   const W = 580;
-  const H = 315;
+  const H = 324;
   const mapW = 258;
-  const mapH = 212;
-  const topY = 50;
+  const mapH = 214;
+  const topY = 54;
 
   const renderPanel = (
     items: Extract<Task1VisualSpec, { kind: 'map' }>['beforeItems'],
@@ -438,10 +445,10 @@ function MapComparisonSvg({ visual }: { visual: Extract<Task1VisualSpec, { kind:
     subtitle: string
   ) => (
     <g transform={`translate(${ox}, ${topY})`}>
-      <text x={mapW / 2} y={-10} textAnchor="middle" fontSize={11.5} fontWeight={800} fill="#1e293b">
+      <text x={mapW / 2} y={-10} textAnchor="middle" fontSize={12.5} fontWeight={800} fill="#1e293b">
         {subtitle}
       </text>
-      <rect x={0} y={0} width={mapW} height={mapH} rx={8} fill="#f8fafc" stroke="#94a3b8" strokeWidth={1.4} />
+      <rect x={0} y={0} width={mapW} height={mapH} rx={8} fill="#f8fafc" stroke="#94a3b8" strokeWidth={1.5} />
       {items.map((it, idx) => {
         const st = MAP_STYLE_COLORS[it.style] || MAP_STYLE_COLORS.building;
         const x = (it.x / 100) * mapW;
@@ -458,15 +465,19 @@ function MapComparisonSvg({ visual }: { visual: Extract<Task1VisualSpec, { kind:
               rx={it.style === 'road' ? 2 : 5}
               fill={st.fill}
               stroke={st.stroke}
-              strokeWidth={1.2}
+              strokeWidth={1.3}
             />
             <text
               x={x + Math.min(w, mapW - x) / 2}
-              y={y + Math.min(h, mapH - y) / 2 + 3}
+              y={y + Math.min(h, mapH - y) / 2 + 3.5}
               textAnchor="middle"
-              fontSize={w < 55 ? 7.8 : 9}
+              fontSize={w < 55 ? 8.8 : 10}
               fontWeight={800}
               fill={st.text}
+              paintOrder="stroke"
+              stroke="#ffffff"
+              strokeWidth={2.2}
+              strokeLinejoin="round"
             >
               {truncateText(it.label, w < 55 ? 11 : 18)}
             </text>
@@ -479,24 +490,24 @@ function MapComparisonSvg({ visual }: { visual: Extract<Task1VisualSpec, { kind:
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full select-none" role="img" aria-label={visual.title}>
       <rect width={W} height={H} fill="#ffffff" rx={10} />
-      <text x={W / 2 - 16} y={20} textAnchor="middle" fontSize={12.5} fontWeight={800} fill="#0f172a">
-        {truncateText(visual.title, 60)}
+      <text x={W / 2 - 16} y={22} textAnchor="middle" fontSize={14} fontWeight={800} fill="#0f172a">
+        {truncateText(visual.title, 56)}
       </text>
 
       {/* Compass Rose (N/S/E/W) */}
       <g transform={`translate(${W - 28}, 22)`}>
         <circle cx={0} cy={0} r={14} fill="#f1f5f9" stroke="#94a3b8" strokeWidth={1} />
-        <text x={0} y={-5} textAnchor="middle" fontSize={8} fontWeight={900} fill="#dc2626">N</text>
-        <text x={0} y={11} textAnchor="middle" fontSize={7} fontWeight={700} fill="#475569">S</text>
-        <text x={-9} y={3} textAnchor="middle" fontSize={7} fontWeight={700} fill="#475569">W</text>
-        <text x={9} y={3} textAnchor="middle" fontSize={7} fontWeight={700} fill="#475569">E</text>
+        <text x={0} y={-5} textAnchor="middle" fontSize={8.5} fontWeight={900} fill="#dc2626">N</text>
+        <text x={0} y={11} textAnchor="middle" fontSize={7.5} fontWeight={700} fill="#475569">S</text>
+        <text x={-9} y={3} textAnchor="middle" fontSize={7.5} fontWeight={700} fill="#475569">W</text>
+        <text x={9} y={3} textAnchor="middle" fontSize={7.5} fontWeight={700} fill="#475569">E</text>
       </g>
 
       {renderPanel(visual.beforeItems, 16, visual.beforeLabel)}
       {renderPanel(visual.afterItems, 306, visual.afterLabel)}
 
       {/* Map Color Legend */}
-      <g transform="translate(18, 282)">
+      <g transform="translate(14, 290)">
         {(
           [
             ['green', 'Green / Nature'],
@@ -507,18 +518,18 @@ function MapComparisonSvg({ visual }: { visual: Extract<Task1VisualSpec, { kind:
             ['facility', 'Facility'],
           ] as const
         ).map(([k, lbl], idx) => (
-          <g key={k} transform={`translate(${idx * 92}, 0)`}>
+          <g key={k} transform={`translate(${idx * 93}, 0)`}>
             <rect
               x={0}
               y={0}
-              width={10}
-              height={10}
-              rx={2}
+              width={11}
+              height={11}
+              rx={2.5}
               fill={MAP_STYLE_COLORS[k].fill}
               stroke={MAP_STYLE_COLORS[k].stroke}
-              strokeWidth={1}
+              strokeWidth={1.1}
             />
-            <text x={14} y={8.5} fontSize={8.5} fontWeight={700} fill="#475569">
+            <text x={15} y={9.5} fontSize={9.2} fontWeight={700} fill="#334155">
               {lbl}
             </text>
           </g>
@@ -533,13 +544,13 @@ function ProcessFlowchartSvg({ visual }: { visual: Extract<Task1VisualSpec, { ki
   const perRow = Math.min(4, Math.ceil(steps.length / 2));
   const rows = Math.ceil(steps.length / perRow);
   const W = 580;
-  const cardW = 122;
-  const cardH = 68;
-  const gapX = 20;
+  const cardW = 124;
+  const cardH = 74;
+  const gapX = 18;
   const gapY = 34;
   const totalRowW = perRow * cardW + (perRow - 1) * gapX;
   const startX = (W - totalRowW) / 2;
-  const startY = 42;
+  const startY = 46;
   const H = startY + rows * cardH + (rows - 1) * gapY + (visual.cyclic ? 34 : 18);
 
   const coords = steps.map((_, idx) => {
@@ -560,8 +571,8 @@ function ProcessFlowchartSvg({ visual }: { visual: Extract<Task1VisualSpec, { ki
         </marker>
       </defs>
       <rect width={W} height={H} fill="#ffffff" rx={10} />
-      <text x={W / 2} y={22} textAnchor="middle" fontSize={12.5} fontWeight={800} fill="#0f172a">
-        {truncateText(visual.title, 66)} {visual.cyclic ? '(Cyclic Process ↻)' : ''}
+      <text x={W / 2} y={24} textAnchor="middle" fontSize={14} fontWeight={800} fill="#0f172a">
+        {truncateText(visual.title, 62)} {visual.cyclic ? '(Cyclic Process ↻)' : ''}
       </text>
 
       {/* Connector Arrows */}
@@ -630,16 +641,16 @@ function ProcessFlowchartSvg({ visual }: { visual: Extract<Task1VisualSpec, { ki
               stroke={accent}
               strokeWidth={1.6}
             />
-            <rect x={x} y={y} width={cardW} height={18} rx={7} fill={accent} />
-            <text x={x + cardW / 2} y={y + 12.5} textAnchor="middle" fontSize={9.5} fontWeight={800} fill="#ffffff">
+            <rect x={x} y={y} width={cardW} height={20} rx={7} fill={accent} />
+            <text x={x + cardW / 2} y={y + 13.5} textAnchor="middle" fontSize={10.2} fontWeight={800} fill="#ffffff">
               Stage {st.step}
             </text>
-            <text x={x + cardW / 2} y={y + 34} textAnchor="middle" fontSize={9.5} fontWeight={800} fill="#0f172a">
-              {truncateText(st.label, 19)}
+            <text x={x + cardW / 2} y={y + 37} textAnchor="middle" fontSize={10.5} fontWeight={800} fill="#0f172a">
+              {truncateText(st.label, 18)}
             </text>
             {st.detail && (
-              <text x={x + cardW / 2} y={y + 50} textAnchor="middle" fontSize={7.8} fill="#475569">
-                {truncateText(st.detail, 24)}
+              <text x={x + cardW / 2} y={y + 55} textAnchor="middle" fontSize={8.8} fontWeight={600} fill="#334155">
+                {truncateText(st.detail, 22)}
               </text>
             )}
           </g>
