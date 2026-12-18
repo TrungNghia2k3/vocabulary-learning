@@ -8,6 +8,8 @@ import {
   CloudOff,
   Copy,
   Flame,
+  Globe,
+  Loader2,
   Moon,
   RefreshCw,
   Snowflake,
@@ -17,6 +19,7 @@ import {
 } from 'lucide-react';
 import { ChristmasLightsGarland } from './ChristmasThemeOverlay';
 import type { Accent, AppMode } from '../types';
+import { UI_LANG_OPTIONS, useI18n } from '../utils/i18n';
 import { APPS_SCRIPT_WEBHOOK_CODE } from '../utils/appsScriptTemplate';
 import { loadSharedWebhookConfig, saveSharedWebhookConfig } from '../utils/bookStorage';
 import {
@@ -61,8 +64,10 @@ export function Navbar({
   selectedDeck,
   streak,
 }: NavbarProps) {
+  const { lang, setLang, isTranslating, t } = useI18n();
   const [voiceOpen, setVoiceOpen] = useState(false);
   const [syncOpen, setSyncOpen] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
   const [syncStatus, setSyncStatus] = useState<CloudSyncStatusSnapshot>(() => getCloudSyncStatus());
   const [webhookInput, setWebhookInput] = useState(() => loadSharedWebhookConfig().url);
   const [secretInput, setSecretInput] = useState(() => loadSharedWebhookConfig().secret);
@@ -71,6 +76,7 @@ export function Navbar({
   const [previewingId, setPreviewingId] = useState<TtsVoiceProfileId | null>(null);
   const voiceMenuRef = useRef<HTMLDivElement | null>(null);
   const syncMenuRef = useRef<HTMLDivElement | null>(null);
+  const langMenuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     return subscribeVoiceProfile(() => {
@@ -83,7 +89,7 @@ export function Navbar({
   }, []);
 
   useEffect(() => {
-    if (!voiceOpen && !syncOpen) return;
+    if (!voiceOpen && !syncOpen && !langOpen) return;
     const handlePointerDown = (e: MouseEvent) => {
       if (voiceOpen && voiceMenuRef.current && !voiceMenuRef.current.contains(e.target as Node)) {
         setVoiceOpen(false);
@@ -91,11 +97,15 @@ export function Navbar({
       if (syncOpen && syncMenuRef.current && !syncMenuRef.current.contains(e.target as Node)) {
         setSyncOpen(false);
       }
+      if (langOpen && langMenuRef.current && !langMenuRef.current.contains(e.target as Node)) {
+        setLangOpen(false);
+      }
     };
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setVoiceOpen(false);
         setSyncOpen(false);
+        setLangOpen(false);
       }
     };
     document.addEventListener('mousedown', handlePointerDown);
@@ -104,7 +114,7 @@ export function Navbar({
       document.removeEventListener('mousedown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [voiceOpen, syncOpen]);
+  }, [voiceOpen, syncOpen, langOpen]);
 
   const handleSyncNow = async () => {
     await pullCloudProgress({ pushIfLocalHasData: false });
@@ -137,8 +147,10 @@ export function Navbar({
     if (voiceProfile === 'cloud:en-US') return '🇺🇸 Cloud US';
     if (voiceProfile === 'cloud:en-AU') return '🇦🇺 Cloud AU';
     if (voiceProfile === 'cloud:en-CA') return '🇨🇦 Cloud CA';
-    return accent === 'en-US' ? '🇺🇸 Thiết bị' : '🇬🇧 Thiết bị';
+    return accent === 'en-US' ? `🇺🇸 ${t('nav.deviceVoice')}` : `🇬🇧 ${t('nav.deviceVoice')}`;
   })();
+
+  const activeLangMeta = UI_LANG_OPTIONS.find((o) => o.id === lang) || UI_LANG_OPTIONS[0];
 
   const handleSelectProfile = (id: TtsVoiceProfileId) => {
     setVoiceProfile(id);
@@ -204,8 +216,8 @@ export function Navbar({
                 </span>
               )}
             </div>
-            <p className="truncate text-xs text-slate-500 dark:text-slate-400">
-              Bộ từ đang chọn:{' '}
+            <p className="truncate text-xs text-slate-500 dark:text-slate-400" data-no-i18n="true">
+              {t('nav.activeDeck')}{' '}
               <span
                 className={`font-medium ${
                   christmasMode
@@ -213,28 +225,114 @@ export function Navbar({
                     : 'text-indigo-600 dark:text-indigo-400'
                 }`}
               >
-                {selectedDeck === 'ALL' ? 'Tất cả bộ từ' : selectedDeck}
+                {selectedDeck === 'ALL' ? t('nav.allDecks') : selectedDeck}
               </span>
             </p>
           </div>
         </button>
 
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {mode !== 'dashboard' && (
             <button
               onClick={() => onNavigate('dashboard')}
+              data-no-i18n="true"
               className="hidden rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 sm:inline-flex dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
             >
-              Tổng quan
+              {t('nav.overview')}
             </button>
           )}
 
           <div
+            data-no-i18n="true"
             className="hidden items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 md:flex dark:bg-amber-950/60 dark:text-amber-300"
-            title="Chuỗi ngày học liên tiếp"
+            title={t('nav.streakTitle')}
           >
             <Flame className="h-3.5 w-3.5 text-amber-500" />
-            <span>{streak} ngày</span>
+            <span>{t('nav.streakDays', { n: streak })}</span>
+          </div>
+
+          {/* 3-Language UI Switcher (Tiếng Việt / English / 简体中文) */}
+          <div className="relative" ref={langMenuRef} data-no-i18n="true">
+            <button
+              type="button"
+              onClick={() => {
+                setLangOpen((o) => !o);
+                setVoiceOpen(false);
+                setSyncOpen(false);
+              }}
+              aria-label={t('nav.language')}
+              aria-expanded={langOpen}
+              title={t('nav.languageHint')}
+              className={`inline-flex h-8 items-center gap-1 rounded-lg border px-2 text-xs font-bold transition ${
+                lang !== 'vi'
+                  ? 'border-indigo-300 bg-indigo-50/90 text-indigo-700 hover:bg-indigo-100 dark:border-indigo-700/80 dark:bg-indigo-950/70 dark:text-indigo-200 dark:hover:bg-indigo-900/70'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:bg-slate-800'
+              }`}
+            >
+              {isTranslating ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-indigo-500 dark:text-indigo-400" />
+              ) : (
+                <Globe className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+              )}
+              <span>{activeLangMeta.flag}</span>
+              <span className="hidden xs:inline sm:inline">{activeLangMeta.shortLabel}</span>
+              <ChevronDown
+                className={`h-3 w-3 opacity-70 transition-transform ${langOpen ? 'rotate-180' : ''}`}
+              />
+            </button>
+
+            {langOpen && (
+              <div className="absolute right-0 mt-2 w-56 overflow-hidden rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                <div className="border-b border-slate-100 px-2.5 py-2 dark:border-slate-800">
+                  <p className="text-[11px] font-extrabold tracking-wide text-slate-500 uppercase dark:text-slate-400">
+                    {t('nav.language')}
+                  </p>
+                  {isTranslating && (
+                    <p className="mt-0.5 flex items-center gap-1 text-[10px] font-semibold text-indigo-600 dark:text-indigo-400">
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                      <span>{t('nav.translating')}</span>
+                    </p>
+                  )}
+                </div>
+                <div className="mt-1 space-y-1">
+                  {UI_LANG_OPTIONS.map((opt) => {
+                    const active = opt.id === lang;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => {
+                          setLang(opt.id);
+                          setLangOpen(false);
+                        }}
+                        className={`flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs font-bold transition ${
+                          active
+                            ? 'bg-indigo-600 text-white shadow-2xs'
+                            : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2">
+                          <span className="text-base leading-none">{opt.flag}</span>
+                          <span>{opt.nativeName}</span>
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <span
+                            className={`rounded px-1.5 py-0.5 text-[10px] font-extrabold ${
+                              active
+                                ? 'bg-white/20 text-white'
+                                : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+                            }`}
+                          >
+                            {opt.shortLabel}
+                          </span>
+                          {active && <Check className="h-3.5 w-3.5" />}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Cross-Device Cloud Progress Sync Popover */}
@@ -244,6 +342,7 @@ export function Navbar({
               onClick={() => {
                 setSyncOpen((o) => !o);
                 setVoiceOpen(false);
+                setLangOpen(false);
               }}
               aria-label="Đồng bộ tiến độ học đa thiết bị"
               aria-expanded={syncOpen}
@@ -402,6 +501,7 @@ export function Navbar({
               onClick={() => {
                 setVoiceOpen((o) => !o);
                 setSyncOpen(false);
+                setLangOpen(false);
               }}
               aria-label="Chọn giọng đọc đồng bộ"
               aria-expanded={voiceOpen}
@@ -556,13 +656,9 @@ export function Navbar({
           <button
             type="button"
             onClick={onToggleChristmas}
-            aria-label={christmasMode ? 'Tắt giao diện Giáng Sinh' : 'Bật giao diện Giáng Sinh'}
+            aria-label={christmasMode ? t('nav.christmasOff') : t('nav.christmasOn')}
             aria-pressed={christmasMode}
-            title={
-              christmasMode
-                ? 'Đang bật giao diện Giáng Sinh 🎄 (bấm để về giao diện mặc định)'
-                : 'Bật giao diện Giáng Sinh 🎄'
-            }
+            title={christmasMode ? t('nav.christmasOff') : t('nav.christmasOn')}
             className={`inline-flex h-8 items-center gap-1 rounded-lg border px-2 text-xs font-bold transition ${
               christmasMode
                 ? 'border-red-300 bg-gradient-to-r from-red-50 to-emerald-50 text-red-700 hover:from-red-100 hover:to-emerald-100 dark:border-red-800/80 dark:from-red-950/70 dark:to-emerald-950/70 dark:text-amber-300 dark:hover:from-red-900/70 dark:hover:to-emerald-900/70'
@@ -579,7 +675,8 @@ export function Navbar({
 
           <button
             onClick={onToggleDark}
-            aria-label="Đổi giao diện sáng/tối"
+            aria-label={darkMode ? t('nav.darkModeOff') : t('nav.darkModeOn')}
+            title={darkMode ? t('nav.darkModeOff') : t('nav.darkModeOn')}
             className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
           >
             {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}

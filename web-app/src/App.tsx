@@ -102,6 +102,7 @@ import {
 } from './data/artGalleryData';
 import { getNewlyUnlockedFootballLegends } from './data/footballLegendsData';
 import { playVictoryFanfare } from './utils/gameSfx';
+import { useI18n } from './utils/i18n';
 
 type NavGroupId = 'dashboard' | 'vocab' | 'media' | 'ielts' | 'grammar' | 'chinese' | 'ai';
 
@@ -332,6 +333,7 @@ function getModeFromLocation(): AppMode {
 }
 
 export default function App() {
+  const { t } = useI18n();
   const [liveSheetOverrides, setLiveSheetOverrides] = useState<Record<string, string>>({});
   const library = useMemo(() => buildLibrary(liveSheetOverrides), [liveSheetOverrides]);
 
@@ -512,14 +514,14 @@ export default function App() {
     });
   }, [mode, selectedDeck, selectedTopic]);
 
-  // Keep page title descriptive for each tab
+  // Keep page title descriptive for each tab in active UI language
   useEffect(() => {
-    const label = TAB_LABEL_BY_ID.get(mode);
+    const label = t(`tab.${mode}`);
     document.title =
-      mode === 'dashboard' || !label
-        ? 'VocabStudio — Học Từ Vựng Tiếng Anh từ Google Sheets'
+      mode === 'dashboard' || !TAB_LABEL_BY_ID.has(mode)
+        ? t('app.docTitleHome')
         : `${label} · VocabStudio`;
-  }, [mode]);
+  }, [mode, t]);
 
   useEffect(() => {
     try {
@@ -760,7 +762,7 @@ export default function App() {
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
-                <span>{group.label}</span>
+                <span data-no-i18n="true">{t(`group.${group.id}`)}</span>
               </a>
             );
           })}
@@ -793,7 +795,7 @@ export default function App() {
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" />
-                    <span>{tab.shortLabel || tab.label}</span>
+                    <span data-no-i18n="true">{t(`tab.${tab.id}`)}</span>
                   </a>
                 );
               })}
@@ -815,13 +817,14 @@ export default function App() {
             <HorizontalScrollStrip
               allowExpand={false}
               prefix={
-                <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-                  Bộ từ:
+                <span className="text-xs font-bold text-slate-500 dark:text-slate-400" data-no-i18n="true">
+                  {t('nav.deckPrefix')}
                 </span>
               }
             >
               <button
                 onClick={() => handleSelectDeck('ALL')}
+                data-no-i18n="true"
                 className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap transition ${
                   effectiveSelectedDeck === 'ALL'
                     ? christmasMode
@@ -830,7 +833,7 @@ export default function App() {
                     : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
                 }`}
               >
-                Tất cả ({studyVocab.length})
+                {t('nav.allShort')} ({studyVocab.length})
               </button>
               {studyDecks.map((d) => (
                 <button
@@ -860,13 +863,14 @@ export default function App() {
             >
               <HorizontalScrollStrip
                 prefix={
-                  <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-                    Chủ đề:
+                  <span className="text-xs font-bold text-slate-500 dark:text-slate-400" data-no-i18n="true">
+                    {t('nav.topicPrefix')}
                   </span>
                 }
               >
                 <button
                   onClick={() => setSelectedTopic('ALL')}
+                  data-no-i18n="true"
                   className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap transition ${
                     selectedTopic === 'ALL'
                       ? christmasMode
@@ -875,21 +879,21 @@ export default function App() {
                       : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
                   }`}
                 >
-                  Tất cả ({deckVocab.length})
+                  {t('nav.allShort')} ({deckVocab.length})
                 </button>
-                {availableTopics.map((t) => (
+                {availableTopics.map((topicItem) => (
                   <button
-                    key={t.name}
-                    onClick={() => setSelectedTopic(t.name)}
+                    key={topicItem.name}
+                    onClick={() => setSelectedTopic(topicItem.name)}
                     className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap transition ${
-                      selectedTopic === t.name
+                      selectedTopic === topicItem.name
                         ? christmasMode
                           ? 'bg-red-600 text-white'
                           : 'bg-indigo-600 text-white'
                         : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
                     }`}
                   >
-                    {t.name} ({t.count})
+                    {topicItem.name} ({topicItem.count})
                   </button>
                 ))}
               </HorizontalScrollStrip>
@@ -1114,14 +1118,14 @@ export default function App() {
               <Trophy className="h-5 w-5" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-black uppercase tracking-wider text-amber-300">
-                🎉 Mở khóa kiệt tác mới ({unlockedToast.requiredXp.toLocaleString('vi-VN')} XP)!
+              <p className="text-[11px] font-black uppercase tracking-wider text-amber-300" data-no-i18n="true">
+                {t('toast.unlocked', { xp: unlockedToast.requiredXp.toLocaleString('vi-VN') })}
               </p>
               <p className="mt-0.5 truncate text-sm font-black text-white">
                 {unlockedToast.title} — {unlockedToast.artist}
               </p>
               <p className="text-xs text-amber-200/90">{unlockedToast.titleVi}</p>
-              <div className="mt-2.5 flex items-center gap-2">
+              <div className="mt-2.5 flex items-center gap-2" data-no-i18n="true">
                 <button
                   type="button"
                   onClick={() => {
@@ -1130,14 +1134,14 @@ export default function App() {
                   }}
                   className="inline-flex items-center gap-1 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-black text-slate-950 transition hover:bg-amber-400"
                 >
-                  <Palette className="h-3.5 w-3.5" /> Ngắm trong Phòng tranh →
+                  <Palette className="h-3.5 w-3.5" /> {t('toast.viewGallery')}
                 </button>
                 <button
                   type="button"
                   onClick={() => setUnlockedToast(null)}
                   className="rounded-lg bg-white/10 px-2.5 py-1.5 text-xs font-bold text-slate-200 hover:bg-white/20"
                 >
-                  Để sau
+                  {t('toast.later')}
                 </button>
               </div>
             </div>
