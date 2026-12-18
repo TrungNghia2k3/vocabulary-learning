@@ -27,7 +27,8 @@ export type AppMode =
   | 'chinese-roadmap'
   | 'chinese-radicals'
   | 'chinese-hsk'
-  | 'ai-hub';
+  | 'ai-hub'
+  | 'pandas-hub';
 
 export interface WordPair {
   word: string;

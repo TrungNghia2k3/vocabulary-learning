@@ -28,6 +28,7 @@ import {
   Palette,
   PenTool,
   Puzzle,
+  Table2,
   Trophy,
   Tv,
   X,
@@ -58,6 +59,7 @@ import { ChineseRoadmapView } from './components/ChineseRoadmapView';
 import { ChineseRadicalsView } from './components/ChineseRadicalsView';
 import { ChineseHskView } from './components/ChineseHskView';
 import { AiConceptsView } from './components/AiConceptsView';
+import { PandasHubView } from './components/PandasHubView';
 import type { ChineseHskStageId } from './data/chineseHskTypes';
 import { HorizontalScrollStrip } from './components/HorizontalScrollStrip';
 import type { Accent, AppMode } from './types';
@@ -204,6 +206,7 @@ const NAV_GROUPS: NavGroup[] = [
     defaultMode: 'ai-hub',
     items: [
       { id: 'ai-hub', label: 'Khái niệm AI & ML', shortLabel: 'Khái niệm AI', icon: Cpu },
+      { id: 'pandas-hub', label: 'Học Pandas (Python)', shortLabel: 'Học Pandas', icon: Table2 },
     ],
   },
 ];
@@ -1064,6 +1067,14 @@ export default function App() {
 
         {mode === 'ai-hub' && (
           <AiConceptsView accent={accent} onOpenVideoInStudio={handleOpenVideoInStudio} />
+        )}
+
+        {mode === 'pandas-hub' && (
+          <PandasHubView
+            accent={accent}
+            onOpenVideoInStudio={handleOpenVideoInStudio}
+            onOpenAiConcepts={() => handleNavigate('ai-hub')}
+          />
         )}
 
         {mode === 'quantifiers' && <QuantifiersView accent={accent} />}
