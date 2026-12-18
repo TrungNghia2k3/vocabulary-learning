@@ -28,7 +28,8 @@ export type AppMode =
   | 'chinese-radicals'
   | 'chinese-hsk'
   | 'ai-hub'
-  | 'pandas-hub';
+  | 'pandas-hub'
+  | 'python-hub';
 
 export interface WordPair {
   word: string;

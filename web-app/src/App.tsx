@@ -5,6 +5,7 @@ import {
   Brain,
   CalendarDays,
   Camera,
+  Code2,
   Compass,
   Cpu,
   FilePenLine,
@@ -60,6 +61,7 @@ import { ChineseRadicalsView } from './components/ChineseRadicalsView';
 import { ChineseHskView } from './components/ChineseHskView';
 import { AiConceptsView } from './components/AiConceptsView';
 import { PandasHubView } from './components/PandasHubView';
+import { PythonHubView } from './components/PythonHubView';
 import type { ChineseHskStageId } from './data/chineseHskTypes';
 import { HorizontalScrollStrip } from './components/HorizontalScrollStrip';
 import type { Accent, AppMode } from './types';
@@ -206,6 +208,7 @@ const NAV_GROUPS: NavGroup[] = [
     defaultMode: 'ai-hub',
     items: [
       { id: 'ai-hub', label: 'Khái niệm AI & ML', shortLabel: 'Khái niệm AI', icon: Cpu },
+      { id: 'python-hub', label: 'Python & NumPy (Luyện gõ Code)', shortLabel: 'Python & Gõ Code', icon: Code2 },
       { id: 'pandas-hub', label: 'Học Pandas (Python)', shortLabel: 'Học Pandas', icon: Table2 },
     ],
   },
@@ -1074,6 +1077,14 @@ export default function App() {
             accent={accent}
             onOpenVideoInStudio={handleOpenVideoInStudio}
             onOpenAiConcepts={() => handleNavigate('ai-hub')}
+          />
+        )}
+
+        {mode === 'python-hub' && (
+          <PythonHubView
+            accent={accent}
+            onOpenPandasHub={() => handleNavigate('pandas-hub')}
+            onOpenAiHub={() => handleNavigate('ai-hub')}
           />
         )}
 
