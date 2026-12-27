@@ -381,6 +381,8 @@ export const EXACT_PHRASE_DICT: Record<string, { en: string; zh: string }> = {
   '📚 Thư viện Nền tảng (40 bài)': { en: '📚 Foundation Library (40 drills)', zh: '📚 基础语法库（40 题）' },
   'Mở Thẻ Giải phẫu & Ôn tập': { en: 'Open Syntax & Concept Card', zh: '打开语法拆解与概念复盘' },
   'Đóng (Esc)': { en: 'Close (Esc)', zh: '关闭 (Esc)' },
+  'Làm lại (R)': { en: 'Restart (R)', zh: '重练 (R)' },
+  'Làm lại (Alt+R)': { en: 'Restart (Alt+R)', zh: '重练 (Alt+R)' },
   'Độ phủ kho bài tập': { en: 'Drill Bank Coverage', zh: '题库覆盖进度' },
   'Hôm nay': { en: 'Today', zh: '今日' },
   'Tổng lượt gõ': { en: 'Total reps', zh: '累计练习' },

@@ -145,8 +145,40 @@ export function CodeTypingPractice({
     };
   }, [showRecallModal]);
 
+  const resetCurrentDrill = useCallback((nextMode?: CodeMemoryMode) => {
+    if (nextMode) setMemoryMode(nextMode);
+    advancingRef.current = false;
+    completedAtRef.current = 0;
+    setTyped('');
+    setCompleted(false);
+    setShowRecallModal(false);
+    setPeekCode(false);
+    setStartMs(null);
+    setEndMs(null);
+    setTotalKeystrokes(0);
+    setMistakeKeystrokes(0);
+    window.setTimeout(() => {
+      inputRef.current?.focus({ preventScroll: true });
+    }, 30);
+  }, []);
+
+  // Global Alt+R shortcut to restart anytime (even mid-typing)
+  useEffect(() => {
+    const handleAltRestart = (e: KeyboardEvent) => {
+      if (e.repeat) return;
+      if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'r') {
+        e.preventDefault();
+        e.stopPropagation();
+        resetCurrentDrill();
+      }
+    };
+    window.addEventListener('keydown', handleAltRestart, true);
+    return () => window.removeEventListener('keydown', handleAltRestart, true);
+  }, [resetCurrentDrill]);
+
   // SINGLE global keyboard handler after completion:
   // - Enter advances cleanly by EXACTLY 1 drill (with 240ms grace delay + repeat/double-fire guard)
+  // - R restarts the current drill immediately
   // - Escape closes the modal so user can inspect their code
   useEffect(() => {
     if (!completed) return;
@@ -155,6 +187,28 @@ export function CodeTypingPractice({
       if (e.key === 'Escape' && showRecallModal) {
         e.preventDefault();
         setShowRecallModal(false);
+        return;
+      }
+      if (
+        e.key.toLowerCase() === 'r' &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        !e.shiftKey
+      ) {
+        if (Date.now() - completedAtRef.current < 240) return;
+        const activeEl = document.activeElement as HTMLElement | null;
+        if (
+          activeEl &&
+          (activeEl.tagName === 'SELECT' ||
+            activeEl.tagName === 'INPUT' ||
+            activeEl.tagName === 'TEXTAREA')
+        ) {
+          return;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+        resetCurrentDrill();
         return;
       }
       if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
@@ -173,7 +227,7 @@ export function CodeTypingPractice({
     };
     window.addEventListener('keydown', handleKey, true);
     return () => window.removeEventListener('keydown', handleKey, true);
-  }, [completed, showRecallModal, triggerNextOnce]);
+  }, [completed, showRecallModal, triggerNextOnce, resetCurrentDrill]);
 
   const changeSoundProfile = (next: TypingSoundProfile, preview = true) => {
     if (next !== 'off') lastActiveProfileRef.current = next;
@@ -194,23 +248,6 @@ export function CodeTypingPractice({
     } else {
       changeSoundProfile('off', false);
     }
-  };
-
-  const resetCurrentDrill = (nextMode?: CodeMemoryMode) => {
-    if (nextMode) setMemoryMode(nextMode);
-    advancingRef.current = false;
-    completedAtRef.current = 0;
-    setTyped('');
-    setCompleted(false);
-    setShowRecallModal(false);
-    setPeekCode(false);
-    setStartMs(null);
-    setEndMs(null);
-    setTotalKeystrokes(0);
-    setMistakeKeystrokes(0);
-    window.setTimeout(() => {
-      inputRef.current?.focus({ preventScroll: true });
-    }, 30);
   };
 
   const accuracy = useMemo(() => {
@@ -407,10 +444,10 @@ export function CodeTypingPractice({
               type="button"
               onClick={() => resetCurrentDrill()}
               className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-              title="Gõ lại từ đầu"
+              title="Gõ lại từ đầu (Alt+R)"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Làm lại</span>
+              <span className="hidden sm:inline">Làm lại (Alt+R)</span>
             </button>
             <button
               type="button"
@@ -851,10 +888,11 @@ export function CodeTypingPractice({
                 <button
                   type="button"
                   onClick={() => resetCurrentDrill()}
+                  title="Gõ lại bài này (Phím tắt: R hoặc Alt+R)"
                   className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-extrabold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
-                  <span>Làm lại</span>
+                  <span>Làm lại (R)</span>
                 </button>
                 <button
                   type="button"
