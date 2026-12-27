@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
@@ -15,6 +15,7 @@ import {
   Sparkles,
   Volume2,
   VolumeX,
+  X,
 } from 'lucide-react';
 import type { Accent } from '../types';
 import type { CodeTypingDrill } from '../data/pythonCodeDrillsData';
@@ -74,12 +75,17 @@ export function CodeTypingPractice({
   const [peekCode, setPeekCode] = useState(false);
   const [autoIndent, setAutoIndent] = useState(true);
   const [completed, setCompleted] = useState(false);
+  const [showRecallModal, setShowRecallModal] = useState(false);
 
   // Metrics
   const [startMs, setStartMs] = useState<number | null>(null);
   const [endMs, setEndMs] = useState<number | null>(null);
   const [totalKeystrokes, setTotalKeystrokes] = useState(0);
   const [mistakeKeystrokes, setMistakeKeystrokes] = useState(0);
+
+  // Guard refs so Enter NEVER double-advances (e.g. Drill 1 -> Drill 3)
+  const completedAtRef = useRef<number>(0);
+  const advancingRef = useRef<boolean>(false);
 
   // Shared mechanical keyboard sound profile
   const [soundProfile, setSoundProfile] = useState<TypingSoundProfile>(() => {
@@ -97,7 +103,6 @@ export function CodeTypingPractice({
     soundProfile === 'off' ? 'cherrymx-black-abs' : soundProfile
   );
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
-  const recallCardRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (soundProfile !== 'off') {
@@ -105,10 +110,20 @@ export function CodeTypingPractice({
     }
   }, [soundProfile]);
 
+  const triggerNextOnce = useCallback(() => {
+    if (advancingRef.current) return;
+    advancingRef.current = true;
+    setShowRecallModal(false);
+    onNext();
+  }, [onNext]);
+
   // Reset typing state whenever drill changes
   useEffect(() => {
+    advancingRef.current = false;
+    completedAtRef.current = 0;
     setTyped('');
     setCompleted(false);
+    setShowRecallModal(false);
     setPeekCode(false);
     setStartMs(null);
     setEndMs(null);
@@ -120,20 +135,45 @@ export function CodeTypingPractice({
     return () => window.clearTimeout(id);
   }, [drill.id]);
 
-  // Press Enter after completion to advance immediately to the next drill
+  // Lock background scroll while centered Recall Modal is open
+  useEffect(() => {
+    if (!showRecallModal) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [showRecallModal]);
+
+  // SINGLE global keyboard handler after completion:
+  // - Enter advances cleanly by EXACTLY 1 drill (with 240ms grace delay + repeat/double-fire guard)
+  // - Escape closes the modal so user can inspect their code
   useEffect(() => {
     if (!completed) return;
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
-        const tag = (e.target as HTMLElement | null)?.tagName;
-        if (tag === 'BUTTON' || tag === 'SELECT' || tag === 'INPUT') return;
+      if (e.repeat) return;
+      if (e.key === 'Escape' && showRecallModal) {
         e.preventDefault();
-        onNext();
+        setShowRecallModal(false);
+        return;
+      }
+      if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        // Prevent accidental immediate dismiss if user held Enter right as last char completed
+        if (Date.now() - completedAtRef.current < 240) return;
+        const activeEl = document.activeElement as HTMLElement | null;
+        if (activeEl && (activeEl.tagName === 'SELECT' || activeEl.tagName === 'INPUT')) return;
+        // If a non-Next button is focused inside the modal, let native button click handle it
+        if (activeEl && activeEl.tagName === 'BUTTON' && activeEl.dataset.nextDrillBtn !== 'true') {
+          return;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+        triggerNextOnce();
       }
     };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [completed, onNext]);
+    window.addEventListener('keydown', handleKey, true);
+    return () => window.removeEventListener('keydown', handleKey, true);
+  }, [completed, showRecallModal, triggerNextOnce]);
 
   const changeSoundProfile = (next: TypingSoundProfile, preview = true) => {
     if (next !== 'off') lastActiveProfileRef.current = next;
@@ -158,8 +198,11 @@ export function CodeTypingPractice({
 
   const resetCurrentDrill = (nextMode?: CodeMemoryMode) => {
     if (nextMode) setMemoryMode(nextMode);
+    advancingRef.current = false;
+    completedAtRef.current = 0;
     setTyped('');
     setCompleted(false);
+    setShowRecallModal(false);
     setPeekCode(false);
     setStartMs(null);
     setEndMs(null);
@@ -221,8 +264,11 @@ export function CodeTypingPractice({
 
     if (next === target) {
       const finishTime = Date.now();
+      completedAtRef.current = finishTime;
       setEndMs(finishTime);
       setCompleted(true);
+      setShowRecallModal(true);
+      inputRef.current?.blur();
       playTypingSound('complete', soundProfile);
       const elapsedSec = Math.max(1, (finishTime - (startMs ?? finishTime)) / 1000);
       const finalCpm = Math.round((target.length / elapsedSec) * 60);
@@ -232,17 +278,14 @@ export function CodeTypingPractice({
           ? 100
           : Math.max(0, Math.round(((finalTotal - mistakeKeystrokes) / finalTotal) * 100));
       onCompleteDrill(drill.id, { accuracy: finalAcc, cpm: finalCpm });
-      window.setTimeout(() => {
-        recallCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }, 90);
     }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (completed) {
+      // Handled exclusively by the single global listener so Enter never fires twice
       if (e.key === 'Enter') {
         e.preventDefault();
-        onNext();
       }
       return;
     }
@@ -371,7 +414,7 @@ export function CodeTypingPractice({
             </button>
             <button
               type="button"
-              onClick={onNext}
+              onClick={triggerNextOnce}
               className="inline-flex items-center gap-1 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-indigo-700"
               title="Bài tiếp theo"
             >
@@ -602,144 +645,229 @@ export function CodeTypingPractice({
         </div>
       </div>
 
-      {/* ==================== POST-TYPING CONCEPT RECALL CARD ==================== */}
+      {/* Compact status strip below code box (re-open modal button when completed & modal closed) */}
       {completed ? (
-        <div
-          ref={recallCardRef}
-          className="space-y-4 rounded-2xl border-2 border-emerald-400/80 bg-gradient-to-br from-emerald-50 via-white to-sky-50/70 p-5 shadow-md dark:border-emerald-600/80 dark:from-emerald-950/50 dark:via-slate-900 dark:to-sky-950/35"
-        >
-          {/* Celebration Banner */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
-                <Brain className="h-5 w-5" />
-              </div>
-              <div>
-                <p className="text-[11px] font-black tracking-wider text-emerald-700 uppercase dark:text-emerald-400">
-                  🎉 Chính xác 100%! · {accuracy}% độ chuẩn · {wpm} WPM
-                </p>
-                <h3 className="text-base font-black text-slate-900 sm:text-lg dark:text-white">
-                  Ôn lại khái niệm vừa gõ: {drill.conceptTitleVi}
-                </h3>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => resetCurrentDrill('hidden')}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-300 bg-white px-3 py-2 text-xs font-extrabold text-indigo-700 transition hover:bg-indigo-50 dark:border-indigo-700 dark:bg-slate-800 dark:text-indigo-300 dark:hover:bg-indigo-950/60"
-              >
-                <EyeOff className="h-3.5 w-3.5" />
-                <span>Gõ lại (Ẩn code tự nhớ)</span>
-              </button>
-              <button
-                type="button"
-                onClick={onNext}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-extrabold text-white shadow-sm transition hover:bg-emerald-700"
-              >
-                <span>Bài tiếp theo (Enter)</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          </div>
-
-          {/* Core Concept Explanation + Output */}
-          <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-12">
-            <div className="space-y-3 lg:col-span-7">
-              <div className="rounded-xl border border-emerald-200/80 bg-white/90 p-3.5 dark:border-emerald-900/60 dark:bg-slate-900/90">
-                <h4 className="text-[11px] font-extrabold tracking-wider text-emerald-700 uppercase dark:text-emerald-400">
-                  1. Bản chất kiến thức vừa luyện
-                </h4>
-                <p className="mt-1.5 whitespace-pre-line text-xs leading-relaxed text-slate-800 sm:text-[13.5px] dark:text-slate-200">
-                  {drill.conceptSummaryVi}
-                </p>
-              </div>
-
-              <div className="rounded-xl border border-indigo-200/80 bg-indigo-50/70 p-3.5 dark:border-indigo-900/60 dark:bg-indigo-950/35">
-                <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-indigo-800 uppercase dark:text-indigo-300">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  <span>2. Ứng dụng thực tế trong hành trình AI / Data</span>
-                </div>
-                <p className="mt-1 text-xs leading-relaxed text-indigo-950 sm:text-[13px] dark:text-indigo-100">
-                  {drill.aiConnectionVi}
-                </p>
-              </div>
-
-              <div className="rounded-xl border border-amber-200/80 bg-amber-50/70 p-3.5 dark:border-amber-900/60 dark:bg-amber-950/30">
-                <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-amber-800 uppercase dark:text-amber-300">
-                  <AlertTriangle className="h-3.5 w-3.5" />
-                  <span>3. Mẹo nhớ lâu &amp; Bẫy hay sai</span>
-                </div>
-                <p className="mt-1 text-xs leading-relaxed text-amber-950 dark:text-amber-100">
-                  {drill.memoryTipVi}
-                </p>
-              </div>
-            </div>
-
-            <div className="space-y-3 lg:col-span-5">
-              {/* Output Preview */}
-              <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-950 text-sky-300">
-                <div className="border-b border-slate-800 bg-slate-900 px-3 py-1.5 text-[10px] font-extrabold tracking-wider text-slate-400 uppercase">
-                  Kết quả khi chạy code (Output)
-                </div>
-                <pre className="overflow-x-auto p-3 font-mono text-xs leading-relaxed">
-                  <code>{drill.outputPreview}</code>
-                </pre>
-              </div>
-
-              {/* Syntax Breakdown */}
-              <div className="rounded-xl border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900">
-                <h4 className="flex items-center gap-1.5 text-[11px] font-extrabold tracking-wider text-slate-600 uppercase dark:text-slate-400">
-                  <Lightbulb className="h-3.5 w-3.5 text-amber-500" />
-                  <span>Giải phẫu từng mảnh cú pháp</span>
-                </h4>
-                <div className="mt-2.5 space-y-2">
-                  {drill.syntaxBreakdown.map((item) => (
-                    <div key={item.token} className="space-y-0.5">
-                      <code className="inline-block rounded bg-slate-900 px-1.5 py-0.5 font-mono text-[11px] font-bold text-emerald-300">
-                        {item.token}
-                      </code>
-                      <p className="text-xs leading-snug text-slate-700 dark:text-slate-300">
-                        {item.meaningVi}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* English Terms TTS */}
-          <div className="flex flex-wrap items-center gap-1.5 border-t border-emerald-200/70 pt-3 dark:border-emerald-900/60">
-            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
-              Thuật ngữ tiếng Anh (bấm nghe):
+        <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-emerald-300 bg-emerald-50/80 px-4 py-3 dark:border-emerald-800 dark:bg-emerald-950/35">
+          <div className="flex items-center gap-2 text-xs font-bold text-emerald-900 dark:text-emerald-200">
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+            <span>
+              Đã hoàn thành chính xác 100%! Nhấn <strong>Enter</strong> để sang bài tiếp theo.
             </span>
-            {drill.vocabTerms.map((vt) => (
-              <button
-                key={vt.en}
-                type="button"
-                onClick={() => speakText(vt.en, accent)}
-                className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-700 transition hover:bg-emerald-50 dark:border-emerald-800 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-emerald-950/60"
-              >
-                <Volume2 className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
-                <span className="font-bold">{vt.en}</span>
-                <span className="text-slate-400">·</span>
-                <span className="text-slate-500 dark:text-slate-400">{vt.vi}</span>
-              </button>
-            ))}
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowRecallModal(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-white px-3 py-1.5 text-xs font-extrabold text-emerald-800 transition hover:bg-emerald-100 dark:border-emerald-700 dark:bg-slate-900 dark:text-emerald-300 dark:hover:bg-emerald-950"
+            >
+              <Brain className="h-3.5 w-3.5" />
+              <span>Mở Thẻ Giải phẫu &amp; Ôn tập</span>
+            </button>
+            <button
+              type="button"
+              data-next-drill-btn="true"
+              onClick={triggerNextOnce}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-extrabold text-white shadow-xs transition hover:bg-emerald-700"
+            >
+              <span>Bài tiếp theo (Enter)</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
           </div>
         </div>
       ) : (
         <div className="flex items-center gap-2.5 rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 px-4 py-3 text-xs text-slate-600 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-400">
           <Brain className="h-4 w-4 shrink-0 text-indigo-500" />
           <span>
-            Gõ xong chính xác đoạn code phía trên, hệ thống sẽ tự động mở{' '}
+            Gõ xong chính xác đoạn code phía trên, cửa sổ{' '}
             <strong className="text-slate-900 dark:text-slate-200">
               Thẻ Giải phẫu Cú pháp &amp; Ôn tập Khái niệm AI
             </strong>{' '}
-            để bạn ghi nhớ sâu hơn!
+            sẽ bật nổi ngay giữa màn hình để bạn ôn lại liền mạch!
           </span>
+        </div>
+      )}
+
+      {/* ==================== CENTERED MODAL: POST-TYPING CONCEPT RECALL ==================== */}
+      {completed && showRecallModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Ôn lại khái niệm: ${drill.conceptTitleVi}`}
+          onClick={() => setShowRecallModal(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-3 backdrop-blur-sm sm:p-5"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border-2 border-emerald-400/80 bg-white shadow-2xl dark:border-emerald-600/80 dark:bg-slate-900"
+          >
+            {/* Modal Sticky Header */}
+            <div className="flex items-start justify-between gap-3 border-b border-emerald-200/80 bg-gradient-to-r from-emerald-50 via-white to-sky-50 px-5 py-4 dark:border-emerald-900/60 dark:from-emerald-950/70 dark:via-slate-900 dark:to-sky-950/50">
+              <div className="flex items-start gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
+                  <Brain className="h-5 w-5" />
+                </div>
+                <div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="rounded-md bg-emerald-600 px-2 py-0.5 text-[10px] font-black text-white uppercase">
+                      🎉 Chính xác 100%
+                    </span>
+                    <span className="rounded-md bg-emerald-100 px-2 py-0.5 text-[11px] font-extrabold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+                      Độ chuẩn {accuracy}%
+                    </span>
+                    <span className="rounded-md bg-sky-100 px-2 py-0.5 text-[11px] font-extrabold text-sky-800 dark:bg-sky-950 dark:text-sky-300">
+                      {wpm} WPM
+                    </span>
+                    <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                      Bài {drillIndex + 1}/{totalDrills}
+                    </span>
+                  </div>
+                  <h3 className="mt-1.5 text-base font-black text-slate-900 sm:text-lg dark:text-white">
+                    {drill.conceptTitleVi}
+                  </h3>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowRecallModal(false)}
+                aria-label="Đóng cửa sổ"
+                title="Đóng xem lại code (Esc)"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {/* Modal Scrollable Body */}
+            <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+              {/* Compact Code + Output Side-by-Side */}
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-950">
+                  <div className="border-b border-slate-800 bg-slate-900 px-3 py-1.5 text-[10px] font-extrabold tracking-wider text-emerald-400 uppercase">
+                    Code vừa gõ ({drill.id}.py)
+                  </div>
+                  <pre className="overflow-x-auto p-3 font-mono text-xs leading-relaxed text-emerald-200">
+                    <code>{drill.code}</code>
+                  </pre>
+                </div>
+
+                <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-950">
+                  <div className="border-b border-slate-800 bg-slate-900 px-3 py-1.5 text-[10px] font-extrabold tracking-wider text-sky-400 uppercase">
+                    Kết quả khi chạy code (Output)
+                  </div>
+                  <pre className="overflow-x-auto p-3 font-mono text-xs leading-relaxed text-sky-300">
+                    <code>{drill.outputPreview}</code>
+                  </pre>
+                </div>
+              </div>
+
+              {/* Core Concept + Syntax Breakdown */}
+              <div className="grid grid-cols-1 gap-3.5 md:grid-cols-12">
+                <div className="space-y-3 md:col-span-7">
+                  <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/40 p-3.5 dark:border-emerald-900/60 dark:bg-emerald-950/25">
+                    <h4 className="text-[11px] font-extrabold tracking-wider text-emerald-700 uppercase dark:text-emerald-400">
+                      1. Bản chất kiến thức vừa luyện
+                    </h4>
+                    <p className="mt-1.5 whitespace-pre-line text-xs leading-relaxed text-slate-800 sm:text-[13.5px] dark:text-slate-200">
+                      {drill.conceptSummaryVi}
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border border-indigo-200/80 bg-indigo-50/70 p-3.5 dark:border-indigo-900/60 dark:bg-indigo-950/35">
+                    <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-indigo-800 uppercase dark:text-indigo-300">
+                      <Sparkles className="h-3.5 w-3.5" />
+                      <span>2. Ứng dụng thực tế trong hành trình AI / Data</span>
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-indigo-950 sm:text-[13px] dark:text-indigo-100">
+                      {drill.aiConnectionVi}
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border border-amber-200/80 bg-amber-50/70 p-3.5 dark:border-amber-900/60 dark:bg-amber-950/30">
+                    <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-amber-800 uppercase dark:text-amber-300">
+                      <AlertTriangle className="h-3.5 w-3.5" />
+                      <span>3. Mẹo nhớ lâu &amp; Bẫy hay sai</span>
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-amber-950 dark:text-amber-100">
+                      {drill.memoryTipVi}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="md:col-span-5">
+                  <div className="h-full rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 dark:border-slate-800 dark:bg-slate-800/50">
+                    <h4 className="flex items-center gap-1.5 text-[11px] font-extrabold tracking-wider text-slate-600 uppercase dark:text-slate-300">
+                      <Lightbulb className="h-3.5 w-3.5 text-amber-500" />
+                      <span>Giải phẫu từng mảnh cú pháp</span>
+                    </h4>
+                    <div className="mt-2.5 space-y-2.5">
+                      {drill.syntaxBreakdown.map((item) => (
+                        <div key={item.token} className="space-y-0.5">
+                          <code className="inline-block rounded bg-slate-900 px-1.5 py-0.5 font-mono text-[11px] font-bold text-emerald-300">
+                            {item.token}
+                          </code>
+                          <p className="text-xs leading-snug text-slate-700 dark:text-slate-300">
+                            {item.meaningVi}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* English Terms TTS */}
+              <div className="flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-3 dark:border-slate-800">
+                <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                  Thuật ngữ tiếng Anh (bấm nghe):
+                </span>
+                {drill.vocabTerms.map((vt) => (
+                  <button
+                    key={vt.en}
+                    type="button"
+                    onClick={() => speakText(vt.en, accent)}
+                    className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-700 transition hover:bg-emerald-50 dark:border-emerald-800 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-emerald-950/60"
+                  >
+                    <Volume2 className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+                    <span className="font-bold">{vt.en}</span>
+                    <span className="text-slate-400">·</span>
+                    <span className="text-slate-500 dark:text-slate-400">{vt.vi}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Modal Sticky Footer */}
+            <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-200 bg-slate-50 px-5 py-3.5 dark:border-slate-800 dark:bg-slate-950/70">
+              <button
+                type="button"
+                onClick={() => setShowRecallModal(false)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+              >
+                <span>Đóng (Esc)</span>
+              </button>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => resetCurrentDrill('hidden')}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-300 bg-white px-3.5 py-2 text-xs font-extrabold text-indigo-700 transition hover:bg-indigo-50 dark:border-indigo-700 dark:bg-slate-800 dark:text-indigo-300 dark:hover:bg-indigo-950/60"
+                >
+                  <EyeOff className="h-3.5 w-3.5" />
+                  <span>Gõ lại (Ẩn code tự nhớ)</span>
+                </button>
+                <button
+                  type="button"
+                  data-next-drill-btn="true"
+                  onClick={triggerNextOnce}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-extrabold text-white shadow-sm transition hover:bg-emerald-700"
+                >
+                  <span>Bài tiếp theo (Enter)</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </div>

@@ -103,6 +103,7 @@ export function PythonHubView({
 }: PythonHubViewProps) {
   const [subTab, setSubTab] = useState<PythonSubTab>('typing');
   const [trackFilter, setTrackFilter] = useState<PythonTrackId | 'ALL'>('ALL');
+  const [categoryFilter, setCategoryFilter] = useState<string>('ALL');
   const [search, setSearch] = useState('');
   const [onlyUnpracticed, setOnlyUnpracticed] = useState(false);
   const [activeDrillId, setActiveDrillId] = useState<string>(PYTHON_CODE_DRILLS[0].id);
@@ -125,11 +126,28 @@ export function PythonHubView({
     });
   };
 
+  const availableCategories = useMemo(() => {
+    const source =
+      trackFilter === 'ALL'
+        ? PYTHON_CODE_DRILLS
+        : PYTHON_CODE_DRILLS.filter((d) => d.track === trackFilter);
+    return Array.from(new Set(source.map((d) => d.category)));
+  }, [trackFilter]);
+
+  const effectiveCategory =
+    categoryFilter === 'ALL' || availableCategories.includes(categoryFilter)
+      ? categoryFilter
+      : 'ALL';
+
   const filteredDrills = useMemo(() => {
     const q = search.trim().toLowerCase();
     return PYTHON_CODE_DRILLS.filter((d) => {
       if (trackFilter !== 'ALL' && d.track !== trackFilter) return false;
-      if (onlyUnpracticed && (progressMap[d.id]?.count ?? 0) > 0) return false;
+      if (effectiveCategory !== 'ALL' && d.category !== effectiveCategory) return false;
+      // Keep the currently active drill visible until the user advances so finishing never shifts indices!
+      if (onlyUnpracticed && d.id !== activeDrillId && (progressMap[d.id]?.count ?? 0) > 0) {
+        return false;
+      }
       if (!q) return true;
       return (
         d.title.toLowerCase().includes(q) ||
@@ -139,7 +157,7 @@ export function PythonHubView({
         d.conceptSummaryVi.toLowerCase().includes(q)
       );
     });
-  }, [trackFilter, search, onlyUnpracticed, progressMap]);
+  }, [trackFilter, effectiveCategory, search, onlyUnpracticed, activeDrillId, progressMap]);
 
   const activeList = filteredDrills.length > 0 ? filteredDrills : PYTHON_CODE_DRILLS;
   const activeIdx = Math.max(
@@ -167,6 +185,7 @@ export function PythonHubView({
 
   const openDrillForTyping = (drillId: string) => {
     setTrackFilter('ALL');
+    setCategoryFilter('ALL');
     setSearch('');
     setOnlyUnpracticed(false);
     setActiveDrillId(drillId);
@@ -235,7 +254,9 @@ export function PythonHubView({
           <div className="max-w-2xl space-y-2.5">
             <div className="inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-500/15 px-3 py-1 text-[11px] font-extrabold tracking-wide text-sky-200 uppercase">
               <Code2 className="h-3.5 w-3.5" />
-              <span>Python Core · NumPy · Pandas · Scikit-Learn · 40 Bài Luyện Gõ Code</span>
+              <span>
+                Python Core · NumPy · Pandas · Scikit-Learn · {PYTHON_CODE_DRILLS.length} Bài Luyện Gõ Code
+              </span>
             </div>
 
             <h1 className="text-2xl font-black tracking-tight sm:text-3xl">
@@ -310,7 +331,7 @@ export function PythonHubView({
             [
               { id: 'typing', label: '⌨️ Luyện gõ Code & Nhớ Khái niệm', icon: Keyboard },
               { id: 'daily', label: `🗓️ Combo 5 bài hôm nay (${practicedTodayCount}/5)`, icon: CalendarCheck2 },
-              { id: 'library', label: '📚 Thư viện Nền tảng (40 bài)', icon: BookOpen },
+              { id: 'library', label: `📚 Thư viện Nền tảng (${PYTHON_CODE_DRILLS.length} bài)`, icon: BookOpen },
             ] as const
           ).map((t) => {
             const Icon = t.icon;
@@ -364,7 +385,10 @@ export function PythonHubView({
               <div className="flex flex-wrap gap-1.5">
                 <button
                   type="button"
-                  onClick={() => setTrackFilter('ALL')}
+                  onClick={() => {
+                    setTrackFilter('ALL');
+                    setCategoryFilter('ALL');
+                  }}
                   className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
                     trackFilter === 'ALL'
                       ? 'bg-indigo-600 text-white'
@@ -380,7 +404,10 @@ export function PythonHubView({
                     <button
                       key={tr.id}
                       type="button"
-                      onClick={() => setTrackFilter(tr.id)}
+                      onClick={() => {
+                        setTrackFilter(tr.id);
+                        setCategoryFilter('ALL');
+                      }}
                       className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
                         active
                           ? TRACK_TONES[tr.tone].active
@@ -392,6 +419,26 @@ export function PythonHubView({
                   );
                 })}
               </div>
+
+              {/* Category Filter Dropdown */}
+              <select
+                value={effectiveCategory}
+                onChange={(e) => setCategoryFilter(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-800 outline-none focus:border-indigo-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-indigo-400 dark:focus:bg-slate-900"
+              >
+                <option value="ALL" className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">
+                  Mọi chủ đề ({availableCategories.length} chủ đề)
+                </option>
+                {availableCategories.map((cat) => (
+                  <option
+                    key={cat}
+                    value={cat}
+                    className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100"
+                  >
+                    {cat}
+                  </option>
+                ))}
+              </select>
 
               <div className="flex items-center justify-between gap-2 pt-0.5">
                 <button

@@ -379,6 +379,8 @@ export const EXACT_PHRASE_DICT: Record<string, { en: string; zh: string }> = {
   'Thuật ngữ tiếng Anh (bấm nghe):': { en: 'English Terms (click to hear):', zh: '英语术语（点击听发音）：' },
   '⌨️ Luyện gõ Code & Nhớ Khái niệm': { en: '⌨️ Code Typing & Concept Recall', zh: '⌨️ 代码打字与概念巩固' },
   '📚 Thư viện Nền tảng (40 bài)': { en: '📚 Foundation Library (40 drills)', zh: '📚 基础语法库（40 题）' },
+  'Mở Thẻ Giải phẫu & Ôn tập': { en: 'Open Syntax & Concept Card', zh: '打开语法拆解与概念复盘' },
+  'Đóng (Esc)': { en: 'Close (Esc)', zh: '关闭 (Esc)' },
   'Độ phủ kho bài tập': { en: 'Drill Bank Coverage', zh: '题库覆盖进度' },
   'Hôm nay': { en: 'Today', zh: '今日' },
   'Tổng lượt gõ': { en: 'Total reps', zh: '累计练习' },
@@ -539,6 +541,16 @@ export const PATTERN_RULES: Array<{
     regex: /^🗓️\s*Combo\s*5\s*bài\s*hôm\s*nay\s*\((\d+)\/5\)$/i,
     en: (_, a) => `🗓️ Today’s 5-Drill Combo (${a}/5)`,
     zh: (_, a) => `🗓️ 今日 5 题组合 (${a}/5)`,
+  },
+  {
+    regex: /^📚\s*Thư viện Nền tảng\s*\((\d+)\s*bài\)$/i,
+    en: (_, n) => `📚 Foundation Library (${n} drills)`,
+    zh: (_, n) => `📚 基础语法库（${n} 题）`,
+  },
+  {
+    regex: /^Mọi chủ đề\s*\((\d+)\s*chủ đề\)$/i,
+    en: (_, n) => `All Topics (${n} topics)`,
+    zh: (_, n) => `全部主题（${n} 个主题）`,
   },
   {
     regex: /^Quiz\s*Thực\s*hành\s*\((\d+)\)$/i,

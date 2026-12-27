@@ -1,3 +1,6 @@
+import { PYTHON_DRILLS_EXTRA_CORE_AI } from './pythonDrillsExtraCoreAi';
+import { PYTHON_DRILLS_EXTRA_NUMPY_PANDAS } from './pythonDrillsExtraNumpyPandas';
+
 export type PythonTrackId = 'python-core' | 'numpy' | 'pandas' | 'ai-bridge';
 
 export interface CodeTypingDrill {
@@ -62,7 +65,7 @@ export const PYTHON_TRACKS: PythonTrackMeta[] = [
   },
 ];
 
-export const PYTHON_CODE_DRILLS: CodeTypingDrill[] = [
+const BASE_PYTHON_CODE_DRILLS: CodeTypingDrill[] = [
   // =========================================================================
   // TRACK 1: PYTHON CORE (16 drills)
   // =========================================================================
@@ -1345,3 +1348,14 @@ print(f"Accuracy: {accuracy_score(y_test, y_pred):.2%}")`,
     ],
   },
 ];
+
+const TRACK_SEQUENCE: PythonTrackId[] = ['python-core', 'numpy', 'pandas', 'ai-bridge'];
+
+export const PYTHON_CODE_DRILLS: CodeTypingDrill[] = TRACK_SEQUENCE.flatMap((trackId) => [
+  ...BASE_PYTHON_CODE_DRILLS.filter((d) => d.track === trackId),
+  ...PYTHON_DRILLS_EXTRA_CORE_AI.filter((d) => d.track === trackId),
+  ...PYTHON_DRILLS_EXTRA_NUMPY_PANDAS.filter((d) => d.track === trackId),
+]).map((drill, idx) => ({
+  ...drill,
+  order: idx + 1,
+}));
