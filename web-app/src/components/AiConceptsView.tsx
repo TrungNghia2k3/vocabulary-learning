@@ -1,20 +1,27 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  Award,
   BookOpen,
+  Check,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Code2,
   Compass,
+  Copy,
   Cpu,
   ExternalLink,
   HelpCircle,
   Layers,
   Lightbulb,
   Play,
+  Rocket,
   RotateCcw,
   Search,
   Sparkles,
+  Table2,
   Volume2,
+  Wrench,
   X,
 } from 'lucide-react';
 import type { Accent } from '../types';
@@ -26,11 +33,13 @@ import {
   type AiConceptItem,
   type AiLayerId,
 } from '../data/aiConceptsData';
+import { AI_LAYER_PRACTICE } from '../data/aiLayerPracticeData';
 import { speakText } from '../utils/speech';
 
 const MASTERED_AI_STORAGE_KEY = 'vocabStudio:aiConceptsMastered:v1';
+const COMPLETED_LABS_STORAGE_KEY = 'vocabStudio:aiPracticeLabs:v1';
 
-type AiSubTab = 'explore' | 'roadmap' | 'flashcard' | 'quiz';
+type AiSubTab = 'explore' | 'practice' | 'roadmap' | 'flashcard' | 'quiz';
 type AiQuizMode = 'desc-to-term' | 'term-to-desc';
 
 interface AiQuizQuestion {
@@ -41,6 +50,8 @@ interface AiQuizQuestion {
 interface AiConceptsViewProps {
   accent: Accent;
   onOpenVideoInStudio?: (query: { v?: string; channel?: string }) => void;
+  onOpenPythonHub?: () => void;
+  onOpenPandasHub?: () => void;
 }
 
 const LAYER_TONES: Record<
@@ -97,9 +108,9 @@ const LEVEL_BADGE: Record<AiConceptItem['level'], string> = {
   'Hiện đại': 'bg-violet-100 text-violet-700 dark:bg-violet-950/70 dark:text-violet-300',
 };
 
-function loadMasteredAiIds(): Set<string> {
+function loadStringSet(key: string): Set<string> {
   try {
-    const raw = localStorage.getItem(MASTERED_AI_STORAGE_KEY);
+    const raw = localStorage.getItem(key);
     if (!raw) return new Set();
     const arr = JSON.parse(raw);
     return Array.isArray(arr) ? new Set(arr.filter((x) => typeof x === 'string')) : new Set();
@@ -108,9 +119,9 @@ function loadMasteredAiIds(): Set<string> {
   }
 }
 
-function saveMasteredAiIds(set: Set<string>): void {
+function saveStringSet(key: string, set: Set<string>): void {
   try {
-    localStorage.setItem(MASTERED_AI_STORAGE_KEY, JSON.stringify(Array.from(set)));
+    localStorage.setItem(key, JSON.stringify(Array.from(set)));
   } catch {
     // ignore storage quota errors
   }
@@ -127,13 +138,25 @@ function buildQuizQuestion(pool: AiConceptItem[]): AiQuizQuestion | null {
   return { target, options };
 }
 
-export function AiConceptsView({ accent, onOpenVideoInStudio }: AiConceptsViewProps) {
+export function AiConceptsView({
+  accent,
+  onOpenVideoInStudio,
+  onOpenPythonHub,
+  onOpenPandasHub,
+}: AiConceptsViewProps) {
   const [subTab, setSubTab] = useState<AiSubTab>('explore');
   const [layerFilter, setLayerFilter] = useState<AiLayerId | 'ALL'>('ALL');
+  const [practiceLayerFilter, setPracticeLayerFilter] = useState<AiLayerId | 'ALL'>('ALL');
   const [levelFilter, setLevelFilter] = useState<AiConceptItem['level'] | 'ALL'>('ALL');
   const [search, setSearch] = useState('');
   const [onlyUnmastered, setOnlyUnmastered] = useState(false);
-  const [masteredIds, setMasteredIds] = useState<Set<string>>(() => loadMasteredAiIds());
+  const [masteredIds, setMasteredIds] = useState<Set<string>>(() =>
+    loadStringSet(MASTERED_AI_STORAGE_KEY)
+  );
+  const [completedLabIds, setCompletedLabIds] = useState<Set<string>>(() =>
+    loadStringSet(COMPLETED_LABS_STORAGE_KEY)
+  );
+  const [copiedCodeLayer, setCopiedCodeLayer] = useState<string | null>(null);
 
   // Flashcard state
   const [fcIdx, setFcIdx] = useState(0);
@@ -147,14 +170,50 @@ export function AiConceptsView({ accent, onOpenVideoInStudio }: AiConceptsViewPr
 
   const layerById = useMemo(() => new Map(AI_LAYERS.map((l) => [l.id, l])), []);
 
+  const totalLabsCount = useMemo(
+    () => AI_LAYERS.reduce((sum, l) => sum + AI_LAYER_PRACTICE[l.id].labs.length, 0),
+    []
+  );
+
+  useEffect(() => {
+    if (!copiedCodeLayer) return;
+    const t = window.setTimeout(() => setCopiedCodeLayer(null), 1600);
+    return () => window.clearTimeout(t);
+  }, [copiedCodeLayer]);
+
   const toggleMastered = (id: string) => {
     setMasteredIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
-      saveMasteredAiIds(next);
+      saveStringSet(MASTERED_AI_STORAGE_KEY, next);
       return next;
     });
+  };
+
+  const toggleLabDone = (labId: string) => {
+    setCompletedLabIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(labId)) next.delete(labId);
+      else next.add(labId);
+      saveStringSet(COMPLETED_LABS_STORAGE_KEY, next);
+      return next;
+    });
+  };
+
+  const handleCopyStarterCode = (layerId: AiLayerId, code: string) => {
+    try {
+      void navigator.clipboard.writeText(code);
+      setCopiedCodeLayer(layerId);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
+
+  const openPracticeForLayer = (layerId: AiLayerId) => {
+    setPracticeLayerFilter(layerId);
+    setSubTab('practice');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const filteredConcepts = useMemo(() => {
@@ -201,6 +260,7 @@ export function AiConceptsView({ accent, onOpenVideoInStudio }: AiConceptsViewPr
   }, [subTab, layerFilter]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const masteredPercent = Math.round((masteredIds.size / AI_CONCEPTS.length) * 100);
+  const labsPercent = Math.round((completedLabIds.size / Math.max(1, totalLabsCount)) * 100);
 
   return (
     <div className="space-y-6">
@@ -256,23 +316,41 @@ export function AiConceptsView({ accent, onOpenVideoInStudio }: AiConceptsViewPr
             </div>
           </div>
 
-          {/* Mastery Progress Box */}
-          <div className="w-full max-w-xs shrink-0 rounded-2xl border border-white/15 bg-black/25 p-4 backdrop-blur-xs">
-            <div className="flex items-center justify-between text-xs font-bold text-indigo-100">
-              <span>Tiến độ hiểu bản chất</span>
-              <span className="text-base font-black text-sky-300">
-                {masteredIds.size}/{AI_CONCEPTS.length} ({masteredPercent}%)
-              </span>
+          {/* Mastery & Practice Progress Box */}
+          <div className="w-full max-w-xs shrink-0 space-y-3 rounded-2xl border border-white/15 bg-black/25 p-4 backdrop-blur-xs">
+            <div>
+              <div className="flex items-center justify-between text-xs font-bold text-indigo-100">
+                <span>Tiến độ hiểu lý thuyết</span>
+                <span className="text-sm font-black text-sky-300">
+                  {masteredIds.size}/{AI_CONCEPTS.length} ({masteredPercent}%)
+                </span>
+              </div>
+              <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-white/15">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-sky-400 via-indigo-400 to-violet-400 transition-all duration-300"
+                  style={{ width: `${masteredPercent}%` }}
+                />
+              </div>
             </div>
-            <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-white/15">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-sky-400 via-indigo-400 to-emerald-400 transition-all duration-300"
-                style={{ width: `${masteredPercent}%` }}
-              />
+
+            <div>
+              <div className="flex items-center justify-between text-xs font-bold text-indigo-100">
+                <span>Tiến độ thực hành 7 Tầng</span>
+                <span className="text-sm font-black text-emerald-300">
+                  {completedLabIds.size}/{totalLabsCount} labs ({labsPercent}%)
+                </span>
+              </div>
+              <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-white/15">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-300 transition-all duration-300"
+                  style={{ width: `${labsPercent}%` }}
+                />
+              </div>
             </div>
-            <p className="mt-2.5 text-[11px] leading-relaxed text-indigo-200/85">
-              💡 Mẹo học nhanh: Đọc theo thứ tự <strong>Tầng 1 → Tầng 7</strong>, bấm loa nghe phát
-              âm thuật ngữ tiếng Anh, rồi dùng <strong>Flashcard &amp; Quiz</strong> để ghi nhớ lâu.
+
+            <p className="text-[11px] leading-relaxed text-indigo-200/85">
+              💡 Mẹo nắm chắc: Học lý thuyết 1 tầng → mở ngay tab{' '}
+              <strong>Thực hành 7 Tầng</strong> chạy thử code Colab &amp; làm bài lab để hiểu sâu!
             </p>
           </div>
         </div>
@@ -282,6 +360,7 @@ export function AiConceptsView({ accent, onOpenVideoInStudio }: AiConceptsViewPr
           {(
             [
               { id: 'explore', label: `36 Khái niệm (7 Tầng)`, icon: BookOpen },
+              { id: 'practice', label: `Thực hành 7 Tầng (${totalLabsCount} Labs)`, icon: Wrench },
               { id: 'roadmap', label: 'Sơ đồ Lộ trình 7 Tầng', icon: Compass },
               { id: 'flashcard', label: 'Flashcard 3D', icon: Layers },
               { id: 'quiz', label: 'Quiz Kiểm tra Hiểu biết', icon: HelpCircle },
@@ -396,6 +475,50 @@ export function AiConceptsView({ accent, onOpenVideoInStudio }: AiConceptsViewPr
               })}
             </div>
           </div>
+
+          {/* Compact Practical Callout when filtering to a single Layer */}
+          {layerFilter !== 'ALL' && (() => {
+            const activeLayer = layerById.get(layerFilter)!;
+            const guide = AI_LAYER_PRACTICE[layerFilter];
+            const doneLabs = guide.labs.filter((lb) => completedLabIds.has(lb.id)).length;
+            return (
+              <div className="flex flex-col gap-3 rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50/80 via-white to-sky-50/70 p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between dark:border-emerald-900/60 dark:from-emerald-950/35 dark:via-slate-900 dark:to-sky-950/25">
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-0.5 text-[10px] font-black text-white uppercase">
+                      <Wrench className="h-3 w-3" />
+                      <span>Áp dụng thực tế · {activeLayer.badge}</span>
+                    </span>
+                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+                      {doneLabs}/{guide.labs.length} bài thực hành
+                    </span>
+                  </div>
+                  <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-200">
+                    {guide.realWorldSummaryVi}
+                  </p>
+                  <div className="flex flex-wrap gap-1">
+                    {guide.techStack.map((tech) => (
+                      <span
+                        key={tech}
+                        className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-bold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => openPracticeForLayer(layerFilter)}
+                  className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-extrabold text-white shadow-xs transition hover:bg-emerald-700"
+                >
+                  <Rocket className="h-3.5 w-3.5" />
+                  <span>Xem 4 bài thực hành &amp; Code →</span>
+                </button>
+              </div>
+            );
+          })()}
 
           {/* Concept Cards */}
           {filteredConcepts.length === 0 ? (
@@ -543,7 +666,332 @@ export function AiConceptsView({ accent, onOpenVideoInStudio }: AiConceptsViewPr
         </div>
       )}
 
-      {/* ==================== TAB 2: 7-LAYER LEARNING ROADMAP ==================== */}
+      {/* ==================== TAB 2: HANDS-ON PRACTICE ACROSS ALL 7 LAYERS ==================== */}
+      {subTab === 'practice' && (
+        <section className="space-y-5">
+          {/* Layer Filter Bar */}
+          <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-black text-slate-900 sm:text-base dark:text-white">
+                  🛠️ Cẩm nang Thực hành 7 Tầng AI — Từ Lý thuyết ra Dự án thật
+                </h2>
+                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                  Mỗi tầng gồm: ứng dụng thực tế tại doanh nghiệp, bộ thư viện Python cần nắm, quy
+                  trình 4 bước chuẩn kỹ sư, 4 bài thực hành tăng dần (tích chọn lưu tiến độ) và code
+                  chạy thử ngay trên Google Colab.
+                </p>
+              </div>
+              <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-extrabold text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300">
+                Hoàn thành: {completedLabIds.size}/{totalLabsCount} labs
+              </span>
+            </div>
+
+            <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pt-1 sm:flex-wrap">
+              <button
+                type="button"
+                onClick={() => setPracticeLayerFilter('ALL')}
+                className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap transition ${
+                  practiceLayerFilter === 'ALL'
+                    ? 'bg-emerald-600 text-white shadow-xs'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+                }`}
+              >
+                Tất cả 7 Tầng ({totalLabsCount} labs)
+              </button>
+              {AI_LAYERS.map((layer) => {
+                const guide = AI_LAYER_PRACTICE[layer.id];
+                const done = guide.labs.filter((lb) => completedLabIds.has(lb.id)).length;
+                const tone = LAYER_TONES[layer.tone];
+                return (
+                  <button
+                    key={layer.id}
+                    type="button"
+                    onClick={() => setPracticeLayerFilter(layer.id)}
+                    className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap transition ${
+                      practiceLayerFilter === layer.id
+                        ? tone.active
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+                    }`}
+                  >
+                    {layer.badge}: {layer.title} ({done}/{guide.labs.length})
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 7 Layer Practical Handbooks */}
+          {AI_LAYERS.filter(
+            (l) => practiceLayerFilter === 'ALL' || practiceLayerFilter === l.id
+          ).map((layer) => {
+            const guide = AI_LAYER_PRACTICE[layer.id];
+            const tone = LAYER_TONES[layer.tone];
+            const doneLabs = guide.labs.filter((lb) => completedLabIds.has(lb.id)).length;
+            const isCopied = copiedCodeLayer === layer.id;
+
+            return (
+              <article
+                key={layer.id}
+                className={`space-y-4 rounded-3xl border bg-white p-5 shadow-xs sm:p-6 dark:bg-slate-900 ${tone.border}`}
+              >
+                {/* Layer Header */}
+                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className={`rounded-full px-2.5 py-0.5 text-xs font-black ${tone.badge}`}>
+                        {layer.badge} / 7
+                      </span>
+                      <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-extrabold text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300">
+                        {doneLabs}/{guide.labs.length} bài lab xong
+                      </span>
+                    </div>
+                    <h3 className="text-lg font-black text-slate-900 sm:text-xl dark:text-white">
+                      {layer.title} — Kiến thức Thực hành &amp; Áp dụng
+                    </h3>
+                    <p className="text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-slate-300">
+                      {guide.realWorldSummaryVi}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setLayerFilter(layer.id);
+                        setSubTab('explore');
+                      }}
+                      className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                    >
+                      Xem lại lý thuyết {layer.badge}
+                    </button>
+                    {guide.relatedAppHub === 'python' && onOpenPythonHub && (
+                      <button
+                        type="button"
+                        onClick={onOpenPythonHub}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-extrabold text-white transition hover:bg-indigo-700"
+                      >
+                        <Code2 className="h-3.5 w-3.5" />
+                        <span>Luyện gõ Code Python/NumPy</span>
+                      </button>
+                    )}
+                    {guide.relatedAppHub === 'pandas' && onOpenPandasHub && (
+                      <button
+                        type="button"
+                        onClick={onOpenPandasHub}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-extrabold text-white transition hover:bg-emerald-700"
+                      >
+                        <Table2 className="h-3.5 w-3.5" />
+                        <span>Mở Khóa Học Pandas</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* Row 1: Real-World Use Cases + Tech Stack + 4-Step Engineer Workflow */}
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+                  <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 lg:col-span-6 dark:border-slate-800 dark:bg-slate-800/40">
+                    <div>
+                      <h4 className="text-[11px] font-extrabold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+                        1. Ứng dụng thực tế ngoài đời &amp; doanh nghiệp
+                      </h4>
+                      <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
+                        {guide.realWorldExamples.map((ex, i) => (
+                          <li key={i} className="flex items-start gap-2">
+                            <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-500" />
+                            <span>{ex}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="border-t border-slate-200/70 pt-3 dark:border-slate-700/70">
+                      <h4 className="text-[11px] font-extrabold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+                        Bộ công cụ &amp; Thư viện cần nắm
+                      </h4>
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {guide.techStack.map((tool) => (
+                          <span
+                            key={tool}
+                            className={`rounded-lg px-2.5 py-1 text-[11px] font-bold ${tone.badge}`}
+                          >
+                            {tool}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="rounded-2xl border border-indigo-200/70 bg-indigo-50/40 p-4 lg:col-span-6 dark:border-indigo-900/60 dark:bg-indigo-950/25">
+                    <h4 className="text-[11px] font-extrabold tracking-wider text-indigo-700 uppercase dark:text-indigo-300">
+                      2. Quy trình áp dụng chuẩn kỹ sư (Workflow)
+                    </h4>
+                    <ol className="mt-2.5 space-y-2 text-xs leading-relaxed text-slate-800 dark:text-slate-200">
+                      {guide.workflowStepsVi.map((step, i) => (
+                        <li
+                          key={i}
+                          className="rounded-xl border border-indigo-100 bg-white/90 px-3 py-2 dark:border-indigo-900/50 dark:bg-slate-900/80"
+                        >
+                          {step}
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                </div>
+
+                {/* Row 2: 4 Progressive Hands-On Labs (Interactive Checklist) */}
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-xs font-black tracking-wide text-slate-800 uppercase dark:text-slate-200">
+                      3. Lộ trình 4 Bài Thực hành để hiểu sâu &amp; thành thạo ({doneLabs}/
+                      {guide.labs.length})
+                    </h4>
+                    <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                      Bấm vào ô vuông để đánh dấu đã tự tay chạy xong
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                    {guide.labs.map((lab) => {
+                      const done = completedLabIds.has(lab.id);
+                      const levelCls =
+                        lab.level === 'Khởi động (15–30p)'
+                          ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300'
+                          : lab.level === 'Thực chiến (1–2h)'
+                            ? 'bg-amber-100 text-amber-900 dark:bg-amber-950/80 dark:text-amber-300'
+                            : 'bg-violet-100 text-violet-800 dark:bg-violet-950/80 dark:text-violet-300';
+                      return (
+                        <div
+                          key={lab.id}
+                          className={`flex flex-col justify-between rounded-2xl border p-4 transition ${
+                            done
+                              ? 'border-emerald-300 bg-emerald-50/40 dark:border-emerald-800 dark:bg-emerald-950/20'
+                              : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950/50'
+                          }`}
+                        >
+                          <div className="space-y-2">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span
+                                  className={`rounded-md px-2 py-0.5 text-[10px] font-extrabold ${levelCls}`}
+                                >
+                                  {lab.level}
+                                </span>
+                                <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                                  {lab.datasetOrTool}
+                                </span>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => toggleLabDone(lab.id)}
+                                aria-label={done ? 'Bỏ đánh dấu hoàn thành' : 'Đánh dấu đã làm xong'}
+                                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border transition ${
+                                  done
+                                    ? 'border-emerald-600 bg-emerald-600 text-white'
+                                    : 'border-slate-300 bg-white text-transparent hover:border-emerald-500 dark:border-slate-600 dark:bg-slate-800'
+                                }`}
+                              >
+                                <Check className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+
+                            <h5
+                              className={`text-sm font-black ${
+                                done
+                                  ? 'text-emerald-900 line-through decoration-emerald-500/60 dark:text-emerald-200'
+                                  : 'text-slate-900 dark:text-white'
+                              }`}
+                            >
+                              {lab.title}
+                            </h5>
+
+                            <ul className="space-y-1 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+                              {lab.stepsVi.map((s, idxStep) => (
+                                <li key={idxStep} className="flex items-start gap-1.5">
+                                  <span className="font-bold text-indigo-500">•</span>
+                                  <span>{s}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+
+                          <div className="mt-3 rounded-xl bg-slate-50 px-3 py-2 text-[11.5px] leading-snug text-slate-700 dark:bg-slate-900 dark:text-slate-300">
+                            <strong className="text-emerald-700 dark:text-emerald-400">
+                              🎯 Kết quả đạt được:
+                            </strong>{' '}
+                            {lab.expectedOutcomeVi}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Row 3: Starter Python Code + Deep Mastery Tips & Graduation Check */}
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+                  <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 lg:col-span-7">
+                    <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900 px-3.5 py-2">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-400">
+                        <Code2 className="h-3.5 w-3.5" />
+                        <span>{guide.starterCodeTitle}</span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyStarterCode(layer.id, guide.starterCode)}
+                        className="inline-flex items-center gap-1 rounded-lg bg-slate-800 px-2.5 py-1 text-[11px] font-bold text-slate-200 transition hover:bg-slate-700"
+                      >
+                        {isCopied ? (
+                          <>
+                            <Check className="h-3 w-3 text-emerald-400" />
+                            <span className="text-emerald-300">Đã copy</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3 w-3" />
+                            <span>Copy code</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                    <pre className="overflow-x-auto p-3.5 font-mono text-[11.5px] leading-relaxed text-emerald-100 sm:text-xs">
+                      <code>{guide.starterCode}</code>
+                    </pre>
+                  </div>
+
+                  <div className="flex flex-col justify-between gap-3 lg:col-span-5">
+                    <div className="rounded-2xl border border-amber-200/80 bg-amber-50/70 p-4 dark:border-amber-900/60 dark:bg-amber-950/30">
+                      <h4 className="flex items-center gap-1.5 text-[11px] font-extrabold tracking-wider text-amber-800 uppercase dark:text-amber-300">
+                        <Lightbulb className="h-3.5 w-3.5" />
+                        <span>Cách trau dồi để hiểu sâu (Không học vẹt)</span>
+                      </h4>
+                      <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-amber-950 dark:text-amber-100/90">
+                        {guide.deepMasteryTipsVi.map((tip, i) => (
+                          <li key={i} className="flex items-start gap-1.5">
+                            <span className="font-black text-amber-600 dark:text-amber-400">→</span>
+                            <span>{tip}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/70 p-4 dark:border-emerald-900/60 dark:bg-emerald-950/30">
+                      <h4 className="flex items-center gap-1.5 text-[11px] font-extrabold tracking-wider text-emerald-800 uppercase dark:text-emerald-300">
+                        <Award className="h-3.5 w-3.5" />
+                        <span>Tiêu chí tốt nghiệp {layer.badge}</span>
+                      </h4>
+                      <p className="mt-1.5 text-xs leading-relaxed font-semibold text-emerald-950 dark:text-emerald-100">
+                        {guide.graduationCheckVi}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </section>
+      )}
+
+      {/* ==================== TAB 3: 7-LAYER LEARNING ROADMAP ==================== */}
       {subTab === 'roadmap' && (
         <section className="space-y-4">
           {AI_LAYERS.map((layer, idx) => {
@@ -623,6 +1071,48 @@ export function AiConceptsView({ accent, onOpenVideoInStudio }: AiConceptsViewPr
                     );
                   })}
                 </div>
+
+                {/* Embedded Practical Summary inside each Roadmap Layer */}
+                {(() => {
+                  const guide = AI_LAYER_PRACTICE[layer.id];
+                  const doneLabs = guide.labs.filter((lb) => completedLabIds.has(lb.id)).length;
+                  return (
+                    <div className="mt-3.5 flex flex-col gap-3 rounded-xl border border-emerald-200/80 bg-emerald-50/50 p-3.5 sm:flex-row sm:items-center sm:justify-between dark:border-emerald-900/60 dark:bg-emerald-950/25">
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-black text-emerald-800 uppercase dark:text-emerald-300">
+                            <Wrench className="h-3 w-3" />
+                            <span>Thực hành &amp; Dự án {layer.badge}</span>
+                          </span>
+                          <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:bg-emerald-900/70 dark:text-emerald-300">
+                            {doneLabs}/{guide.labs.length} labs
+                          </span>
+                        </div>
+                        <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+                          {guide.graduationCheckVi}
+                        </p>
+                        <div className="flex flex-wrap gap-1 pt-0.5">
+                          {guide.techStack.slice(0, 5).map((tool) => (
+                            <span
+                              key={tool}
+                              className="rounded bg-white px-1.5 py-0.5 text-[10px] font-bold text-slate-600 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700"
+                            >
+                              {tool}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => openPracticeForLayer(layer.id)}
+                        className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-extrabold text-white shadow-xs transition hover:bg-emerald-700"
+                      >
+                        <Rocket className="h-3.5 w-3.5" />
+                        <span>Mở 4 Labs &amp; Code →</span>
+                      </button>
+                    </div>
+                  );
+                })()}
 
                 {idx < AI_LAYERS.length - 1 && (
                   <p className="mt-3 text-center text-[11px] font-bold text-slate-400">

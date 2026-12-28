@@ -358,6 +358,15 @@ export const EXACT_PHRASE_DICT: Record<string, { en: string; zh: string }> = {
 
   // AI, Pandas & Python Hubs
   '36 Khái niệm (7 Tầng)': { en: '36 Concepts (7 Layers)', zh: '36 个核心概念（7 层）' },
+  'Tiến độ hiểu lý thuyết': { en: 'Theory Mastery', zh: '理论掌握进度' },
+  'Tiến độ thực hành 7 Tầng': { en: '7-Layer Hands-On Progress', zh: '7 层实战练习进度' },
+  'Xem 4 bài thực hành & Code →': { en: 'Open 4 Labs & Code →', zh: '查看 4 个实战练习与代码 →' },
+  'Mở 4 Labs & Code →': { en: 'Open 4 Labs & Code →', zh: '打开 4 个实战与代码 →' },
+  'Luyện gõ Code Python/NumPy': { en: 'Practice Python/NumPy Typing', zh: 'Python/NumPy 代码打字练习' },
+  'Mở Khóa Học Pandas': { en: 'Open Pandas Course', zh: '打开 Pandas 实战课程' },
+  'Khởi động (15–30p)': { en: 'Warm-up (15–30m)', zh: '入门热身 (15–30分钟)' },
+  'Thực chiến (1–2h)': { en: 'Hands-on (1–2h)', zh: '实战进阶 (1–2小时)' },
+  'Dự án Mini': { en: 'Mini-Project', zh: '实战迷你项目' },
   'Sơ đồ Lộ trình 7 Tầng': { en: '7-Layer AI Roadmap', zh: '7 层 AI 路线图' },
   'Quiz Kiểm tra Hiểu biết': { en: 'Knowledge Check Quiz', zh: '概念理解测验' },
   'Tiến độ hiểu bản chất': { en: 'Concept Mastery', zh: '概念掌握进度' },
@@ -553,6 +562,16 @@ export const PATTERN_RULES: Array<{
     regex: /^Mọi chủ đề\s*\((\d+)\s*chủ đề\)$/i,
     en: (_, n) => `All Topics (${n} topics)`,
     zh: (_, n) => `全部主题（${n} 个主题）`,
+  },
+  {
+    regex: /^Thực hành 7 Tầng\s*\((\d+)\s*Labs\)$/i,
+    en: (_, n) => `7-Layer Hands-On (${n} Labs)`,
+    zh: (_, n) => `7 层实战练习 (${n} 项)`,
+  },
+  {
+    regex: /^Tất cả 7 Tầng\s*\((\d+)\s*labs\)$/i,
+    en: (_, n) => `All 7 Layers (${n} labs)`,
+    zh: (_, n) => `全部 7 层 (${n} 项实战)`,
   },
   {
     regex: /^Quiz\s*Thực\s*hành\s*\((\d+)\)$/i,

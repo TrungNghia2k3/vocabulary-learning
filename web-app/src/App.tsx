@@ -1073,7 +1073,12 @@ export default function App() {
         {mode === 'chinese-hsk' && <ChineseHskView initialStage={chineseHskStage} />}
 
         {mode === 'ai-hub' && (
-          <AiConceptsView accent={accent} onOpenVideoInStudio={handleOpenVideoInStudio} />
+          <AiConceptsView
+            accent={accent}
+            onOpenVideoInStudio={handleOpenVideoInStudio}
+            onOpenPythonHub={() => handleNavigate('python-hub')}
+            onOpenPandasHub={() => handleNavigate('pandas-hub')}
+          />
         )}
 
         {mode === 'pandas-hub' && (
