@@ -28,6 +28,7 @@ export type AppMode =
   | 'chinese-radicals'
   | 'chinese-hsk'
   | 'ai-hub'
+  | 'ai-engineering'
   | 'pandas-hub'
   | 'python-hub';
 

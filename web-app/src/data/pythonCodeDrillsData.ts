@@ -1,7 +1,13 @@
 import { PYTHON_DRILLS_EXTRA_CORE_AI } from './pythonDrillsExtraCoreAi';
 import { PYTHON_DRILLS_EXTRA_NUMPY_PANDAS } from './pythonDrillsExtraNumpyPandas';
+import { PYTHON_DRILLS_AI_ENGINEERING } from './pythonDrillsAiEngineering';
 
-export type PythonTrackId = 'python-core' | 'numpy' | 'pandas' | 'ai-bridge';
+export type PythonTrackId =
+  | 'python-core'
+  | 'numpy'
+  | 'pandas'
+  | 'ai-bridge'
+  | 'ai-engineering';
 
 export interface CodeTypingDrill {
   id: string;
@@ -31,7 +37,7 @@ export interface PythonTrackMeta {
   badge: string;
   title: string;
   subtitle: string;
-  tone: 'indigo' | 'sky' | 'emerald' | 'violet';
+  tone: 'indigo' | 'sky' | 'emerald' | 'violet' | 'rose';
 }
 
 export const PYTHON_TRACKS: PythonTrackMeta[] = [
@@ -62,6 +68,13 @@ export const PYTHON_TRACKS: PythonTrackMeta[] = [
     title: 'Pipeline AI & Scikit-Learn',
     subtitle: 'One-Hot Encoding, train_test_split, StandardScaler và vòng đời fit → predict → score',
     tone: 'violet',
+  },
+  {
+    id: 'ai-engineering',
+    badge: 'Phần 5 · AI Engineering',
+    title: 'LLM API, FastAPI, RAG & Production Agents',
+    subtitle: 'async/await, Pydantic, FastAPI, Gemini/LLM API, Structured Output, Chunking/RAG, Tool Calling, Guardrails & Evals',
+    tone: 'rose',
   },
 ];
 
@@ -1349,12 +1362,19 @@ print(f"Accuracy: {accuracy_score(y_test, y_pred):.2%}")`,
   },
 ];
 
-const TRACK_SEQUENCE: PythonTrackId[] = ['python-core', 'numpy', 'pandas', 'ai-bridge'];
+const TRACK_SEQUENCE: PythonTrackId[] = [
+  'python-core',
+  'numpy',
+  'pandas',
+  'ai-bridge',
+  'ai-engineering',
+];
 
 export const PYTHON_CODE_DRILLS: CodeTypingDrill[] = TRACK_SEQUENCE.flatMap((trackId) => [
   ...BASE_PYTHON_CODE_DRILLS.filter((d) => d.track === trackId),
   ...PYTHON_DRILLS_EXTRA_CORE_AI.filter((d) => d.track === trackId),
   ...PYTHON_DRILLS_EXTRA_NUMPY_PANDAS.filter((d) => d.track === trackId),
+  ...PYTHON_DRILLS_AI_ENGINEERING.filter((d) => d.track === trackId),
 ]).map((drill, idx) => ({
   ...drill,
   order: idx + 1,

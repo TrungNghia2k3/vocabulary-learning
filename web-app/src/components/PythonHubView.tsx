@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
   CalendarCheck2,
@@ -8,6 +8,7 @@ import {
   Flame,
   Keyboard,
   Play,
+  Rocket,
   Search,
   Shuffle,
   Sparkles,
@@ -37,12 +38,14 @@ type PythonSubTab = 'typing' | 'daily' | 'library';
 
 interface PythonHubViewProps {
   accent: Accent;
+  initialTrack?: PythonTrackId | 'ALL';
   onOpenPandasHub?: () => void;
   onOpenAiHub?: () => void;
+  onOpenAiEngineering?: () => void;
 }
 
 const TRACK_TONES: Record<
-  'indigo' | 'sky' | 'emerald' | 'violet',
+  'indigo' | 'sky' | 'emerald' | 'violet' | 'rose',
   { badge: string; active: string; border: string }
 > = {
   indigo: {
@@ -64,6 +67,11 @@ const TRACK_TONES: Record<
     badge: 'bg-violet-100 text-violet-800 dark:bg-violet-950/70 dark:text-violet-300',
     active: 'bg-violet-600 text-white shadow-xs',
     border: 'border-violet-200/80 dark:border-violet-900/60',
+  },
+  rose: {
+    badge: 'bg-rose-100 text-rose-800 dark:bg-rose-950/70 dark:text-rose-300',
+    active: 'bg-rose-600 text-white shadow-xs',
+    border: 'border-rose-200/80 dark:border-rose-900/60',
   },
 };
 
@@ -98,16 +106,34 @@ function isSameLocalDay(tsA: number, tsB: number): boolean {
 
 export function PythonHubView({
   accent,
+  initialTrack = 'ALL',
   onOpenPandasHub,
   onOpenAiHub,
+  onOpenAiEngineering,
 }: PythonHubViewProps) {
   const [subTab, setSubTab] = useState<PythonSubTab>('typing');
-  const [trackFilter, setTrackFilter] = useState<PythonTrackId | 'ALL'>('ALL');
+  const [trackFilter, setTrackFilter] = useState<PythonTrackId | 'ALL'>(initialTrack);
   const [categoryFilter, setCategoryFilter] = useState<string>('ALL');
   const [search, setSearch] = useState('');
   const [onlyUnpracticed, setOnlyUnpracticed] = useState(false);
-  const [activeDrillId, setActiveDrillId] = useState<string>(PYTHON_CODE_DRILLS[0].id);
+  const [activeDrillId, setActiveDrillId] = useState<string>(() => {
+    if (initialTrack !== 'ALL') {
+      const firstInTrack = PYTHON_CODE_DRILLS.find((d) => d.track === initialTrack);
+      if (firstInTrack) return firstInTrack.id;
+    }
+    return PYTHON_CODE_DRILLS[0].id;
+  });
   const [progressMap, setProgressMap] = useState<DrillProgressMap>(() => loadProgressMap());
+
+  useEffect(() => {
+    if (initialTrack && initialTrack !== 'ALL') {
+      setTrackFilter(initialTrack);
+      setCategoryFilter('ALL');
+      setSubTab('typing');
+      const firstInTrack = PYTHON_CODE_DRILLS.find((d) => d.track === initialTrack);
+      if (firstInTrack) setActiveDrillId(firstInTrack.id);
+    }
+  }, [initialTrack]);
 
   const handleCompleteDrill = (drillId: string, stats: { accuracy: number; cpm: number }) => {
     setProgressMap((prev) => {
@@ -255,7 +281,7 @@ export function PythonHubView({
             <div className="inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-500/15 px-3 py-1 text-[11px] font-extrabold tracking-wide text-sky-200 uppercase">
               <Code2 className="h-3.5 w-3.5" />
               <span>
-                Python Core · NumPy · Pandas · Scikit-Learn · {PYTHON_CODE_DRILLS.length} Bài Luyện Gõ Code
+                Python Core · NumPy · Pandas · ML · AI Engineering · {PYTHON_CODE_DRILLS.length} Bài Luyện Gõ Code
               </span>
             </div>
 
@@ -271,6 +297,16 @@ export function PythonHubView({
             </p>
 
             <div className="flex flex-wrap items-center gap-2 pt-1">
+              {onOpenAiEngineering && (
+                <button
+                  type="button"
+                  onClick={onOpenAiEngineering}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-rose-500/90 px-3 py-2 text-xs font-extrabold text-white shadow-xs transition hover:bg-rose-400"
+                >
+                  <Rocket className="h-3.5 w-3.5" />
+                  <span>Lộ trình AI Engineering 12 Tháng</span>
+                </button>
+              )}
               {onOpenPandasHub && (
                 <button
                   type="button"

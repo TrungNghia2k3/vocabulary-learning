@@ -29,6 +29,7 @@ import {
   Palette,
   PenTool,
   Puzzle,
+  Rocket,
   Table2,
   Trophy,
   Tv,
@@ -60,8 +61,10 @@ import { ChineseRoadmapView } from './components/ChineseRoadmapView';
 import { ChineseRadicalsView } from './components/ChineseRadicalsView';
 import { ChineseHskView } from './components/ChineseHskView';
 import { AiConceptsView } from './components/AiConceptsView';
+import { AiEngineeringView } from './components/AiEngineeringView';
 import { PandasHubView } from './components/PandasHubView';
 import { PythonHubView } from './components/PythonHubView';
+import type { PythonTrackId } from './data/pythonCodeDrillsData';
 import type { ChineseHskStageId } from './data/chineseHskTypes';
 import { HorizontalScrollStrip } from './components/HorizontalScrollStrip';
 import type { Accent, AppMode } from './types';
@@ -208,8 +211,9 @@ const NAV_GROUPS: NavGroup[] = [
     tone: 'indigo',
     defaultMode: 'ai-hub',
     items: [
-      { id: 'ai-hub', label: 'Khái niệm AI & ML', shortLabel: 'Khái niệm AI', icon: Cpu },
+      { id: 'ai-engineering', label: 'Lộ trình AI Engineering (12 tháng)', shortLabel: 'AI Engineering', icon: Rocket },
       { id: 'python-hub', label: 'Python & NumPy (Luyện gõ Code)', shortLabel: 'Python & Gõ Code', icon: Code2 },
+      { id: 'ai-hub', label: 'Khái niệm AI & ML', shortLabel: 'Khái niệm AI', icon: Cpu },
       { id: 'pandas-hub', label: 'Học Pandas (Python)', shortLabel: 'Học Pandas', icon: Table2 },
     ],
   },
@@ -405,6 +409,8 @@ export default function App() {
   const [lyricsNavTick, setLyricsNavTick] = useState<number>(0);
   const [videoNavTick, setVideoNavTick] = useState<number>(0);
   const [chineseHskStage, setChineseHskStage] = useState<ChineseHskStageId>('hsk1');
+  const [pythonInitialTrack, setPythonInitialTrack] = useState<PythonTrackId | 'ALL'>('ALL');
+  const [pythonTrackTick, setPythonTrackTick] = useState(0);
   const [learnedIds, setLearnedIds] = useState<Set<string>>(() => loadLearnedSet());
   const [highScore, setHighScore] = useState<number>(() => loadHighScore());
   const [streak, setStreak] = useState<number>(() => getStudyStreak());
@@ -464,6 +470,16 @@ export default function App() {
       window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     }
     setMode('chinese-hsk');
+  }, []);
+
+  const handleOpenPythonTrack = useCallback((track: PythonTrackId | 'ALL') => {
+    setPythonInitialTrack(track);
+    setPythonTrackTick((k) => k + 1);
+    if (typeof window !== 'undefined') {
+      window.history.pushState({ mode: 'python-hub' }, '', '/python-hub');
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    }
+    setMode('python-hub');
   }, []);
 
   const handleOpenVideoInStudio = useCallback((query: { v?: string; channel?: string }) => {
@@ -1076,7 +1092,15 @@ export default function App() {
           <AiConceptsView
             accent={accent}
             onOpenVideoInStudio={handleOpenVideoInStudio}
-            onOpenPythonHub={() => handleNavigate('python-hub')}
+            onOpenPythonHub={() => handleOpenPythonTrack('ALL')}
+            onOpenPandasHub={() => handleNavigate('pandas-hub')}
+          />
+        )}
+
+        {mode === 'ai-engineering' && (
+          <AiEngineeringView
+            onOpenPythonAiDrills={() => handleOpenPythonTrack('ai-engineering')}
+            onOpenAiConcepts={() => handleNavigate('ai-hub')}
             onOpenPandasHub={() => handleNavigate('pandas-hub')}
           />
         )}
@@ -1091,9 +1115,12 @@ export default function App() {
 
         {mode === 'python-hub' && (
           <PythonHubView
+            key={`py-${pythonTrackTick}`}
             accent={accent}
+            initialTrack={pythonInitialTrack}
             onOpenPandasHub={() => handleNavigate('pandas-hub')}
             onOpenAiHub={() => handleNavigate('ai-hub')}
+            onOpenAiEngineering={() => handleNavigate('ai-engineering')}
           />
         )}
 
