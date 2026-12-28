@@ -1,6 +1,11 @@
 import { PYTHON_DRILLS_EXTRA_CORE_AI } from './pythonDrillsExtraCoreAi';
 import { PYTHON_DRILLS_EXTRA_NUMPY_PANDAS } from './pythonDrillsExtraNumpyPandas';
 import { PYTHON_DRILLS_AI_ENGINEERING } from './pythonDrillsAiEngineering';
+import { PYTHON_DRILLS_AIE_BACKEND } from './pythonDrillsAieBackend';
+import { PYTHON_DRILLS_AIE_LLM_API } from './pythonDrillsAieLlmApi';
+import { PYTHON_DRILLS_AIE_RAG } from './pythonDrillsAieRag';
+import { PYTHON_DRILLS_AIE_AGENTS } from './pythonDrillsAieAgents';
+import { PYTHON_DRILLS_AIE_PROD_OPS } from './pythonDrillsAieProdOps';
 
 export type PythonTrackId =
   | 'python-core'
@@ -1375,6 +1380,11 @@ export const PYTHON_CODE_DRILLS: CodeTypingDrill[] = TRACK_SEQUENCE.flatMap((tra
   ...PYTHON_DRILLS_EXTRA_CORE_AI.filter((d) => d.track === trackId),
   ...PYTHON_DRILLS_EXTRA_NUMPY_PANDAS.filter((d) => d.track === trackId),
   ...PYTHON_DRILLS_AI_ENGINEERING.filter((d) => d.track === trackId),
+  ...PYTHON_DRILLS_AIE_BACKEND.filter((d) => d.track === trackId),
+  ...PYTHON_DRILLS_AIE_LLM_API.filter((d) => d.track === trackId),
+  ...PYTHON_DRILLS_AIE_RAG.filter((d) => d.track === trackId),
+  ...PYTHON_DRILLS_AIE_AGENTS.filter((d) => d.track === trackId),
+  ...PYTHON_DRILLS_AIE_PROD_OPS.filter((d) => d.track === trackId),
 ]).map((drill, idx) => ({
   ...drill,
   order: idx + 1,

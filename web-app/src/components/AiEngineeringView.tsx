@@ -174,7 +174,7 @@ export function AiEngineeringView({
                   className="inline-flex items-center gap-1.5 rounded-xl bg-rose-500 px-3.5 py-2 text-xs font-black text-white shadow-sm transition hover:bg-rose-400"
                 >
                   <Code2 className="h-3.5 w-3.5" />
-                  <span>Luyện gõ 30 bài Code AI Engineering →</span>
+                  <span>Luyện gõ 180 bài Code AI Engineering →</span>
                 </button>
               )}
               {onOpenAiConcepts && (

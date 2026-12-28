@@ -113,6 +113,9 @@ export function PythonHubView({
 }: PythonHubViewProps) {
   const [subTab, setSubTab] = useState<PythonSubTab>('typing');
   const [trackFilter, setTrackFilter] = useState<PythonTrackId | 'ALL'>(initialTrack);
+  const [dailyTrackFilter, setDailyTrackFilter] = useState<PythonTrackId | 'ALL'>(
+    initialTrack === 'ALL' ? 'ai-engineering' : initialTrack
+  );
   const [categoryFilter, setCategoryFilter] = useState<string>('ALL');
   const [search, setSearch] = useState('');
   const [onlyUnpracticed, setOnlyUnpracticed] = useState(false);
@@ -232,20 +235,27 @@ export function PythonHubView({
     return Object.values(progressMap).filter((r) => isSameLocalDay(r.lastPracticedAt, now)).length;
   }, [progressMap]);
 
-  // Spaced-repetition Daily 5-Drill Combo:
+  // Spaced-repetition Daily 5-Drill Combo (filterable by track — defaults to AI Engineering focus!):
   // Prioritizes: (1) Oldest practiced drills NOT done today (review), (2) Next unpracticed drills (new learning)
   const dailyCombo = useMemo(() => {
     const now = Date.now();
-    const dueReview = PYTHON_CODE_DRILLS.filter((d) => {
-      const rec = progressMap[d.id];
-      return rec && rec.count > 0 && !isSameLocalDay(rec.lastPracticedAt, now);
-    }).sort(
-      (a, b) =>
-        (progressMap[a.id]?.lastPracticedAt ?? 0) - (progressMap[b.id]?.lastPracticedAt ?? 0)
-    );
+    const pool =
+      dailyTrackFilter === 'ALL'
+        ? PYTHON_CODE_DRILLS
+        : PYTHON_CODE_DRILLS.filter((d) => d.track === dailyTrackFilter);
 
-    const brandNew = PYTHON_CODE_DRILLS.filter((d) => !(progressMap[d.id]?.count > 0));
-    const doneToday = PYTHON_CODE_DRILLS.filter((d) => {
+    const dueReview = pool
+      .filter((d) => {
+        const rec = progressMap[d.id];
+        return rec && rec.count > 0 && !isSameLocalDay(rec.lastPracticedAt, now);
+      })
+      .sort(
+        (a, b) =>
+          (progressMap[a.id]?.lastPracticedAt ?? 0) - (progressMap[b.id]?.lastPracticedAt ?? 0)
+      );
+
+    const brandNew = pool.filter((d) => !(progressMap[d.id]?.count > 0));
+    const doneToday = pool.filter((d) => {
       const rec = progressMap[d.id];
       return rec && isSameLocalDay(rec.lastPracticedAt, now);
     });
@@ -265,7 +275,7 @@ export function PythonHubView({
       }
     }
     return selected;
-  }, [progressMap]);
+  }, [progressMap, dailyTrackFilter]);
 
   const masteredPct = Math.round((practicedUniqueCount / PYTHON_CODE_DRILLS.length) * 100);
 
@@ -591,6 +601,40 @@ export function PythonHubView({
               <span className="rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-black text-white">
                 Hôm nay: {practicedTodayCount}/5 bài
               </span>
+            </div>
+
+            <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-indigo-200/70 pt-3 dark:border-indigo-900/60">
+              <span className="text-[11px] font-bold text-indigo-800 dark:text-indigo-300">
+                Chọn trọng tâm Combo:
+              </span>
+              <button
+                type="button"
+                onClick={() => setDailyTrackFilter('ALL')}
+                className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
+                  dailyTrackFilter === 'ALL'
+                    ? 'bg-indigo-600 text-white'
+                    : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+                }`}
+              >
+                Tất cả ({PYTHON_CODE_DRILLS.length})
+              </button>
+              {PYTHON_TRACKS.map((tr) => {
+                const count = PYTHON_CODE_DRILLS.filter((d) => d.track === tr.id).length;
+                return (
+                  <button
+                    key={tr.id}
+                    type="button"
+                    onClick={() => setDailyTrackFilter(tr.id)}
+                    className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
+                      dailyTrackFilter === tr.id
+                        ? TRACK_TONES[tr.tone].active
+                        : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+                    }`}
+                  >
+                    {tr.badge.replace(/^Phần \d+ · /, '')} ({count})
+                  </button>
+                );
+              })}
             </div>
           </div>
 

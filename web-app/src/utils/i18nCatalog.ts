@@ -402,7 +402,7 @@ export const EXACT_PHRASE_DICT: Record<string, { en: string; zh: string }> = {
   'Gõ lại (Ẩn code tự nhớ)': { en: 'Replay (Blind Recall)', zh: '隐藏代码再练一次' },
   'Khóa Pandas 14 ngày': { en: '14-Day Pandas Course', zh: 'Pandas 14 天教程' },
   'Lộ trình AI Engineering 12 Tháng': { en: '12-Month AI Engineering Roadmap', zh: 'AI 工程 12 个月路线图' },
-  'Luyện gõ 30 bài Code AI Engineering →': { en: 'Practice 30 AI Engineering Drills →', zh: '练习 30 道 AI 工程代码题 →' },
+  'Luyện gõ 180 bài Code AI Engineering →': { en: 'Practice 180 AI Engineering Drills →', zh: '练习 180 道 AI 工程代码题 →' },
   '🗺️ Lộ trình 4 Quý (12 Tháng)': { en: '🗺️ 4-Quarter Roadmap (12 Months)', zh: '🗺️ 4 季度路线图（12 个月）' },
   '🏗️ 4 Dự án Portfolio Production': { en: '🏗️ 4 Production Portfolio Projects', zh: '🏗️ 4 个生产级作品集项目' },
   '⚔️ Bản đồ Quyết định Kiến trúc': { en: '⚔️ Architecture Decision Playbook', zh: '⚔️ 架构选型决策手册' },
@@ -569,6 +569,11 @@ export const PATTERN_RULES: Array<{
     regex: /^Mọi chủ đề\s*\((\d+)\s*chủ đề\)$/i,
     en: (_, n) => `All Topics (${n} topics)`,
     zh: (_, n) => `全部主题（${n} 个主题）`,
+  },
+  {
+    regex: /^Luyện gõ\s*(\d+)\s*bài Code AI Engineering\s*→$/i,
+    en: (_, n) => `Practice ${n} AI Engineering Drills →`,
+    zh: (_, n) => `练习 ${n} 道 AI 工程代码题 →`,
   },
   {
     regex: /^Thực hành 7 Tầng\s*\((\d+)\s*Labs\)$/i,
