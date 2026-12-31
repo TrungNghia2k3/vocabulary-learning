@@ -92,15 +92,25 @@ export const CORE_I18N: Record<string, { vi: string; en: string; zh: string }> =
     en: 'Switch to Dark Mode',
     zh: '切换到深色模式',
   },
-  'nav.christmasOff': {
-    vi: 'Đang bật giao diện Giáng Sinh — Bấm để tắt',
-    en: 'Christmas theme ON — Click to turn off',
-    zh: '圣诞主题已开启 — 点击关闭',
+  'nav.tetOff': {
+    vi: 'Đang bật giao diện Tết Nguyên Đán 🏮 — Bấm để tắt',
+    en: 'Lunar New Year (Tết) theme ON — Click to turn off',
+    zh: '春节主题已开启 🏮 — 点击关闭',
   },
-  'nav.christmasOn': {
-    vi: 'Bật giao diện Giáng Sinh 🎄',
-    en: 'Enable Christmas Theme 🎄',
-    zh: '开启圣诞主题 🎄',
+  'nav.tetOn': {
+    vi: 'Bật giao diện Tết Nguyên Đán 🏮',
+    en: 'Enable Lunar New Year (Tết) Theme 🏮',
+    zh: '开启春节主题 🏮',
+  },
+  'nav.tetGreeting': {
+    vi: '🌸 Chúc Mừng Năm Mới',
+    en: '🌸 Happy Lunar New Year',
+    zh: '🌸 新春快乐',
+  },
+  'nav.tetLabel': {
+    vi: 'Tết',
+    en: 'Tết',
+    zh: '春节',
   },
   'nav.deviceVoice': {
     vi: 'Thiết bị',

@@ -12,12 +12,12 @@ import {
   Loader2,
   Moon,
   RefreshCw,
-  Snowflake,
+  Sparkles,
   Square,
   Sun,
   Volume2,
 } from 'lucide-react';
-import { ChristmasLightsGarland } from './ChristmasThemeOverlay';
+import { TetLanternGarland } from './TetThemeOverlay';
 import type { Accent, AppMode } from '../types';
 import { UI_LANG_OPTIONS, useI18n } from '../utils/i18n';
 import { APPS_SCRIPT_WEBHOOK_CODE } from '../utils/appsScriptTemplate';
@@ -46,8 +46,8 @@ interface NavbarProps {
   onAccentChange: (accent: Accent) => void;
   darkMode: boolean;
   onToggleDark: () => void;
-  christmasMode: boolean;
-  onToggleChristmas: () => void;
+  tetMode: boolean;
+  onToggleTet: () => void;
   selectedDeck: string;
   streak: number;
 }
@@ -59,8 +59,8 @@ export function Navbar({
   onAccentChange,
   darkMode,
   onToggleDark,
-  christmasMode,
-  onToggleChristmas,
+  tetMode,
+  onToggleTet,
   selectedDeck,
   streak,
 }: NavbarProps) {
@@ -175,12 +175,12 @@ export function Navbar({
   return (
     <header
       className={`sticky top-0 z-30 border-b backdrop-blur-md transition-colors ${
-        christmasMode
-          ? 'border-red-200/80 bg-white/88 shadow-xs shadow-red-500/5 dark:border-emerald-900/70 dark:bg-[#071516]/88 dark:shadow-emerald-950/30'
+        tetMode
+          ? 'border-amber-200/80 bg-[#fffaf5]/90 shadow-xs shadow-red-500/5 dark:border-amber-900/50 dark:bg-[#19090b]/90 dark:shadow-red-950/30'
           : 'border-slate-200/80 bg-white/85 dark:border-slate-800 dark:bg-slate-900/85'
       }`}
     >
-      {christmasMode && <ChristmasLightsGarland />}
+      {tetMode && <TetLanternGarland />}
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:gap-3 sm:px-6">
         <button
           onClick={() => onNavigate('dashboard')}
@@ -188,14 +188,14 @@ export function Navbar({
         >
           <div
             className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-sm ${
-              christmasMode
-                ? 'bg-gradient-to-br from-red-600 via-rose-600 to-emerald-700 shadow-red-500/30 ring-1 ring-amber-300/60'
+              tetMode
+                ? 'bg-gradient-to-br from-red-600 via-rose-600 to-amber-500 shadow-red-500/30 ring-1 ring-amber-300/80'
                 : 'bg-gradient-to-br from-indigo-600 to-violet-600 shadow-indigo-500/30'
             }`}
           >
-            {christmasMode ? (
-              <span className="text-xl leading-none" role="img" aria-label="Christmas Tree">
-                🎄
+            {tetMode ? (
+              <span className="text-xl leading-none" role="img" aria-label="Tet Lantern">
+                🏮
               </span>
             ) : (
               <BookOpen className="h-5 w-5" />
@@ -206,9 +206,12 @@ export function Navbar({
               <span className="truncate text-lg font-bold tracking-tight text-slate-900 dark:text-white">
                 VocabStudio
               </span>
-              {christmasMode ? (
-                <span className="hidden items-center gap-1 rounded-full bg-gradient-to-r from-red-100 via-amber-100 to-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-red-700 ring-1 ring-red-200/80 sm:inline-flex dark:from-red-950/80 dark:via-amber-950/70 dark:to-emerald-950/80 dark:text-amber-300 dark:ring-amber-500/30">
-                  ❄️ Merry Christmas
+              {tetMode ? (
+                <span
+                  data-no-i18n="true"
+                  className="hidden items-center gap-1 rounded-full bg-gradient-to-r from-red-100 via-amber-100 to-yellow-100 px-2.5 py-0.5 text-[11px] font-bold text-red-700 ring-1 ring-amber-300/80 sm:inline-flex dark:from-red-950/90 dark:via-amber-950/80 dark:to-red-950/90 dark:text-amber-300 dark:ring-amber-500/40"
+                >
+                  {t('nav.tetGreeting')}
                 </span>
               ) : (
                 <span className="hidden rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 sm:inline-block dark:bg-emerald-950 dark:text-emerald-300">
@@ -220,7 +223,7 @@ export function Navbar({
               {t('nav.activeDeck')}{' '}
               <span
                 className={`font-medium ${
-                  christmasMode
+                  tetMode
                     ? 'text-red-700 dark:text-amber-300'
                     : 'text-indigo-600 dark:text-indigo-400'
                 }`}
@@ -655,22 +658,23 @@ export function Navbar({
 
           <button
             type="button"
-            onClick={onToggleChristmas}
-            aria-label={christmasMode ? t('nav.christmasOff') : t('nav.christmasOn')}
-            aria-pressed={christmasMode}
-            title={christmasMode ? t('nav.christmasOff') : t('nav.christmasOn')}
+            onClick={onToggleTet}
+            data-no-i18n="true"
+            aria-label={tetMode ? t('nav.tetOff') : t('nav.tetOn')}
+            aria-pressed={tetMode}
+            title={tetMode ? t('nav.tetOff') : t('nav.tetOn')}
             className={`inline-flex h-8 items-center gap-1 rounded-lg border px-2 text-xs font-bold transition ${
-              christmasMode
-                ? 'border-red-300 bg-gradient-to-r from-red-50 to-emerald-50 text-red-700 hover:from-red-100 hover:to-emerald-100 dark:border-red-800/80 dark:from-red-950/70 dark:to-emerald-950/70 dark:text-amber-300 dark:hover:from-red-900/70 dark:hover:to-emerald-900/70'
+              tetMode
+                ? 'border-amber-300 bg-gradient-to-r from-red-50 via-amber-50 to-yellow-50 text-red-700 hover:from-red-100 hover:to-amber-100 dark:border-amber-700/70 dark:from-red-950/80 dark:to-amber-950/70 dark:text-amber-300 dark:hover:from-red-900/80 dark:hover:to-amber-900/70'
                 : 'border-slate-200 text-slate-500 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800'
             }`}
           >
-            {christmasMode ? (
-              <span className="text-sm leading-none">🎄</span>
+            {tetMode ? (
+              <span className="text-sm leading-none">🏮</span>
             ) : (
-              <Snowflake className="h-3.5 w-3.5" />
+              <Sparkles className="h-3.5 w-3.5" />
             )}
-            <span className="hidden sm:inline">Noel</span>
+            <span className="hidden sm:inline">{t('nav.tetLabel')}</span>
           </button>
 
           <button

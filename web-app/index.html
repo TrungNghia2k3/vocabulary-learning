@@ -10,8 +10,8 @@
         if (localStorage.getItem('vocabStudio:darkMode') === 'true') {
           document.documentElement.classList.add('dark');
         }
-        if (localStorage.getItem('vocabStudio:christmasMode:v1') !== 'false') {
-          document.documentElement.classList.add('christmas');
+        if (localStorage.getItem('vocabStudio:tetMode:v1') !== 'false') {
+          document.documentElement.classList.add('tet');
         }
       } catch (e) {}
     </script>
@@ -31,13 +31,13 @@
         background: #020617;
         color: #cbd5e1;
       }
-      html.christmas:not(.dark) #boot-splash {
-        background: #fdf8f6;
-        color: #7f1d1d;
+      html.tet:not(.dark) #boot-splash {
+        background: #fffaf5;
+        color: #991b1b;
       }
-      html.christmas.dark #boot-splash {
-        background: #071117;
-        color: #fde68a;
+      html.tet.dark #boot-splash {
+        background: #130709;
+        color: #fde047;
       }
       .boot-spinner {
         width: 38px;
@@ -51,12 +51,12 @@
         border-color: rgba(129, 140, 248, 0.22);
         border-top-color: #818cf8;
       }
-      html.christmas .boot-spinner {
+      html.tet .boot-spinner {
         border-color: rgba(220, 38, 38, 0.22);
         border-top-color: #dc2626;
       }
-      html.christmas.dark .boot-spinner {
-        border-color: rgba(16, 185, 129, 0.25);
+      html.tet.dark .boot-spinner {
+        border-color: rgba(245, 158, 11, 0.25);
         border-top-color: #fbbf24;
       }
       .boot-label {

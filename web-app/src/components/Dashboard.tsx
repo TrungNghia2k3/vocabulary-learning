@@ -36,8 +36,7 @@ interface DashboardProps {
   learnedIds: Set<string>;
   highScore: number;
   onNavigate: (mode: AppMode) => void;
-  christmasMode?: boolean;
-  onOpenChristmasPlaylist?: () => void;
+  tetMode?: boolean;
 }
 
 export function Dashboard({
@@ -51,8 +50,7 @@ export function Dashboard({
   learnedIds,
   highScore,
   onNavigate,
-  christmasMode = false,
-  onOpenChristmasPlaylist,
+  tetMode = false,
 }: DashboardProps) {
   const totalCount = activeVocab.length;
   const learnedCount = activeVocab.filter((v) => learnedIds.has(v.id)).length;
@@ -218,48 +216,47 @@ export function Dashboard({
 
   return (
     <div className="space-y-8">
-      {/* Festive Christmas Hero Greeting Card */}
-      {christmasMode && (
-        <section className="relative overflow-hidden rounded-3xl border border-red-300/60 bg-gradient-to-r from-red-900 via-[#7f1d1d] to-emerald-950 p-5 text-white shadow-lg shadow-red-950/20 sm:p-6 dark:border-emerald-700/50 dark:from-[#450a0a] dark:via-[#14332a] dark:to-[#06281e]">
+      {/* Festive Vietnamese Tết Hero Greeting Card */}
+      {tetMode && (
+        <section className="relative overflow-hidden rounded-3xl border border-amber-300/70 bg-gradient-to-r from-[#8b0a1a] via-[#b91c1c] to-[#9a3412] p-5 text-white shadow-lg shadow-red-950/20 sm:p-6 dark:border-amber-600/45 dark:from-[#4c0519] dark:via-[#7f1d1d] dark:to-[#451a03]">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-10 -right-10 h-44 w-44 rounded-full bg-amber-400/15 blur-2xl"
+            className="pointer-events-none absolute -top-10 -right-10 h-48 w-48 rounded-full bg-amber-300/20 blur-2xl"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-12 left-1/3 h-40 w-40 rounded-full bg-emerald-400/15 blur-2xl"
+            className="pointer-events-none absolute -bottom-12 left-1/3 h-40 w-40 rounded-full bg-rose-400/20 blur-2xl"
           />
           <div className="relative flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-extrabold tracking-wide text-amber-200 ring-1 ring-amber-300/35 backdrop-blur-xs">
-                <span>🎄</span>
-                <span>MERRY CHRISTMAS · MÙA LỄ HỘI AN LÀNH</span>
-                <span>✨</span>
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/20 px-3 py-1 text-[11px] font-extrabold tracking-wide text-amber-200 ring-1 ring-amber-300/50 backdrop-blur-xs">
+                <span>🏮</span>
+                <span>CHÚC MỪNG NĂM MỚI · XUÂN AN KHANG THỊNH VƯỢNG</span>
+                <span>🌸</span>
               </div>
               <h1 className="text-xl font-black tracking-tight text-white sm:text-2xl">
-                Học tiếng Anh ấm áp cùng Tuyển tập Giáng Sinh kinh điển
+                Khai xuân bứt phá: Chinh phục Tiếng Anh, Tiếng Trung &amp; AI Engineering!
               </h1>
-              <p className="max-w-2xl text-xs leading-relaxed text-rose-100/90 sm:text-sm">
-                Thưởng thức <strong>20 ca khúc Giáng Sinh bất hủ</strong> (Mariah Carey, Wham!, Michael Bublé, Ariana Grande, Frank Sinatra...) kèm <strong>Synced Karaoke LRC</strong>, phân tích nghĩa song ngữ &amp; từ vựng mùa lễ hội — vừa nghe nhạc, vừa cày XP mở khóa 60 kiệt tác trong Phòng tranh!
+              <p className="max-w-2xl text-xs leading-relaxed text-amber-50/90 sm:text-sm">
+                Giữ lửa chuỗi học tập đầu năm với <strong>300 bài luyện gõ Code Python/AI</strong>,{' '}
+                <strong>Lộ trình AI Engineering 12 Tháng</strong>, kho từ vựng &amp; IELTS và cày XP
+                mở khóa trọn bộ kiệt tác trong Phòng tranh!
               </p>
             </div>
             <div className="flex shrink-0 flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={() =>
-                  onOpenChristmasPlaylist ? onOpenChristmasPlaylist() : onNavigate('lyrics')
-                }
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-300 px-4 py-2.5 text-xs font-black text-slate-950 shadow-md shadow-amber-500/25 transition hover:from-amber-300 hover:to-yellow-200 sm:text-sm"
+                onClick={() => onNavigate('ai-engineering')}
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-300 px-4 py-2.5 text-xs font-black text-red-950 shadow-md shadow-amber-500/25 transition hover:from-amber-300 hover:to-yellow-200 sm:text-sm"
               >
-                <Music className="h-4 w-4" />
-                <span>Nghe 20 bài Christmas →</span>
+                <span>🚀 Lộ trình AI Engineering →</span>
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('games')}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-3.5 py-2.5 text-xs font-bold text-white backdrop-blur-xs transition hover:bg-white/20 sm:text-sm"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-200/35 bg-white/10 px-3.5 py-2.5 text-xs font-bold text-white backdrop-blur-xs transition hover:bg-white/20 sm:text-sm"
               >
-                <span>🎁 Cày Mini-Game</span>
+                <span>🧧 Khai xuân Mini-Game</span>
               </button>
             </div>
           </div>

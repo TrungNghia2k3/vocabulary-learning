@@ -37,7 +37,7 @@ import {
 } from 'lucide-react';
 import { buildLibrary } from './data/sheetParser';
 import { Navbar } from './components/Navbar';
-import { ChristmasSnowfall } from './components/ChristmasThemeOverlay';
+import { TetBlossomFall } from './components/TetThemeOverlay';
 import { Dashboard } from './components/Dashboard';
 import { BrowseView } from './components/BrowseView';
 import { FlashcardView } from './components/FlashcardView';
@@ -71,12 +71,12 @@ import type { Accent, AppMode } from './types';
 import {
   getStudyStreak,
   loadAccent,
-  loadChristmasMode,
+  loadTetMode,
   loadDarkMode,
   loadHighScore,
   loadLearnedSet,
   saveAccent,
-  saveChristmasMode,
+  saveTetMode,
   saveDarkMode,
   saveHighScore,
   saveLearnedSet,
@@ -260,7 +260,7 @@ const GROUP_TONE_STYLES: Record<
   },
 };
 
-const CHRISTMAS_GROUP_TONE_STYLES: Record<
+const TET_GROUP_TONE_STYLES: Record<
   NavGroup['tone'],
   {
     groupActive: string;
@@ -274,28 +274,26 @@ const CHRISTMAS_GROUP_TONE_STYLES: Record<
     subActive: 'bg-red-600 text-white shadow-2xs',
   },
   teal: {
-    groupActive: 'bg-gradient-to-r from-emerald-600 to-teal-700 text-white shadow-xs shadow-emerald-600/25',
-    subBarBg: 'bg-emerald-50/60 dark:bg-emerald-950/25',
-    subActive: 'bg-emerald-600 text-white shadow-2xs',
-  },
-  violet: {
-    groupActive: 'bg-gradient-to-r from-rose-700 to-red-700 text-white shadow-xs shadow-rose-700/25',
-    subBarBg: 'bg-rose-50/60 dark:bg-rose-950/25',
-    subActive: 'bg-rose-700 text-white shadow-2xs',
-  },
-  amber: {
-    groupActive: 'bg-gradient-to-r from-amber-600 to-yellow-600 text-white shadow-xs shadow-amber-600/25',
+    groupActive: 'bg-gradient-to-r from-amber-600 to-orange-600 text-white shadow-xs shadow-amber-600/25',
     subBarBg: 'bg-amber-50/60 dark:bg-amber-950/25',
     subActive: 'bg-amber-600 text-white shadow-2xs',
   },
+  violet: {
+    groupActive: 'bg-gradient-to-r from-rose-600 to-pink-600 text-white shadow-xs shadow-rose-600/25',
+    subBarBg: 'bg-rose-50/60 dark:bg-rose-950/25',
+    subActive: 'bg-rose-600 text-white shadow-2xs',
+  },
+  amber: {
+    groupActive: 'bg-gradient-to-r from-yellow-600 to-amber-600 text-white shadow-xs shadow-amber-600/25',
+    subBarBg: 'bg-amber-50/70 dark:bg-amber-950/25',
+    subActive: 'bg-amber-600 text-white shadow-2xs',
+  },
   rose: {
-    groupActive: 'bg-gradient-to-r from-red-700 to-emerald-700 text-white shadow-xs',
-    subBarBg: 'bg-red-50/50 dark:bg-emerald-950/25',
+    groupActive: 'bg-gradient-to-r from-red-700 to-amber-600 text-white shadow-xs shadow-red-700/25',
+    subBarBg: 'bg-red-50/50 dark:bg-amber-950/25',
     subActive: 'bg-red-700 text-white shadow-2xs',
   },
 };
-
-const CHRISTMAS_PLAYLIST_NAME = 'Christmas Classics & Holiday Hits';
 
 const VALID_MODES = new Set<AppMode>(NAV_TABS.map((t) => t.id));
 const TAB_LABEL_BY_ID = new Map<AppMode, string>(NAV_TABS.map((t) => [t.id, t.label]));
@@ -405,8 +403,8 @@ export default function App() {
   });
   const [accent, setAccent] = useState<Accent>(() => loadAccent());
   const [darkMode, setDarkMode] = useState<boolean>(() => loadDarkMode());
-  const [christmasMode, setChristmasMode] = useState<boolean>(() => loadChristmasMode());
-  const [lyricsNavTick, setLyricsNavTick] = useState<number>(0);
+  const [tetMode, setTetMode] = useState<boolean>(() => loadTetMode());
+  const [lyricsNavTick] = useState<number>(0);
   const [videoNavTick, setVideoNavTick] = useState<number>(0);
   const [chineseHskStage, setChineseHskStage] = useState<ChineseHskStageId>('hsk1');
   const [pythonInitialTrack, setPythonInitialTrack] = useState<PythonTrackId | 'ALL'>('ALL');
@@ -449,17 +447,6 @@ export default function App() {
     },
     [selectedDeck, selectedTopic]
   );
-
-  const handleOpenChristmasPlaylist = useCallback(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams();
-      params.set('album', CHRISTMAS_PLAYLIST_NAME);
-      window.history.pushState({ mode: 'lyrics' }, '', `/lyrics?${params.toString()}`);
-      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-    }
-    setLyricsNavTick((t) => t + 1);
-    setMode('lyrics');
-  }, []);
 
   const handleOpenChineseHskStage = useCallback((stage: ChineseHskStageId) => {
     setChineseHskStage(stage);
@@ -554,9 +541,10 @@ export default function App() {
   }, [darkMode]);
 
   useEffect(() => {
-    document.documentElement.classList.toggle('christmas', christmasMode);
-    saveChristmasMode(christmasMode);
-  }, [christmasMode]);
+    document.documentElement.classList.toggle('tet', tetMode);
+    document.documentElement.classList.remove('christmas');
+    saveTetMode(tetMode);
+  }, [tetMode]);
 
   // Cross-device cloud progress sync (Google Sheets `Study Progress` tab)
   useEffect(() => {
@@ -714,15 +702,15 @@ export default function App() {
     addVocabXp(Math.max(15, Math.round(score)), { source: 'quiz' });
   };
 
-  const tonePalette = christmasMode ? CHRISTMAS_GROUP_TONE_STYLES : GROUP_TONE_STYLES;
+  const tonePalette = tetMode ? TET_GROUP_TONE_STYLES : GROUP_TONE_STYLES;
 
   return (
     <div
       className={`min-h-screen text-slate-900 dark:text-slate-100 ${
-        christmasMode ? 'bg-transparent' : 'bg-slate-50 dark:bg-slate-950'
+        tetMode ? 'bg-transparent' : 'bg-slate-50 dark:bg-slate-950'
       }`}
     >
-      {christmasMode && <ChristmasSnowfall />}
+      {tetMode && <TetBlossomFall />}
       <Navbar
         mode={mode}
         onNavigate={handleNavigate}
@@ -730,8 +718,8 @@ export default function App() {
         onAccentChange={handleAccentChange}
         darkMode={darkMode}
         onToggleDark={() => setDarkMode((d) => !d)}
-        christmasMode={christmasMode}
-        onToggleChristmas={() => setChristmasMode((c) => !c)}
+        tetMode={tetMode}
+        onToggleTet={() => setTetMode((c) => !c)}
         selectedDeck={
           effectiveSelectedDeck === 'ALL'
             ? 'ALL'
@@ -746,8 +734,8 @@ export default function App() {
       <nav
         aria-label="Điều hướng chính"
         className={`border-b backdrop-blur-xs transition-colors ${
-          christmasMode
-            ? 'border-red-200/70 bg-white/80 dark:border-emerald-900/60 dark:bg-[#081718]/80'
+          tetMode
+            ? 'border-amber-200/70 bg-[#fffaf5]/85 dark:border-amber-900/50 dark:bg-[#19090b]/85'
             : 'border-slate-200/70 bg-white/80 dark:border-slate-800 dark:bg-slate-900/70'
         }`}
       >
@@ -824,8 +812,8 @@ export default function App() {
       {mode !== 'dashboard' && DECK_AWARE_MODES.has(mode) && (
         <div
           className={`border-b ${
-            christmasMode
-              ? 'border-red-200/60 bg-red-50/40 dark:border-emerald-900/60 dark:bg-emerald-950/20'
+            tetMode
+              ? 'border-amber-200/60 bg-amber-50/40 dark:border-amber-900/50 dark:bg-red-950/20'
               : 'border-slate-200/60 bg-indigo-50/40 dark:border-slate-800 dark:bg-indigo-950/20'
           }`}
         >
@@ -843,8 +831,8 @@ export default function App() {
                 data-no-i18n="true"
                 className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap transition ${
                   effectiveSelectedDeck === 'ALL'
-                    ? christmasMode
-                      ? 'bg-emerald-700 text-white shadow-2xs dark:bg-amber-400 dark:text-slate-950'
+                    ? tetMode
+                      ? 'bg-red-700 text-amber-50 shadow-2xs dark:bg-amber-400 dark:text-red-950'
                       : 'bg-slate-900 text-white shadow-2xs dark:bg-white dark:text-slate-900'
                     : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
                 }`}
@@ -857,7 +845,7 @@ export default function App() {
                   onClick={() => handleSelectDeck(d.name)}
                   className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap transition ${
                     effectiveSelectedDeck === d.name
-                      ? christmasMode
+                      ? tetMode
                         ? 'bg-red-600 text-white shadow-2xs'
                         : 'bg-indigo-600 text-white shadow-2xs'
                       : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
@@ -872,8 +860,8 @@ export default function App() {
           {effectiveSelectedDeck !== 'ALL' && availableTopics.length > 1 && (
             <div
               className={`mx-auto max-w-7xl border-t px-4 pt-1.5 pb-2 sm:px-6 ${
-                christmasMode
-                  ? 'border-red-100/80 dark:border-emerald-900/60'
+                tetMode
+                  ? 'border-amber-200/70 dark:border-amber-900/40'
                   : 'border-indigo-100/80 dark:border-slate-800/80'
               }`}
             >
@@ -889,7 +877,7 @@ export default function App() {
                   data-no-i18n="true"
                   className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap transition ${
                     selectedTopic === 'ALL'
-                      ? christmasMode
+                      ? tetMode
                         ? 'bg-red-600 text-white'
                         : 'bg-indigo-600 text-white'
                       : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
@@ -903,7 +891,7 @@ export default function App() {
                     onClick={() => setSelectedTopic(topicItem.name)}
                     className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap transition ${
                       selectedTopic === topicItem.name
-                        ? christmasMode
+                        ? tetMode
                           ? 'bg-red-600 text-white'
                           : 'bg-indigo-600 text-white'
                         : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
@@ -932,8 +920,7 @@ export default function App() {
             learnedIds={learnedIds}
             highScore={highScore}
             onNavigate={handleNavigate}
-            christmasMode={christmasMode}
-            onOpenChristmasPlaylist={handleOpenChristmasPlaylist}
+            tetMode={tetMode}
           />
         )}
 
